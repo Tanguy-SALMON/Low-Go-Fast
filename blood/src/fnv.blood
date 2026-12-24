@@ -1,0 +1,15 @@
+/// FNV-1a 64 (SPEC section 8.3).
+namespace langbench.fnv
+
+pub const OFFSET: u64 = 14695981039346656037
+const PRIME: u64 = 1099511628211
+
+/// Feeds one byte.
+pub fn byte(hash: u64, x: u64) -> u64 { (hash ^ x).wrapping_mul(PRIME) }
+
+/// Feeds `x` as 8 little-endian bytes.
+pub fn word(hash: u64, x: u64) -> u64 {
+    let h = hash
+    for i in 0..8u64 { h = byte(h, (x >> (i * 8)) & 255) }
+    h
+}

@@ -1,0 +1,61 @@
+namespace langbench.candles
+
+/// The line and problem a malformed file is refused with.
+priv fn refusal(text: str) -> Option<(u64, Problem)> {
+    try {
+        let _ = parse_series("X", text)?
+        .None
+    } catch {
+        BadCandle { line, problem } => .Some((line, problem)),
+    }
+}
+
+test "decimals parse exactly" {
+    assert parse_decimal("0.1") == .Some(0.1)
+    assert parse_decimal("-12.50") == .Some(-12.5)
+    assert parse_decimal("94591.79") == .Some(94591.79)
+    assert parse_decimal("7") == .Some(7.0)
+    assert parse_decimal("0.00001234") == .Some(0.00001234)
+    assert parse_decimal("999999999999999") == .Some(999999999999999.0)
+}
+
+test "anything else is not a decimal" {
+    for text in ["", "-", ".", ".5", "5.", "1.2.3", "1e5", "+1", " 1", "1234567890123456"] {
+        assert parse_decimal(text).is_none()
+    }
+}
+
+test "timestamps are signed integers" {
+    assert parse_timestamp("1764547200") == .Some(1764547200)
+    assert parse_timestamp("-5") == .Some(-5)
+    for text in ["", "-", "1.0", "+1", "99999999999999999999"] {
+        assert parse_timestamp(text).is_none()
+    }
+}
+
+test "a series keeps the columns in order and skips empty lines" {
+    let s = parse_series("ABC", "60,1,4,0.5,2,9\r\n\n120,2,5,1.5,3,9")?
+    assert s.symbol == "ABC" && s.len() == 2
+    assert s.open[1] == 2.0 && s.high[1] == 5.0 && s.low[0] == 0.5 && s.close[0] == 2.0
+}
+
+test "every violation names its line" {
+    assert refusal("1,1,1,1,1,1\n2,1,1,1,1\n") == .Some((2u64, Problem.FieldCount))
+    assert refusal("1,1,1,1,1,1,1\n") == .Some((1u64, Problem.FieldCount))
+    assert refusal("x,1,1,1,1,1\n") == .Some((1u64, Problem.BadTimestamp))
+    assert refusal("1,1,1,a,1,1\n") == .Some((1u64, Problem.BadPrice))
+    assert refusal("1,1,1,1,1,\n") == .Some((1u64, Problem.EmptyVolume))
+    assert refusal("2,1,1,1,1,1\n2,1,1,1,1,1\n") == .Some((2u64, Problem.TimeNotIncreasing))
+}
+
+test "load_dir takes the csv files in name order" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/d")?
+        std.sys.write_text("/d/B.csv", "1,1,1,1,1,1\n")?
+        std.sys.write_text("/d/A.csv", "1,2,2,2,2,1\n")?
+        std.sys.write_text("/d/SHA256SUMS", "not candles\n")?
+        let all = load_dir("/d")?
+        assert all.len() == 2
+        assert all[0].symbol == "A" && all[1].symbol == "B"
+    }
+}

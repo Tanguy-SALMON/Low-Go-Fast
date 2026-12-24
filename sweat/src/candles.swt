@@ -1,0 +1,181 @@
+module backtest.candles
+
+use std.collections (sort_unstable)
+use std.fs (is_file, read_bounded, read_dir)
+use std.rt (to_f64, to_int)
+
+/// Largest candle file accepted, in bytes.
+const MAX_FILE_BYTES: USize = 268435456usize
+
+/// Most significant digits accepted in a price: every value stays below 2^53.
+const MAX_PRICE_DIGITS: USize = 15usize
+
+/// Most digits accepted in a timestamp: every value fits in Int.
+const MAX_TS_DIGITS: USize = 18usize
+
+const COMMA: U8 = 44u8
+const MINUS: U8 = 45u8
+const DOT: U8 = 46u8
+const ZERO: U8 = 48u8
+const NINE: U8 = 57u8
+const NEWLINE: U8 = 10u8
+const RETURN: U8 = 13u8
+
+/// Candles of one symbol, one list per field, indexed by bar.
+pub struct Series {
+  pub symbol: String,
+  pub open: List[F64],
+  pub high: List[F64],
+  pub low: List[F64],
+  pub close: List[F64]
+}
+
+/// Return 10^k as an exact F64, for k in 0..=15.
+fn power_of_ten(k: USize) -> F64 {
+  let powers = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0, 100000000.0, 1000000000.0, 10000000000.0, 100000000000.0, 1000000000000.0, 10000000000000.0, 100000000000000.0, 1000000000000000.0]
+  powers[k]
+}
+
+fn is_digit(byte: U8) -> Bool { byte >= ZERO && byte <= NINE }
+
+/// Parse the signed decimal integer in `text[start..end]`.
+fn parse_timestamp(ref text: String, start: USize, end: USize) fails String -> Int {
+  let negative = start < end && text.byte_at(start) == MINUS
+  let first = if negative { start + 1usize } else { start }
+  if first >= end || end - first > MAX_TS_DIGITS { fail "bad timestamp" }
+  var value = 0
+  for i in first..end {
+    let byte = text.byte_at(i)
+    if !is_digit(byte) { fail "bad timestamp" }
+    value = value * 10 + to_int(byte - ZERO)
+  }
+  if negative { -value } else { value }
+}
+
+/// Parse `[-]digits[.digits]` in `text[start..end]` exactly: the digits form
+/// an integer, divided once by a power of ten.
+fn parse_price(ref text: String, start: USize, end: USize) fails String -> F64 {
+  let negative = start < end && text.byte_at(start) == MINUS
+  let first = if negative { start + 1usize } else { start }
+  var mantissa = 0
+  var significant = 0usize
+  var whole = 0usize
+  var decimals = 0usize
+  var dotted = false
+  for i in first..end {
+    let byte = text.byte_at(i)
+    if byte == DOT && !dotted {
+      dotted = true
+    } else if is_digit(byte) {
+      mantissa = mantissa * 10 + to_int(byte - ZERO)
+      if mantissa > 0 { significant += 1usize }
+      if dotted { decimals += 1usize } else { whole += 1usize }
+      if significant > MAX_PRICE_DIGITS || decimals > MAX_PRICE_DIGITS { fail "too many digits in a price" }
+    } else {
+      fail "bad character in a price"
+    }
+  }
+  if whole == 0usize || (dotted && decimals == 0usize) { fail "bad price" }
+  let magnitude = to_f64(mantissa)
+  let value = if decimals == 0usize { magnitude } else { magnitude / power_of_ten(decimals) }
+  if negative { -value } else { value }
+}
+
+/// Return the end of the field starting at `start`: the next comma before `end`.
+fn field_end(ref text: String, start: USize, end: USize) fails String -> USize {
+  var i = start
+  while i < end {
+    if text.byte_at(i) == COMMA { return i }
+    i += 1usize
+  }
+  fail "expected 6 fields"
+}
+
+/// Parse one line `ts,open,high,low,close,volume` in `text[start..end]`,
+/// append its prices to `series` and return its timestamp.
+fn parse_line(ref text: String, start: USize, end: USize, inout series: Series) fails String -> Int {
+  let ts_end = field_end(text, start, end)?
+  let open_end = field_end(text, ts_end + 1usize, end)?
+  let high_end = field_end(text, open_end + 1usize, end)?
+  let low_end = field_end(text, high_end + 1usize, end)?
+  let close_end = field_end(text, low_end + 1usize, end)?
+  let volume = close_end + 1usize
+  if volume >= end { fail "empty volume" }
+  for i in volume..end {
+    if text.byte_at(i) == COMMA { fail "expected 6 fields" }
+  }
+  series.open.push(parse_price(text, ts_end + 1usize, open_end)?)
+  series.high.push(parse_price(text, open_end + 1usize, high_end)?)
+  series.low.push(parse_price(text, high_end + 1usize, low_end)?)
+  series.close.push(parse_price(text, low_end + 1usize, close_end)?)
+  parse_timestamp(text, start, ts_end)?
+}
+
+/// Parse the whole text of a candle file. Any malformed line or
+/// non-increasing timestamp is an error naming the symbol and line.
+pub fn parse_series(symbol: String, ref text: String) fails String -> Series {
+  var series = Series(symbol: symbol, open: List.empty(), high: List.empty(), low: List.empty(), close: List.empty())
+  var previous = Int.min
+  var start = 0usize
+  var line = 0
+  let size = text.len()
+  while start < size {
+    line += 1
+    let stop = text.find_byte(NEWLINE, start) else size
+    let end = if stop > start && text.byte_at(stop - 1usize) == RETURN { stop - 1usize } else { stop }
+    if end > start {
+      let ts = match parse_line(text, start, end, inout series) {
+        .ok(value) { value }
+        .err(reason) { fail "{symbol} line {line}: {reason}" }
+      }
+      if ts <= previous { fail "{symbol} line {line}: timestamps must increase" }
+      previous = ts
+    }
+    start = stop + 1usize
+  }
+  series
+}
+
+/// Load every `.csv` file of `dir`, sorted by file name in byte order.
+pub fn load_candles(dir: String) io fails String -> List[Series] {
+  let entries = read_dir(dir) else { fail "cannot list {dir}" }
+  var names: List[String] = List.empty()
+  for name in entries {
+    if name.ends_with(".csv") && is_file("{dir}/{name}") { names.push(name) }
+  }
+  if names.is_empty() { fail "no candle file in {dir}" }
+  sort_unstable(inout names)
+  var all: List[Series] = List.empty()
+  for name in names {
+    let text = read_bounded("{dir}/{name}", MAX_FILE_BYTES) else { fail "cannot read {dir}/{name}" }
+    all.push(parse_series(name.strip_suffix(".csv").unwrap_or(name), text)?)
+  }
+  all
+}
+
+test "exact decimal prices" {
+  assert parse_price("0.1", 0usize, 3usize).unwrap_or(9.0) == 0.1
+  assert parse_price("-12.50", 0usize, 6usize).unwrap_or(9.0) == -12.5
+  assert parse_price("42", 0usize, 2usize).unwrap_or(9.0) == 42.0
+}
+
+test "malformed prices are errors" {
+  for bad in ["", "-", ".5", "5.", "1.2.3", "1e5", "1234567890123456"] {
+    assert parse_price(bad, 0usize, bad.len()).is_err()
+  }
+}
+
+test "a file parses with and without carriage returns" {
+  let series = parse_series("X", "1,1,2,0.5,1.5,7\r\n2,1.5,3,1,2,8\n") else { panic("must parse") }
+  assert series.close.len() == 2usize
+  assert series.close[1usize] == 2.0
+  assert series.low[0usize] == 0.5
+}
+
+test "malformed files are errors" {
+  assert parse_series("X", "1,1,2,0.5,1.5\n").is_err()
+  assert parse_series("X", "1,1,2,0.5,1.5,\n").is_err()
+  assert parse_series("X", "1,1,2,0.5,1.5,7,8\n").is_err()
+  assert parse_series("X", "x,1,2,0.5,1.5,7\n").is_err()
+  assert parse_series("X", "2,1,2,0.5,1.5,7\n2,1,2,0.5,1.5,7\n").is_err()
+}

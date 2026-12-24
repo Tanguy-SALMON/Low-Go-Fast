@@ -1,0 +1,111 @@
+module backtest.main
+
+use backtest.candles (Series, load_candles)
+use backtest.grid (Setting, build_grid, select_settings)
+use backtest.report (fixed6, hex16, results_text, totals)
+use backtest.runner (run_units)
+use backtest.simulate (warm_up)
+use std.env (args)
+use std.fs (atomic_write_bytes)
+use std.io (eprintln, println)
+use std.proc (exit)
+use std.rt (f64_bits, to_usize)
+use std.time (monotonic_ns)
+
+const USAGE: String = "usage: backtest <data_dir> <out_file> <threads> [step]   (threads >= 1, step >= 1)"
+
+/// Command line of one run.
+struct Options {
+  data_dir: String,
+  out_file: String,
+  threads: USize,
+  step: USize
+}
+
+/// Parse an integer argument that must be at least 1.
+fn positive(text: String) fails String -> USize {
+  let value = text.parse_int() else { fail USAGE }
+  if value < 1 { fail USAGE }
+  to_usize(value)
+}
+
+/// Read the options from the arguments; entry 0 is the program name.
+fn parse_options(ref argv: List[String]) fails String -> Options {
+  if argv.len() != 4usize && argv.len() != 5usize { fail USAGE }
+  let step = if argv.len() == 5usize { positive(argv[4usize])? } else { 1usize }
+  Options(data_dir: argv[1usize], out_file: argv[2usize], threads: positive(argv[3usize])?, step: step)
+}
+
+/// Build label for the first output line. Sweat exposes no build-mode
+/// constant, so the label is the suffix of the program name.
+fn build_label(program: String) -> String {
+  if program.ends_with("-light") { "light" } else { "none" }
+}
+
+/// Format a duration in nanoseconds as seconds with 3 decimals.
+fn seconds(ns: U64) -> String {
+  let ms = (ns + 500000u64) / 1000000u64
+  let rest = ms % 1000u64
+  let pad = if rest < 10u64 { "00" } else if rest < 100u64 { "0" } else { "" }
+  "{ms / 1000u64}.{pad}{rest}"
+}
+
+/// Load, compute, write the results file and print the 4 summary lines.
+fn run(ref options: Options, label: String) io fails String -> Unit {
+  let grid = build_grid()
+  let settings = select_settings(grid, options.step)
+  let load_start = monotonic_ns()
+  let all = load_candles(options.data_dir)?
+  let load_ns = monotonic_ns() - load_start
+  check_lengths(all, settings)?
+
+  let compute_start = monotonic_ns()
+  let results = run_units(all, settings, options.threads)
+  let compute_ns = monotonic_ns() - compute_start
+
+  let write_start = monotonic_ns()
+  atomic_write_bytes(options.out_file, results_text(settings, all, results)) else { fail "cannot write {options.out_file}" }
+  let write_ns = monotonic_ns() - write_start
+
+  var bars = 0usize
+  for series in all { bars += series.close.len() }
+  let sum = totals(results)
+  println("lang=sweat build={label} threads={options.threads}")
+  println("symbols={all.len()} bars={bars} settings={grid.len()} units={results.len()}")
+  println("trades={sum.trades} wins={sum.wins} net_bps={fixed6(sum.net)} net_bits={hex16(f64_bits(sum.net))} hash={hex16(sum.hash)}")
+  println("load_s={seconds(load_ns)} compute_s={seconds(compute_ns)} write_s={seconds(write_ns)}")
+}
+
+/// Reject a series too short for the warm-up of any selected setting.
+fn check_lengths(ref all: List[Series], ref settings: List[Setting]) fails String -> Unit {
+  for series in all {
+    for setting in settings {
+      if series.close.len() <= warm_up(setting) { fail "{series.symbol}: too few candles" }
+    }
+  }
+}
+
+fn main() io {
+  let argv = args()
+  let options = match parse_options(argv) {
+    .ok(value) { value }
+    .err(message) { eprintln(message); exit(2) }
+  }
+  match run(options, build_label(argv[0usize])) {
+    .ok(_) {}
+    .err(message) { eprintln("error: {message}"); exit(1) }
+  }
+}
+
+test "options need 3 or 4 positive integers in place" {
+  assert parse_options(List.from(["b", "d", "o", "2"])).is_ok()
+  assert parse_options(List.from(["b", "d", "o", "2", "16"])).is_ok()
+  assert parse_options(List.from(["b", "d", "o"])).is_err()
+  assert parse_options(List.from(["b", "d", "o", "0"])).is_err()
+  assert parse_options(List.from(["b", "d", "o", "2", "x"])).is_err()
+}
+
+test "seconds have 3 decimals" {
+  assert seconds(1234567890u64) == "1.235"
+  assert seconds(7000000u64) == "0.007"
+}

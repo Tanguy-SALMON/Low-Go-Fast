@@ -1,0 +1,24 @@
+[package]
+name = "langbench"
+version = "0.1.0"
+edition = "2024"
+description = "LangBench strategy backtest (../SPEC.md), Rust implementation"
+publish = false
+
+[dependencies]
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "warn"
+
+# Build "none": no optimisation (`cargo build`, target/debug/langbench).
+[profile.dev]
+opt-level = 0
+
+# Build "light": light optimisation (`cargo build --profile light`, target/light/langbench).
+[profile.light]
+inherits = "release"
+opt-level = 1

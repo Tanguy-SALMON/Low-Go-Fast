@@ -1,0 +1,62 @@
+/// The results file and the stdout summary (SPEC section 8).
+namespace langbench.report
+
+const HEADER: str = "sid,symbol,fast,slow,slope_len,slope_min_c,brk,rsi_n,rsi_hi,kstop_t,ktgt_t,hold,trades,wins,net_bps,net_bits,hash\n"
+
+/// Longest results line, rounded up: used to size the output buffer.
+const LINE_BYTES: u64 = 160
+
+/// Appends `value` and a comma.
+priv fn push_field(mut out: std.bytes.Bytes, value: u64) {
+    out.push_u64(value)
+    out.push_byte(',')
+}
+
+/// Appends one results line.
+priv fn push_line(mut out: std.bytes.Bytes, s: langbench.grid.Setting, symbol: str, o: langbench.simulation.Outcome) {
+    push_field(mut out, s.sid)
+    out.push_str(symbol)
+    out.push_byte(',')
+    for value in [s.fast, s.slow, s.slope_len, s.slope_min_c, s.brk, s.rsi_n, s.rsi_hi, s.kstop_t, s.ktgt_t, s.hold, o.trades, o.wins] {
+        push_field(mut out, value)
+    }
+    langbench.format.push_fixed6(mut out, o.net)
+    out.push_byte(',')
+    langbench.format.push_hex16(mut out, o.net.to_bits())
+    out.push_byte(',')
+    langbench.format.push_hex16(mut out, o.hash)
+    out.push_byte('\n')
+}
+
+/// The whole results file: the header, then one line per unit in unit order.
+pub fn results(all: [langbench.candles.Series], settings: [langbench.grid.Setting], units: [langbench.runner.Unit], outcomes: [langbench.simulation.Outcome]) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity((units.len() + 1) * LINE_BYTES)
+    out.push_str(HEADER)
+    for i in 0..units.len() {
+        push_line(mut out, settings[units[i].sid], all[units[i].symbol].symbol, outcomes[i])
+    }
+    out
+}
+
+/// Totals over the run units, in unit order; the hash covers every unit hash.
+pub fn total(outcomes: [langbench.simulation.Outcome]) -> langbench.simulation.Outcome {
+    let sum = langbench.simulation.Outcome {}
+    for o in outcomes {
+        sum.trades += o.trades
+        sum.wins += o.wins
+        sum.net = sum.net + o.net
+        sum.hash = langbench.fnv.word(sum.hash, o.hash)
+    }
+    sum
+}
+
+/// Appends the comparison line of stdout.
+pub fn push_totals(mut out: std.bytes.Bytes, sum: langbench.simulation.Outcome) {
+    out.push_str("trades=${sum.trades} wins=${sum.wins} net_bps=")
+    langbench.format.push_fixed6(mut out, sum.net)
+    out.push_str(" net_bits=")
+    langbench.format.push_hex16(mut out, sum.net.to_bits())
+    out.push_str(" hash=")
+    langbench.format.push_hex16(mut out, sum.hash)
+    out.push_byte('\n')
+}

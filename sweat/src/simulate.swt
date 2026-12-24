@@ -1,0 +1,176 @@
+module backtest.simulate
+
+use backtest.candles (Series)
+use backtest.fnv (FNV_OFFSET, fnv_byte, fnv_u64)
+use backtest.grid (Setting)
+use backtest.indicators (ATR_N, atr, channel, ema, rsi, slope)
+use std.rt (to_f64, to_u64)
+
+/// Round-trip cost: 3 bps fee and 2 bps slippage per side, two sides.
+const COST_BPS: F64 = 10.0
+
+const FLAT: Int = 0
+const LONG: Int = 1
+const SHORT: Int = -1
+
+/// Outcome of one unit: one setting on one symbol.
+pub struct UnitResult {
+  pub trades: Int,
+  pub wins: Int,
+  pub net: F64,
+  pub hash: U64
+}
+
+/// Indicator arrays of one unit, allocated once per worker and overwritten
+/// by every unit.
+pub struct Scratch {
+  fast: List[F64],
+  slow: List[F64],
+  atr: List[F64],
+  rsi: List[F64],
+  slope: List[F64],
+  top: List[F64],
+  bottom: List[F64]
+}
+
+/// An open position: side, entry bar and price levels.
+struct Position {
+  side: Int,
+  entry_bar: USize,
+  entry: F64,
+  stop: F64,
+  target: F64
+}
+
+/// Allocate the scratch arrays for series of up to `bars` candles.
+pub fn new_scratch(bars: USize) -> Scratch {
+  Scratch(fast: List.filled(bars, 0.0), slow: List.filled(bars, 0.0), atr: List.filled(bars, 0.0), rsi: List.filled(bars, 0.0), slope: List.filled(bars, 0.0), top: List.filled(bars, 0.0), bottom: List.filled(bars, 0.0))
+}
+
+/// First bar where every indicator of `setting` is valid.
+pub fn warm_up(ref setting: Setting) -> USize {
+  var warm = ATR_N
+  warm max= setting.slow - 1usize
+  warm max= setting.fast - 1usize
+  warm max= setting.rsi_n
+  warm max= setting.slope_len - 1usize
+  warm max= setting.brk
+  warm
+}
+
+/// Exit price of a position on one bar by its stop or target, the stop first.
+fn level_exit(ref position: Position, open: F64, high: F64, low: F64) -> Option[F64] {
+  if position.side == LONG {
+    if open <= position.stop { return Option.some(open) }
+    if low <= position.stop { return Option.some(position.stop) }
+    if open >= position.target { return Option.some(open) }
+    if high >= position.target { return Option.some(position.target) }
+  } else {
+    if open >= position.stop { return Option.some(open) }
+    if high >= position.stop { return Option.some(position.stop) }
+    if open <= position.target { return Option.some(open) }
+    if low <= position.target { return Option.some(position.target) }
+  }
+  Option.none
+}
+
+/// Add a closed trade to the unit result.
+fn book(inout result: UnitResult, ref position: Position, exit_bar: USize, price: F64) {
+  let long = position.side == LONG
+  let gain = if long { price - position.entry } else { position.entry - price }
+  let ratio = gain / position.entry
+  let gross = ratio * 10000.0
+  let net = gross - COST_BPS
+  result.trades += 1
+  if net > 0.0 { result.wins += 1 }
+  result.net += net
+  let hash = fnv_u64(fnv_u64(result.hash, to_u64(position.entry_bar)), to_u64(exit_bar))
+  result.hash = fnv_byte(hash, if long { 1u8 } else { 2u8 })
+}
+
+/// Position opened at `entry` with the stop and target distances applied.
+fn open_position(side: Int, entry_bar: USize, entry: F64, stop_distance: F64, target_distance: F64) -> Position {
+  if side == LONG {
+    return Position(side: side, entry_bar: entry_bar, entry: entry, stop: entry - stop_distance, target: entry + target_distance)
+  }
+  Position(side: side, entry_bar: entry_bar, entry: entry, stop: entry + stop_distance, target: entry - target_distance)
+}
+
+/// Walk the bars once: manage the open position, then look for a signal on
+/// the close, filled at the next open.
+fn simulate(ref series: Series, ref setting: Setting, ref ind: Scratch) -> UnitResult {
+  let slope_min = to_f64(setting.slope_min_c) / 100.0
+  let rsi_ceiling = to_f64(setting.rsi_hi)
+  let rsi_floor = to_f64(100usize - setting.rsi_hi)
+  let stop_atr = to_f64(setting.kstop_t) / 10.0
+  let target_atr = to_f64(setting.ktgt_t) / 10.0
+  let warm = warm_up(setting)
+  let bars = series.close.len()
+  var result = UnitResult(trades: 0, wins: 0, net: 0.0, hash: FNV_OFFSET)
+  var position = Position(side: FLAT, entry_bar: 0usize, entry: 0.0, stop: 0.0, target: 0.0)
+  for t in 0usize..bars {
+    // Step 1: exit by stop, target, time or end of data.
+    if position.side != FLAT {
+      if let price = level_exit(position, series.open[t], series.high[t], series.low[t]) {
+        book(inout result, position, t, price)
+        position.side = FLAT
+      } else if t - position.entry_bar + 1usize >= setting.hold || t + 1usize == bars {
+        book(inout result, position, t, series.close[t])
+        position.side = FLAT
+      }
+    }
+    // Step 2: signal on the close of bar t.
+    if position.side == FLAT && t >= warm && t + 1usize < bars && ind.atr[t] > 0.0 {
+      let close = series.close[t]
+      let fast = ind.fast[t]
+      let slow = ind.slow[t]
+      var side = FLAT
+      if fast > slow && ind.slope[t] > slope_min && ind.rsi[t] < rsi_ceiling && close > ind.top[t] {
+        side = LONG
+      } else if fast < slow && ind.slope[t] < -slope_min && ind.rsi[t] > rsi_floor && close < ind.bottom[t] {
+        side = SHORT
+      }
+      if side != FLAT {
+        let entry_bar = t + 1usize
+        position = open_position(side, entry_bar, series.open[entry_bar], stop_atr * ind.atr[t], target_atr * ind.atr[t])
+      }
+    }
+  }
+  result
+}
+
+/// Run one unit: recompute every indicator from the candles, then simulate.
+/// The series must be longer than the warm-up.
+pub fn run_unit(ref series: Series, ref setting: Setting, inout scratch: Scratch) -> UnitResult {
+  ema(series.close, setting.fast, inout scratch.fast)
+  ema(series.close, setting.slow, inout scratch.slow)
+  atr(series.high, series.low, series.close, inout scratch.atr)
+  rsi(series.close, setting.rsi_n, inout scratch.rsi)
+  slope(series.close, setting.slope_len, inout scratch.slope)
+  channel(series.high, series.low, setting.brk, inout scratch.top, inout scratch.bottom)
+  simulate(series, setting, scratch)
+}
+
+test "a bar touching both levels exits at the stop" {
+  let long = open_position(LONG, 3usize, 100.0, 2.0, 3.0)
+  assert level_exit(long, 100.0, 104.0, 97.0).unwrap_or(0.0) == 98.0
+  assert level_exit(long, 100.0, 104.0, 99.0).unwrap_or(0.0) == 103.0
+  assert level_exit(long, 97.0, 104.0, 96.0).unwrap_or(0.0) == 97.0
+  assert level_exit(long, 100.0, 101.0, 99.0).is_none()
+}
+
+test "short levels mirror long levels" {
+  let short = open_position(SHORT, 3usize, 100.0, 2.0, 3.0)
+  assert level_exit(short, 100.0, 103.0, 96.0).unwrap_or(0.0) == 102.0
+  assert level_exit(short, 100.0, 101.0, 96.0).unwrap_or(0.0) == 97.0
+  assert level_exit(short, 96.0, 101.0, 95.0).unwrap_or(0.0) == 96.0
+}
+
+test "booking subtracts the round-trip cost" {
+  var result = UnitResult(trades: 0, wins: 0, net: 0.0, hash: FNV_OFFSET)
+  let position = open_position(LONG, 3usize, 100.0, 2.0, 3.0)
+  book(inout result, position, 5usize, 101.0)
+  assert result.trades == 1 && result.wins == 1
+  assert result.net == 90.0
+  assert result.hash != FNV_OFFSET
+}

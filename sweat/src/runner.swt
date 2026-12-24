@@ -1,0 +1,79 @@
+module backtest.runner
+
+use backtest.candles (Series)
+use backtest.grid (Setting, build_grid, select_settings)
+use backtest.simulate (UnitResult, new_scratch, run_unit)
+use std.rt (to_usize)
+use std.thread (AtomicInt, parallel_collect)
+
+/// One finished unit and its position in the run order.
+struct Done {
+  slot: USize,
+  result: UnitResult
+}
+
+/// Longest series, in bars.
+fn longest(ref all: List[Series]) -> USize {
+  var bars = 0usize
+  for series in all { bars max= series.close.len() }
+  bars
+}
+
+/// Take units from the shared counter until none is left. The scratch arrays
+/// are allocated once and reused by every unit of this worker.
+fn work(ref all: List[Series], ref settings: List[Setting], ref next: AtomicInt) -> List[Done] {
+  var scratch = new_scratch(longest(all))
+  var done: List[Done] = List.empty()
+  let symbols = all.len()
+  let units = settings.len() * symbols
+  loop {
+    let slot = to_usize(next.fetch_add(1))
+    if slot >= units { break }
+    let result = run_unit(all[slot % symbols], settings[slot / symbols], inout scratch)
+    done.push(Done(slot: slot, result: result))
+  }
+  done
+}
+
+/// Run every setting on every series with `threads` workers and return the
+/// results in unit order. With one thread everything runs on the caller.
+pub fn run_units(all: List[Series], settings: List[Setting], threads: USize) -> List[UnitResult] {
+  let next = AtomicInt.new(0)
+  let parts = parallel_collect(threads, fn(_: USize) -> List[Done] { work(all, settings, next) })
+  let empty = UnitResult(trades: 0, wins: 0, net: 0.0, hash: 0u64)
+  var results = List.filled(settings.len() * all.len(), empty)
+  for part in parts {
+    for done in part { results[done.slot] = done.result }
+  }
+  results
+}
+
+/// Sawtooth prices trending up then down, so that both sides trade.
+fn sawtooth(bars: Int) -> Series {
+  var close: List[F64] = List.empty()
+  var high: List[F64] = List.empty()
+  var low: List[F64] = List.empty()
+  var price = 100.0
+  for i in 0..bars {
+    let step = if i % 2 == 0 { 0.9 } else { -0.5 }
+    price += if (i / 300) % 2 == 0 { step } else { -step }
+    close.push(price)
+    high.push(price + 0.25)
+    low.push(price - 0.25)
+  }
+  Series(symbol: "X", open: close, high: high, low: low, close: close)
+}
+
+test "results do not depend on the thread count" {
+  let series = sawtooth(1200)
+  let settings = select_settings(build_grid(), 256usize)
+  let one = run_units(List.from([series, series]), settings, 1usize)
+  let four = run_units(List.from([series, series]), settings, 4usize)
+  assert one.len() == 18usize && four.len() == 18usize
+  var trades = 0
+  for i in 0usize..one.len() {
+    assert one[i].hash == four[i].hash && one[i].net == four[i].net
+    trades += one[i].trades
+  }
+  assert trades > 0
+}

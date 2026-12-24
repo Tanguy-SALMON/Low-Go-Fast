@@ -1,0 +1,83 @@
+module backtest.grid
+
+/// One strategy setting. Integer fields keep the units of the specification.
+pub struct Setting {
+  /// Position in the full grid, counted from 0.
+  pub sid: USize,
+  /// EMA fast and slow periods.
+  pub fast: USize,
+  pub slow: USize,
+  /// Regression window, in bars.
+  pub slope_len: USize,
+  /// Minimum slope, hundredths of a bps per bar.
+  pub slope_min_c: USize,
+  /// Breakout lookback, in bars.
+  pub brk: USize,
+  /// RSI period and ceiling for longs (the short floor is 100 - rsi_hi).
+  pub rsi_n: USize,
+  pub rsi_hi: USize,
+  /// Stop and target distances, tenths of ATR.
+  pub kstop_t: USize,
+  pub ktgt_t: USize,
+  /// Time exit, in bars held.
+  pub hold: USize
+}
+
+/// Build the full grid of 2,304 settings, first factor outermost.
+pub fn build_grid() -> List[Setting] {
+  var grid: List[Setting] = List.with_capacity(2304usize)
+  for fast in [5usize, 10usize, 20usize] {
+    for slow in [50usize, 100usize, 200usize] {
+      for slope_len in [20usize, 40usize] {
+        for slope_min_c in [10usize, 40usize] {
+          for brk in [20usize, 40usize] {
+            for rsi_n in [9usize, 14usize] {
+              push_exits(inout grid, fast, slow, slope_len, slope_min_c, brk, rsi_n)
+            }
+          }
+        }
+      }
+    }
+  }
+  grid
+}
+
+/// Append the 16 combinations of the four innermost factors.
+fn push_exits(inout grid: List[Setting], fast: USize, slow: USize, slope_len: USize, slope_min_c: USize, brk: USize, rsi_n: USize) {
+  for rsi_hi in [70usize, 80usize] {
+    for kstop_t in [15usize, 25usize] {
+      for ktgt_t in [20usize, 40usize] {
+        for hold in [60usize, 240usize] {
+          let sid = grid.len()
+          grid.push(Setting(sid: sid, fast: fast, slow: slow, slope_len: slope_len, slope_min_c: slope_min_c, brk: brk, rsi_n: rsi_n, rsi_hi: rsi_hi, kstop_t: kstop_t, ktgt_t: ktgt_t, hold: hold))
+        }
+      }
+    }
+  }
+}
+
+/// Keep the settings whose sid is a multiple of `step` (step >= 1).
+pub fn select_settings(ref grid: List[Setting], step: USize) -> List[Setting] {
+  var picked: List[Setting] = List.empty()
+  for setting in grid {
+    if setting.sid % step == 0usize { picked.push(setting) }
+  }
+  picked
+}
+
+test "grid size and order" {
+  let grid = build_grid()
+  assert grid.len() == 2304usize
+  assert grid[1usize].hold == 240usize
+  assert grid[2usize].ktgt_t == 40usize
+  assert grid[2303usize].fast == 20usize
+  assert grid[2303usize].sid == 2303usize
+}
+
+test "step selects multiples of the setting id" {
+  let grid = build_grid()
+  let picked = select_settings(grid, 16usize)
+  assert picked.len() == 144usize
+  assert picked[143usize].sid == 2288usize
+  assert select_settings(grid, 1usize).len() == 2304usize
+}

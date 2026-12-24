@@ -1,0 +1,98 @@
+module backtest.report
+
+use backtest.candles (Series)
+use backtest.fnv (FNV_OFFSET, fnv_u64)
+use backtest.grid (Setting)
+use backtest.simulate (UnitResult)
+use std.math (fmt_f64)
+use std.rt (f64_bits, to_int, to_usize)
+
+const HEADER: String = "sid,symbol,fast,slow,slope_len,slope_min_c,brk,rsi_n,rsi_hi,kstop_t,ktgt_t,hold,trades,wins,net_bps,net_bits,hash\n"
+const HEX: String = "0123456789abcdef"
+
+/// Totals over the run units, in unit order.
+pub struct Totals {
+  pub trades: Int,
+  pub wins: Int,
+  pub net: F64,
+  pub hash: U64
+}
+
+/// Format `value` as 16 lowercase hexadecimal digits.
+pub fn hex16(value: U64) -> String {
+  var out = Bytes.with_capacity(16usize)
+  for i in 0..16 {
+    let shift = 60 - i * 4
+    out.push(HEX.byte_at(to_usize((value >> shift) & 15u64)))
+  }
+  String.from_bytes(out)
+}
+
+/// Format `value` with 6 decimals: the exact binary value, rounded half to
+/// even, with a sign whenever the sign bit is set.
+pub fn fixed6(value: F64) -> String { fmt_f64(value, 6u32) }
+
+/// Append a decimal integer and a comma.
+fn field(inout out: Bytes, value: USize) {
+  out.push_int(to_int(value))
+  out.push(44u8)
+}
+
+/// Append the result line of one unit.
+fn push_line(inout out: Bytes, ref setting: Setting, ref symbol: String, ref result: UnitResult) {
+  field(inout out, setting.sid)
+  out.extend(symbol)
+  out.push(44u8)
+  field(inout out, setting.fast)
+  field(inout out, setting.slow)
+  field(inout out, setting.slope_len)
+  field(inout out, setting.slope_min_c)
+  field(inout out, setting.brk)
+  field(inout out, setting.rsi_n)
+  field(inout out, setting.rsi_hi)
+  field(inout out, setting.kstop_t)
+  field(inout out, setting.ktgt_t)
+  field(inout out, setting.hold)
+  out.extend("{result.trades},{result.wins},{fixed6(result.net)},{hex16(f64_bits(result.net))},{hex16(result.hash)}\n")
+}
+
+/// Format the results file: the header, then one line per unit.
+pub fn results_text(ref settings: List[Setting], ref all: List[Series], ref results: List[UnitResult]) -> Bytes {
+  var out = Bytes.empty()
+  out.extend(HEADER)
+  for s in 0usize..settings.len() {
+    for k in 0usize..all.len() {
+      push_line(inout out, settings[s], all[k].symbol, results[s * all.len() + k])
+    }
+  }
+  out
+}
+
+/// Sum the units in unit order and hash their hashes.
+pub fn totals(ref results: List[UnitResult]) -> Totals {
+  var sum = Totals(trades: 0, wins: 0, net: 0.0, hash: FNV_OFFSET)
+  for result in results {
+    sum.trades += result.trades
+    sum.wins += result.wins
+    sum.net += result.net
+    sum.hash = fnv_u64(sum.hash, result.hash)
+  }
+  sum
+}
+
+test "specification vectors for 6 decimals" {
+  assert fixed6(0.0078125) == "0.007812"
+  assert fixed6(-0.0078125) == "-0.007812"
+  assert fixed6(0.00000025) == "0.000000"
+  assert fixed6(-0.00000025) == "-0.000000"
+  assert fixed6(0.0000005) == "0.000000"
+  assert fixed6(0.0000015) == "0.000002"
+  assert fixed6(123.4567885) == "123.456789"
+  assert fixed6(-0.0) == "-0.000000"
+  assert fixed6(1.0 / 3.0) == "0.333333"
+}
+
+test "hexadecimal is zero padded" {
+  assert hex16(0u64) == "0000000000000000"
+  assert hex16(FNV_OFFSET) == "cbf29ce484222325"
+}

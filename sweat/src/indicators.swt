@@ -1,0 +1,174 @@
+module backtest.indicators
+
+use std.rt (to_f64)
+
+/// ATR period, fixed by the specification.
+pub const ATR_N: USize = 14usize
+
+/// EMA(n) of `close` into `out`; the first valid index is n - 1.
+pub fn ema(ref close: List[F64], n: USize, inout out: List[F64]) {
+  var sum = 0.0
+  for i in 0usize..n { sum += close[i] }
+  var value = sum / to_f64(n)
+  out[n - 1usize] = value
+  let alpha = 2.0 / to_f64(n + 1usize)
+  for i in n..close.len() {
+    let change = close[i] - value
+    let move_by = alpha * change
+    value += move_by
+    out[i] = value
+  }
+}
+
+fn magnitude(x: F64) -> F64 { if x < 0.0 { -x } else { x } }
+
+/// True range of a bar from its high, its low and the previous close.
+fn true_range(high: F64, low: F64, previous: F64) -> F64 {
+  var range = high - low
+  let above = magnitude(high - previous)
+  let below = magnitude(low - previous)
+  if above > range { range = above }
+  if below > range { range = below }
+  range
+}
+
+/// Wilder ATR(14) into `out`; the first valid index is 14.
+pub fn atr(ref high: List[F64], ref low: List[F64], ref close: List[F64], inout out: List[F64]) {
+  var sum = 0.0
+  for i in 1usize..=ATR_N { sum += true_range(high[i], low[i], close[i - 1usize]) }
+  var value = sum / 14.0
+  out[ATR_N] = value
+  for i in ATR_N + 1usize..close.len() {
+    let scaled = value * 13.0
+    let total = scaled + true_range(high[i], low[i], close[i - 1usize])
+    value = total / 14.0
+    out[i] = value
+  }
+}
+
+/// RSI value from the average gain and the average loss.
+fn rsi_value(gain: F64, loss: F64) -> F64 {
+  if loss == 0.0 { return if gain == 0.0 { 50.0 } else { 100.0 } }
+  let strength = gain / loss
+  let divisor = 1.0 + strength
+  let part = 100.0 / divisor
+  100.0 - part
+}
+
+/// Wilder RSI(n) of `close` into `out`; the first valid index is n.
+pub fn rsi(ref close: List[F64], n: USize, inout out: List[F64]) {
+  let period = to_f64(n)
+  let keep = to_f64(n - 1usize)
+  var gains = 0.0
+  var losses = 0.0
+  for i in 1usize..=n {
+    let change = close[i] - close[i - 1usize]
+    gains += if change > 0.0 { change } else { 0.0 }
+    losses += if change < 0.0 { -change } else { 0.0 }
+  }
+  var gain = gains / period
+  var loss = losses / period
+  out[n] = rsi_value(gain, loss)
+  for i in n + 1usize..close.len() {
+    let change = close[i] - close[i - 1usize]
+    let kept_gain = gain * keep
+    let kept_loss = loss * keep
+    let total_gain = kept_gain + if change > 0.0 { change } else { 0.0 }
+    let total_loss = kept_loss + if change < 0.0 { -change } else { 0.0 }
+    gain = total_gain / period
+    loss = total_loss / period
+    out[i] = rsi_value(gain, loss)
+  }
+}
+
+/// Sum of `weights[j] * close[base + j]`, oldest bar first, each product
+/// rounded on its own before it is added.
+fn weighted_sum(ref weights: List[F64], ref close: List[F64], base: USize) -> F64 {
+  var acc = 0.0
+  for j in 0usize..weights.len() {
+    let product = weights[j] * close[base + j]
+    acc += product
+  }
+  acc
+}
+
+/// Regression slope of the last `n` closes in bps of the close per bar, into
+/// `out`, summed directly for each bar; the first valid index is n - 1.
+pub fn slope(ref close: List[F64], n: USize, inout out: List[F64]) {
+  let half = to_f64(n - 1usize) / 2.0
+  var weights: List[F64] = List.with_capacity(n)
+  for j in 0usize..n { weights.push(to_f64(j) - half) }
+  let sxx = to_f64(n * (n * n - 1usize)) / 12.0
+  for i in n - 1usize..close.len() {
+    let acc = weighted_sum(weights, close, i + 1usize - n)
+    let per_bar = acc / sxx
+    let relative = per_bar / close[i]
+    out[i] = relative * 10000.0
+  }
+}
+
+/// Largest value of `xs[start..end]`; the range is not empty.
+fn highest(ref xs: List[F64], start: USize, end: USize) -> F64 {
+  var best = xs[start]
+  for j in start + 1usize..end {
+    let x = xs[j]
+    if x > best { best = x }
+  }
+  best
+}
+
+/// Smallest value of `xs[start..end]`; the range is not empty.
+fn lowest(ref xs: List[F64], start: USize, end: USize) -> F64 {
+  var best = xs[start]
+  for j in start + 1usize..end {
+    let x = xs[j]
+    if x < best { best = x }
+  }
+  best
+}
+
+/// Highest high and lowest low of the previous `b` bars (the current bar is
+/// excluded), scanned directly for each bar; the first valid index is b.
+pub fn channel(ref high: List[F64], ref low: List[F64], b: USize, inout top: List[F64], inout bottom: List[F64]) {
+  for i in b..high.len() {
+    top[i] = highest(high, i - b, i)
+    bottom[i] = lowest(low, i - b, i)
+  }
+}
+
+test "ema seeds with the mean then smooths" {
+  let close = List.from([1.0, 2.0, 3.0, 5.0])
+  var out = List.filled(4usize, 0.0)
+  ema(close, 3usize, inout out)
+  assert out[2usize] == 2.0
+  assert out[3usize] == 3.5
+}
+
+test "true range uses the previous close" {
+  assert true_range(3.0, 2.0, 2.5) == 1.0
+  assert true_range(3.0, 2.0, 5.0) == 3.0
+  assert true_range(3.0, 2.0, 1.0) == 2.0
+}
+
+test "rsi limits" {
+  assert rsi_value(0.0, 0.0) == 50.0
+  assert rsi_value(1.0, 0.0) == 100.0
+  assert rsi_value(1.0, 1.0) == 50.0
+}
+
+test "slope of a line is its step" {
+  let close = List.from([1.0, 2.0, 3.0, 4.0])
+  var out = List.filled(4usize, 0.0)
+  slope(close, 4usize, inout out)
+  assert out[3usize] == 2500.0
+}
+
+test "channel excludes the current bar" {
+  let high = List.from([1.0, 4.0, 2.0, 9.0])
+  let low = List.from([0.5, 3.0, 1.0, 0.1])
+  var top = List.filled(4usize, 0.0)
+  var bottom = List.filled(4usize, 0.0)
+  channel(high, low, 2usize, inout top, inout bottom)
+  assert top[2usize] == 4.0 && bottom[2usize] == 0.5
+  assert top[3usize] == 4.0 && bottom[3usize] == 1.0
+}

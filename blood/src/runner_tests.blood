@@ -1,0 +1,35 @@
+namespace langbench.runner
+
+/// A deterministic zigzag with enough swings to trade.
+priv fn zigzag(symbol: str, bars: u64) -> langbench.candles.Series {
+    let close = [100.0 + ((i * i) % 97).to_f64() / 16.0 + ((i / 50) % 7).to_f64() for i in 0..bars]
+    langbench.candles.Series {
+        symbol: symbol.clone(),
+        open: [close[if i == 0 { 0 } else { i - 1 }] for i in 0..bars],
+        high: [c + 0.25 for c in close],
+        low: [c - 0.25 for c in close],
+        close,
+    }
+}
+
+test "the grid has 2304 settings in nested order" {
+    let settings = langbench.grid.settings()
+    assert settings.len() == 2304
+    assert settings[1].hold == 240 && settings[2].ktgt_t == 40 && settings[768].fast == 10
+    assert settings[2303].sid == 2303 && settings[2303].warm_up() == 199
+    assert select_units(settings, 7, 1).len() == 16128
+    assert select_units(settings, 7, 16).len() == 1008
+    assert select_units(settings, 7, 5000).len() == 7
+}
+
+test "the report is the same for every thread count" {
+    let all = [zigzag("AAA", 900), zigzag("BBB", 700)]
+    let settings = langbench.grid.settings()
+    let units = select_units(settings, all.len(), 128)
+    provide { std.tasks.PoolTasks } {
+        let one = run_all(all, settings, units, 1)
+        let four = run_all(all, settings, units, 4)
+        assert langbench.report.total(one).trades > 0
+        assert langbench.report.results(all, settings, units, one).to_str()? == langbench.report.results(all, settings, units, four).to_str()?
+    }
+}

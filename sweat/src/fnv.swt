@@ -1,0 +1,31 @@
+module backtest.fnv
+
+use std.rt (to_u64, to_u8, wrapping_mul)
+
+/// FNV-1a 64-bit offset basis: the hash of an empty input.
+pub const FNV_OFFSET: U64 = 14695981039346656037u64
+
+/// FNV-1a 64-bit prime.
+const FNV_PRIME: U64 = 1099511628211u64
+
+/// Feed one byte to an FNV-1a hash.
+pub fn fnv_byte(hash: U64, byte: U8) -> U64 {
+  wrapping_mul(hash ^ to_u64(byte), FNV_PRIME)
+}
+
+/// Feed a 64-bit value to an FNV-1a hash as 8 little-endian bytes.
+pub fn fnv_u64(hash: U64, value: U64) -> U64 {
+  var h = hash
+  var rest = value
+  for _ in 0..8 {
+    h = fnv_byte(h, to_u8(rest & 255u64))
+    rest = rest >> 8u64
+  }
+  h
+}
+
+test "fnv-1a reference values" {
+  assert FNV_OFFSET == 0xcbf29ce484222325u64
+  assert fnv_byte(FNV_OFFSET, 97u8) == 0xaf63dc4c8601ec8cu64
+  assert fnv_u64(FNV_OFFSET, 97u64) != fnv_byte(FNV_OFFSET, 97u8)
+}

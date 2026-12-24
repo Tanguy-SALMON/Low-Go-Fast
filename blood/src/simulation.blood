@@ -1,0 +1,161 @@
+/// The strategy simulation of SPEC section 5: one symbol, one setting.
+namespace langbench.simulation
+
+/// Round-trip fee and slippage, bps.
+const COST_BPS: f64 = 10.0
+
+@derive(Copy, Eq)
+priv enum Side { Long, Short }
+
+/// An open trade, filled at the open of bar `entry_bar`.
+@derive(Copy)
+priv struct Position {
+    side: Side
+    entry_bar: u64
+    entry: f64
+    stop: f64
+    target: f64
+}
+
+/// What one unit (symbol x setting) produced.
+@derive(Copy)
+pub struct Outcome {
+    pub trades: u64 = 0
+    pub wins: u64 = 0
+    pub net: f64 = 0.0
+    pub hash: u64 = langbench.fnv.OFFSET
+}
+
+/// Indicator columns, allocated once per worker and recomputed for every unit.
+pub struct Scratch {
+    priv ema_fast: Vec<f64>
+    priv ema_slow: Vec<f64>
+    priv atr: Vec<f64>
+    priv rsi: Vec<f64>
+    priv slope: Vec<f64>
+    priv upper: Vec<f64>
+    priv lower: Vec<f64>
+}
+
+/// Room for `bars` values per indicator.
+pub fn Scratch.new(bars: u64) -> Scratch {
+    Scratch {
+        ema_fast: [0.0 for _ in 0..bars],
+        ema_slow: [0.0 for _ in 0..bars],
+        atr: [0.0 for _ in 0..bars],
+        rsi: [0.0 for _ in 0..bars],
+        slope: [0.0 for _ in 0..bars],
+        upper: [0.0 for _ in 0..bars],
+        lower: [0.0 for _ in 0..bars],
+    }
+}
+
+/// Recomputes every indicator of `s` over the candles.
+priv fn compute_indicators(c: langbench.candles.Series, s: langbench.grid.Setting, mut x: Scratch) {
+    langbench.indicators.ema(c.close, s.fast, mut x.ema_fast)
+    langbench.indicators.ema(c.close, s.slow, mut x.ema_slow)
+    langbench.indicators.atr(c.high, c.low, c.close, mut x.atr)
+    langbench.indicators.rsi(c.close, s.rsi_n, mut x.rsi)
+    langbench.indicators.slope(c.close, s.slope_len, mut x.slope)
+    langbench.indicators.channel(c.high, c.low, s.brk, mut x.upper, mut x.lower)
+}
+
+/// The exit price of `p` on bar `t`, if it closes there. The stop is checked before the target;
+/// `expired` is the time or end-of-data exit.
+priv fn exit_price(p: Position, open: f64, high: f64, low: f64, close: f64, expired: bool) -> Option<f64> {
+    match p.side {
+        .Long => {
+            if open <= p.stop { return .Some(open) }
+            if low <= p.stop { return .Some(p.stop) }
+            if open >= p.target { return .Some(open) }
+            if high >= p.target { return .Some(p.target) }
+        }
+        .Short => {
+            if open >= p.stop { return .Some(open) }
+            if high >= p.stop { return .Some(p.stop) }
+            if open <= p.target { return .Some(open) }
+            if low <= p.target { return .Some(p.target) }
+        }
+    }
+    if expired { .Some(close) } else { .None }
+}
+
+/// Adds the closed trade to the unit's totals and hash.
+priv fn book(mut o: Outcome, p: Position, exit_bar: u64, price: f64) {
+    let move_ = if p.side is .Long { price - p.entry } else { p.entry - price }
+    let relative = move_ / p.entry
+    let gross = relative * 10000.0
+    let net = gross - COST_BPS
+    o.trades += 1
+    if net > 0.0 { o.wins += 1 }
+    o.net = o.net + net
+    let side_byte: u64 = if p.side is .Long { 1 } else { 2 }
+    let hash = langbench.fnv.word(o.hash, p.entry_bar)
+    hash = langbench.fnv.word(hash, exit_bar)
+    o.hash = langbench.fnv.byte(hash, side_byte)
+}
+
+/// Signal thresholds of a setting, converted once.
+@derive(Copy)
+priv struct Thresholds {
+    slope_min: f64
+    rsi_high: f64
+    rsi_low: f64
+}
+
+/// The side signalled at the close of bar `t`, from values up to `t` only.
+priv fn signal(x: Scratch, close: f64, t: u64, k: Thresholds) -> Option<Side> {
+    let fast = x.ema_fast[t]
+    let slow = x.ema_slow[t]
+    let slope = x.slope[t]
+    let rsi = x.rsi[t]
+    if fast > slow && slope > k.slope_min && rsi < k.rsi_high && close > x.upper[t] {
+        .Some(.Long)
+    } else if fast < slow && slope < -k.slope_min && rsi > k.rsi_low && close < x.lower[t] {
+        .Some(.Short)
+    } else {
+        .None
+    }
+}
+
+/// Opens a position at the open of bar `entry_bar`, `stop_gap` and `target_gap` away from its exits.
+priv fn enter(side: Side, entry_bar: u64, entry: f64, stop_gap: f64, target_gap: f64) -> Position {
+    match side {
+        .Long => Position { side, entry_bar, entry, stop: entry - stop_gap, target: entry + target_gap },
+        .Short => Position { side, entry_bar, entry, stop: entry + stop_gap, target: entry - target_gap },
+    }
+}
+
+/// Runs one unit: recomputes the indicators, then replays the bars in order.
+pub fn run_unit(c: langbench.candles.Series, s: langbench.grid.Setting, mut x: Scratch) -> Outcome {
+    compute_indicators(c, s, mut x)
+    let k = Thresholds {
+        slope_min: s.slope_min_c.to_f64() / 100.0,
+        rsi_high: s.rsi_hi.to_f64(),
+        rsi_low: (100 - s.rsi_hi).to_f64(),
+    }
+    let stop_atrs = s.kstop_t.to_f64() / 10.0
+    let target_atrs = s.ktgt_t.to_f64() / 10.0
+    let warm = s.warm_up()
+    let bars = c.len()
+    let outcome = Outcome {}
+    let position: Option<Position> = .None
+    for t in 0..bars {
+        let close = c.close[t]
+        // Step 1: manage the open position on bar t.
+        if position is .Some(p) {
+            let expired = t - p.entry_bar + 1 >= s.hold || t + 1 == bars
+            if exit_price(p, c.open[t], c.high[t], c.low[t], close, expired) is .Some(price) {
+                book(mut outcome, p, t, price)
+                position = .None
+            }
+        }
+        // Step 2: signal on the close of bar t, filled at the next open.
+        if position is .None && t >= warm && t + 1 < bars && x.atr[t] > 0.0 {
+            if signal(x, close, t, k) is .Some(side) {
+                position = .Some(enter(side, t + 1, c.open[t + 1], stop_atrs * x.atr[t], target_atrs * x.atr[t]))
+            }
+        }
+    }
+    outcome
+}

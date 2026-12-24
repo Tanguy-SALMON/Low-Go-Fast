@@ -1,0 +1,7 @@
+data/*.csv
+out/
+bin/
+*/bin/
+*/target/
+.zig-cache/
+*.fasl

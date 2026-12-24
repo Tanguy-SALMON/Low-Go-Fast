@@ -1,0 +1,103 @@
+/// Command line, timing and wiring of the backtest (SPEC sections 1, 8.2 and 9).
+namespace langbench.app
+
+const USAGE: str = "usage: langbench <data_dir> <out_file> <threads> [step]"
+
+/// Exit codes: a run that failed, and a wrong command line.
+const EXIT_FAILURE: u8 = 1
+const EXIT_USAGE: u8 = 2
+
+/// Parsed command line.
+pub struct Options {
+    pub data_dir: str
+    pub out_file: str
+    pub threads: u64
+    pub step: u64
+}
+
+/// Wall-clock time of each phase, nanoseconds.
+@derive(Copy)
+priv struct Phases {
+    load: u64
+    compute: u64
+    write: u64
+}
+
+/// An integer of at least 1, or `.None`.
+priv fn positive(text: str) -> Option<u64> {
+    let .Some(n) = (try std.num.parse_i64(text)).ok() else { return .None }
+    if n < 1 { .None } else { .Some(n.to_u64()) }
+}
+
+/// Reads `<data_dir> <out_file> <threads> [step]`; `.None` when it does not have that form.
+pub fn parse_options(args: [str]) -> Option<Options> {
+    if args.len() < 3 || args.len() > 4 { return .None }
+    let threads = positive(args[2])?
+    let step = if args.len() == 4 { positive(args[3])? } else { 1 }
+    .Some(Options { data_dir: args[0].clone(), out_file: args[1].clone(), threads, step })
+}
+
+/// The four stdout lines.
+priv fn summary(build: str, options: Options, all: [langbench.candles.Series], settings: u64, outcomes: [langbench.simulation.Outcome], time: Phases) -> std.bytes.Bytes {
+    let bars: u64 = 0
+    for series in all { bars += series.len() }
+    let out = std.bytes.Bytes.new()
+    out.push_str("lang=blood build=$build threads=${options.threads}\n")
+    out.push_str("symbols=${all.len()} bars=$bars settings=$settings units=${outcomes.len()}\n")
+    langbench.report.push_totals(mut out, langbench.report.total(outcomes))
+    out.push_str("load_s=")
+    langbench.format.push_seconds(mut out, time.load)
+    out.push_str(" compute_s=")
+    langbench.format.push_seconds(mut out, time.compute)
+    out.push_str(" write_s=")
+    langbench.format.push_seconds(mut out, time.write)
+    out.push_byte('\n')
+    out
+}
+
+/// Loads, runs and writes; returns the stdout text.
+priv fn backtest(options: Options, build: str) -> std.bytes.Bytes
+needs { std.sys.Fs, std.sys.Clock, std.tasks.Tasks }
+fails { std.sys.IoError, langbench.candles.BadFile, langbench.candles.NoCandles } {
+    let load_timer = std.time.Timer.start()
+    let all = langbench.candles.load_dir(options.data_dir)?
+    let load = load_timer.elapsed_ns()
+
+    let settings = langbench.grid.settings()
+    let units = langbench.runner.select_units(settings, all.len(), options.step)
+
+    let compute_timer = std.time.Timer.start()
+    let outcomes = langbench.runner.run_all(all, settings, units, options.threads)
+    let compute = compute_timer.elapsed_ns()
+
+    let write_timer = std.time.Timer.start()
+    std.sys.Fs.write(options.out_file, langbench.report.results(all, settings, units, outcomes).into_vec())?
+    let write = write_timer.elapsed_ns()
+
+    summary(build, options, all, settings.len(), outcomes, Phases { load, compute, write })
+}
+
+/// The program behind both entries; `build` is the label printed on stdout. Returns the exit code.
+pub fn run(build: str) -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Env, std.sys.Stdio, std.tasks.Tasks } {
+    let .Some(options) = parse_options(std.os.args()) else {
+        std.sys.Stdio.eprintln(USAGE)
+        return EXIT_USAGE
+    }
+    try {
+        std.sys.Stdio.write_out(backtest(options, build)?)?
+        0
+    } catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("langbench: $path: $kind")
+            EXIT_FAILURE
+        }
+        langbench.candles.BadFile { path, line, problem } => {
+            std.sys.Stdio.eprintln("langbench: $path:$line: $problem")
+            EXIT_FAILURE
+        }
+        langbench.candles.NoCandles { path } => {
+            std.sys.Stdio.eprintln("langbench: $path: no candles")
+            EXIT_FAILURE
+        }
+    }
+}

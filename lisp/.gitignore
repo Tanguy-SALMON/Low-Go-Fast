@@ -1,0 +1,4 @@
+# Build output normally goes to ../out/lisp-*; these catch in-tree builds.
+*.fasl
+*.core
+/out/

@@ -1,0 +1,18 @@
+namespace langbench.app
+
+test "options need three or four arguments and positive integers" {
+    let .Some(o) = parse_options(["d", "f", "10"]) else { fail std.NotFound {} }
+    assert o.data_dir == "d" && o.out_file == "f" && o.threads == 10 && o.step == 1
+    let .Some(stepped) = parse_options(["d", "f", "1", "16"]) else { fail std.NotFound {} }
+    assert stepped.step == 16
+    assert parse_options(["d", "f"]).is_none()
+    assert parse_options(["d", "f", "1", "1", "1"]).is_none()
+    for bad in ["0", "-1", "x", "1.5", ""] {
+        assert parse_options(["d", "f", bad.clone()]).is_none()
+        assert parse_options(["d", "f", "1", bad.clone()]).is_none()
+    }
+}
+
+test "fnv-1a matches its published vector for 'a'" {
+    assert langbench.fnv.byte(langbench.fnv.OFFSET, 97) == 0xaf63dc4c8601ec8c
+}

@@ -1,0 +1,57 @@
+/// The settings grid of SPEC section 6.
+namespace langbench.grid
+
+const FAST: [u64; 3] = [5, 10, 20]
+const SLOW: [u64; 3] = [50, 100, 200]
+const SLOPE_LEN: [u64; 2] = [20, 40]
+const SLOPE_MIN_C: [u64; 2] = [10, 40]
+const BRK: [u64; 2] = [20, 40]
+const RSI_N: [u64; 2] = [9, 14]
+const RSI_HI: [u64; 2] = [70, 80]
+const KSTOP_T: [u64; 2] = [15, 25]
+const KTGT_T: [u64; 2] = [20, 40]
+const HOLD: [u64; 2] = [60, 240]
+
+/// One parameter combination, in the integer units of the results file.
+pub struct Setting {
+    pub sid: u64
+    pub fast: u64
+    pub slow: u64
+    pub slope_len: u64
+    /// Minimum slope, hundredths of a bps per bar.
+    pub slope_min_c: u64
+    /// Breakout lookback, bars.
+    pub brk: u64
+    pub rsi_n: u64
+    /// RSI ceiling for longs; shorts use `100 - rsi_hi` as a floor.
+    pub rsi_hi: u64
+    /// Stop distance, tenths of ATR.
+    pub kstop_t: u64
+    /// Target distance, tenths of ATR.
+    pub ktgt_t: u64
+    /// Time exit, bars held.
+    pub hold: u64
+}
+
+/// First bar at which every indicator of `s` is valid.
+pub fn Setting.warm_up(s: Setting) -> u64 {
+    let warm = langbench.indicators.ATR_N
+    for first in [s.slow - 1, s.fast - 1, s.rsi_n, s.slope_len - 1, s.brk] {
+        if first > warm { warm = first }
+    }
+    warm
+}
+
+/// Every setting, `sid` counting in generation order (first list outermost).
+pub fn settings() -> Vec<Setting> {
+    let all: Vec<Setting> = []
+    for fast in FAST { for slow in SLOW { for slope_len in SLOPE_LEN { for slope_min_c in SLOPE_MIN_C {
+        for brk in BRK { for rsi_n in RSI_N { for rsi_hi in RSI_HI {
+            for kstop_t in KSTOP_T { for ktgt_t in KTGT_T { for hold in HOLD {
+                let sid = all.len()
+                all.push(Setting { sid, fast, slow, slope_len, slope_min_c, brk, rsi_n, rsi_hi, kstop_t, ktgt_t, hold })
+            } } }
+        } } }
+    } } } }
+    all
+}

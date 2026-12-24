@@ -1,0 +1,60 @@
+/// Runs the grid's units on worker threads (SPEC sections 6 and 7).
+namespace langbench.runner
+
+/// One symbol x setting pair to run; `sid` indexes the settings, `symbol` the series.
+@derive(Copy)
+pub struct Unit {
+    pub sid: u64
+    pub symbol: u64
+}
+
+/// A unit's outcome with its place in the unit order.
+@derive(Copy)
+priv struct Slot {
+    index: u64
+    outcome: langbench.simulation.Outcome
+}
+
+/// The units to run, in unit order: every symbol of each setting whose `sid` is a multiple of `step`.
+pub fn select_units(settings: [langbench.grid.Setting], symbols: u64, step: u64) -> Vec<Unit> {
+    let units: Vec<Unit> = Vec.with_capacity(settings.len() / step * symbols + symbols)
+    for setting in settings {
+        if setting.sid % step == 0 {
+            for symbol in 0..symbols { units.push(Unit { sid: setting.sid, symbol }) }
+        }
+    }
+    units
+}
+
+/// Bars of the longest series.
+priv fn longest(all: [langbench.candles.Series]) -> u64 {
+    let bars: u64 = 0
+    for series in all { bars = std.num.max(bars, series.len()) }
+    bars
+}
+
+/// One worker: claims units from the shared counter until none is left.
+priv fn work(all: [langbench.candles.Series], settings: [langbench.grid.Setting], units: [Unit], next: Atomic<u64>) -> Vec<Slot> {
+    let scratch = langbench.simulation.Scratch.new(longest(all))
+    let done: Vec<Slot> = []
+    loop {
+        let index = next.fetch_add(1, .Relaxed)
+        if index >= units.len() { break }
+        let unit = units[index]
+        let outcome = langbench.simulation.run_unit(all[unit.symbol], settings[unit.sid], mut scratch)
+        done.push(Slot { index, outcome })
+    }
+    done
+}
+
+/// Runs every unit on `threads` workers, the calling thread being the first of them, and returns the
+/// outcomes in unit order. One worker runs inline: no thread is started.
+pub fn run_all(all: [langbench.candles.Series], settings: [langbench.grid.Setting], units: [Unit], threads: u64) -> Vec<langbench.simulation.Outcome> needs { std.tasks.Tasks } {
+    let next = Atomic.new(0u64)
+    let outcomes = [langbench.simulation.Outcome {} for _ in units]
+    let batches = std.tasks.run_workers(threads) { _ => work(all, settings, units, next) }
+    for done in batches {
+        for slot in done { outcomes[slot.index] = slot.outcome }
+    }
+    outcomes
+}

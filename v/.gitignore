@@ -1,0 +1,11 @@
+# Build output
+bin/
+langbench
+v
+main
+*.dSYM/
+
+# Editor and system files
+.DS_Store
+.idea/
+.vscode/

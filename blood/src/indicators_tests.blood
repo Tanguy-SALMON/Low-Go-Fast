@@ -1,0 +1,54 @@
+namespace langbench.indicators
+
+priv fn zeros(n: u64) -> Vec<f64> { [0.0 for _ in 0..n] }
+
+test "ema seeds with the mean, then moves by alpha" {
+    let out = zeros(5)
+    ema([1.0, 2.0, 3.0, 5.0, 4.0], 3, mut out)
+    assert out[2] == 2.0
+    assert out[3] == 3.5
+    assert out[4] == 3.75
+}
+
+test "true range takes the widest of the three distances" {
+    assert true_range(10.0, 8.0, 9.0) == 2.0
+    assert true_range(10.0, 8.0, 5.0) == 5.0
+    assert true_range(10.0, 8.0, 14.0) == 6.0
+}
+
+test "atr averages 14 ranges, then smooths" {
+    let high: Vec<f64> = [11.0 for _ in 0..16u64]
+    let low: Vec<f64> = [10.0 for _ in 0..16u64]
+    let close: Vec<f64> = [10.5 for _ in 0..16u64]
+    high[15] = 25.0
+    let out = zeros(16)
+    atr(high, low, close, mut out)
+    assert out[14] == 1.0
+    assert out[15] == 2.0
+}
+
+test "rsi covers flat, rising and mixed closes" {
+    let flat = zeros(4)
+    rsi([5.0, 5.0, 5.0, 5.0], 2, mut flat)
+    assert flat[2] == 50.0 && flat[3] == 50.0
+    let mixed = zeros(4)
+    rsi([1.0, 2.0, 3.0, 2.0], 2, mut mixed)
+    assert mixed[2] == 100.0
+    assert mixed[3] == 50.0
+}
+
+test "slope weights are centred and a straight line has its slope" {
+    let weights = slope_weights(4)
+    assert weights[0] == -1.5 && weights[3] == 1.5
+    let out = zeros(4)
+    slope([2.0, 4.0, 6.0, 8.0], 4, mut out)
+    assert out[3] == 2500.0
+}
+
+test "the channel excludes the current bar" {
+    let upper = zeros(4)
+    let lower = zeros(4)
+    channel([1.0, 3.0, 2.0, 9.0], [0.5, 0.75, 0.25, 0.0], 2, mut upper, mut lower)
+    assert upper[2] == 3.0 && lower[2] == 0.5
+    assert upper[3] == 3.0 && lower[3] == 0.25
+}

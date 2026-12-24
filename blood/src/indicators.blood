@@ -1,0 +1,146 @@
+/// The indicators of SPEC section 4. Each writes one value per bar into `out`; entries before the
+/// first valid index are left alone and must not be read.
+///
+/// Every product is bound to its own `let` before it is added: one rounding per operation, no fused
+/// multiply-add.
+namespace langbench.indicators
+
+/// Wilder ATR period.
+pub const ATR_N: u64 = 14
+
+/// Exponential moving average seeded with the mean of the first `n` closes; valid from `n - 1`.
+pub fn ema(close: [f64], n: u64, mut out: [f64]) {
+    let sum = 0.0f64
+    for i in 0..n { sum += close[i] }
+    let alpha = 2.0 / (n + 1).to_f64()
+    let value = sum / n.to_f64()
+    out[n - 1] = value
+    for i in n..close.len() {
+        let gap = close[i] - value
+        let step = alpha * gap
+        value = value + step
+        out[i] = value
+    }
+}
+
+/// The largest of the bar's range and its distances from the previous close.
+priv fn true_range(high: f64, low: f64, previous_close: f64) -> f64 {
+    let range = high - low
+    let up = (high - previous_close).abs()
+    let down = (low - previous_close).abs()
+    let widest = if up > range { up } else { range }
+    if down > widest { down } else { widest }
+}
+
+/// Wilder's average true range over [[ATR_N]] bars; valid from `ATR_N`.
+pub fn atr(high: [f64], low: [f64], close: [f64], mut out: [f64]) {
+    let sum = 0.0f64
+    for i in 1..=ATR_N { sum += true_range(high[i], low[i], close[i - 1]) }
+    let value = sum / 14.0
+    out[ATR_N] = value
+    for i in ATR_N + 1..close.len() {
+        let weighted = value * 13.0
+        let total = weighted + true_range(high[i], low[i], close[i - 1])
+        value = total / 14.0
+        out[i] = value
+    }
+}
+
+/// RSI from the average gain and the average loss.
+priv fn rsi_value(gain: f64, loss: f64) -> f64 {
+    if loss == 0.0 {
+        return if gain == 0.0 { 50.0 } else { 100.0 }
+    }
+    let ratio = gain / loss
+    let divisor = 1.0 + ratio
+    let share = 100.0 / divisor
+    100.0 - share
+}
+
+/// The rising part of a change, or zero.
+priv fn gain_of(change: f64) -> f64 { if change > 0.0 { change } else { 0.0 } }
+
+/// The falling part of a change as a positive number, or zero.
+priv fn loss_of(change: f64) -> f64 { if change < 0.0 { -change } else { 0.0 } }
+
+/// Wilder's relative strength index; valid from `n`.
+pub fn rsi(close: [f64], n: u64, mut out: [f64]) {
+    let gains = 0.0f64
+    let losses = 0.0f64
+    for i in 1..=n {
+        let change = close[i] - close[i - 1]
+        gains += gain_of(change)
+        losses += loss_of(change)
+    }
+    let period = n.to_f64()
+    let keep = (n - 1).to_f64()
+    let gain = gains / period
+    let loss = losses / period
+    out[n] = rsi_value(gain, loss)
+    for i in n + 1..close.len() {
+        let change = close[i] - close[i - 1]
+        let gain_kept = gain * keep
+        let gain_sum = gain_kept + gain_of(change)
+        gain = gain_sum / period
+        let loss_kept = loss * keep
+        let loss_sum = loss_kept + loss_of(change)
+        loss = loss_sum / period
+        out[i] = rsi_value(gain, loss)
+    }
+}
+
+/// Centred regression weights `j - (n - 1) / 2` for a window of `n` bars.
+pub fn slope_weights(n: u64) -> Vec<f64> {
+    let half = (n - 1).to_f64() / 2.0
+    [j.to_f64() - half for j in 0..n]
+}
+
+/// Weighted sum of `window`, oldest bar first.
+priv fn weighted_sum(weights: [f64], window: [f64]) -> f64 {
+    let sum = 0.0f64
+    for j in 0..window.len() {
+        let term = weights[j] * window[j]
+        sum = sum + term
+    }
+    sum
+}
+
+/// Linear-regression slope over `n` bars, in bps of the close per bar; valid from `n - 1`.
+/// Recomputed over the whole window for every bar.
+pub fn slope(close: [f64], n: u64, mut out: [f64]) {
+    let weights = slope_weights(n)
+    let sxx = (n * (n * n - 1)).to_f64() / 12.0
+    for i in n - 1..close.len() {
+        let covariance = weighted_sum(weights, close[i + 1 - n..i + 1])
+        let per_bar = covariance / sxx
+        let relative = per_bar / close[i]
+        out[i] = relative * 10000.0
+    }
+}
+
+/// Largest value of a non-empty window.
+priv fn highest(window: [f64]) -> f64 {
+    let best = window[0]
+    for x in window {
+        if x > best { best = x }
+    }
+    best
+}
+
+/// Smallest value of a non-empty window.
+priv fn lowest(window: [f64]) -> f64 {
+    let best = window[0]
+    for x in window {
+        if x < best { best = x }
+    }
+    best
+}
+
+/// Highest high and lowest low of the `n` bars before each bar; valid from `n`.
+/// Every bar scans its whole window.
+pub fn channel(high: [f64], low: [f64], n: u64, mut upper: [f64], mut lower: [f64]) {
+    for i in n..high.len() {
+        upper[i] = highest(high[i - n..i])
+        lower[i] = lowest(low[i - n..i])
+    }
+}

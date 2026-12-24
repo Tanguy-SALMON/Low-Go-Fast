@@ -1,0 +1,55 @@
+# BenchLanguages
+
+One compute-heavy strategy backtest, written from scratch in ten languages from the same specification, to compare speed,
+memory, build time and code size. Every implementation must produce a results file byte-identical to `expected/`.
+
+Results: [RESULTS.md](RESULTS.md). Rules of the calculation: [SPEC.md](SPEC.md).
+
+## What is here
+
+| Path | Content |
+|---|---|
+| `SPEC.md` | the calculation, its output format, the floating point rules |
+| `data/` | the candles of 7 crypto pairs (453,386 one-minute bars) and their checksums |
+| `expected/` | the expected results files, for `step` 1 (16,128 units) and `step` 16 (1,008 units) |
+| `v/ go/ rust/ c/ objc/ swift/ zig/ nim/ lisp/ blood/` | the implementations, each with its own README, sources and tests |
+| `bench.sh` | timed clean builds and timed runs |
+| `out/bench/` | rows (`builds.tsv`, `builds-warm.tsv`, `runs.tsv`), logs, machine state, binaries (not in git) |
+
+## Two builds per language
+
+- `none`: no optimisation, or the closest the compiler offers.
+- `light`: the lightest optimised level the compiler offers. It is `-O1` where that exists (C, Objective-C, V, Rust, Nim, Blood);
+  Go, Swift and Zig have no light level, so their normal optimised build is used. See the caveats in `RESULTS.md`.
+
+The exact commands are in the `build` function of `bench.sh`.
+
+## Run the benchmark
+
+The builds are made on this Mac; the runs are made on a second, idle Mac, reached as `ssh m1`, that needs no compiler.
+
+```bash
+./bench.sh                  # everything: build, push, run on the bench Mac, pull, summary
+./bench.sh build            # only the timed builds
+./bench.sh push             # copy binaries, libraries, data and script to ~/BenchLanguages on the bench Mac
+./bench.sh start            # start the runs there, detached; out/bench/finished appears there at the end
+./bench.sh pull             # copy the rows and logs back
+./bench.sh summary          # print the table
+
+LANGS="c rust" LEVELS=light ./bench.sh build    # limit a step (it rewrites the rows file: use it for a trial)
+REMOTE=othermac THREADS=10 ./bench.sh           # another machine, another thread count
+./bench.sh run                                  # run on the machine where it is typed (after `build`)
+```
+
+One process runs at a time. A 1-thread run is made once, or 3 times when it lasts under 10 s or is a `light` build; the multi-thread run
+is made 3 times. Medians are reported. A run is stopped at 15 minutes. Each output is compared with `cmp` to `expected/step16.txt`.
+
+Two binaries need a library that is not part of macOS: V `none` (`libgc.dylib`) and Lisp (`libzstd.1.dylib`). `bench.sh build`
+copies both to `out/bench/lib` and the runs find them through `DYLD_LIBRARY_PATH`; nothing is installed.
+
+## Run one implementation
+
+```bash
+<bin> <data_dir> <out_file> <threads> [step]
+c/build/light/langbench data out/c.txt 10 16 && cmp out/c.txt expected/step16.txt
+```

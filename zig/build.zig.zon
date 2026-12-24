@@ -1,0 +1,13 @@
+.{
+    .name = .langbench,
+    .version = "1.0.0",
+    .fingerprint = 0x2e9dda5935167d59,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "README.md",
+    },
+}
