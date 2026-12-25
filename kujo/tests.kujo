@@ -1,0 +1,42 @@
+# Tests for bt.kujo:  kujo run tests.kujo -- <data_dir> <expected/step16.txt>
+from bt import load_dir, build_grid, run_unit, fmt6, f64_bits, hex16, fnv_offset, fnv_byte, parse_dec, pow10_table
+
+func check(label, got, want) {
+    if got != want { throw("FAIL " + label + ": got " + to_string(got) + ", want " + to_string(want)) }
+    print("ok " + label)
+}
+
+func main() {
+    # SPEC 8.4 formatting vectors (decimals built by one exact division).
+    check("fmt 0.0078125", fmt6(0.0078125), "0.007812")
+    check("fmt -0.0078125", fmt6(-0.0078125), "-0.007812")
+    check("fmt 2.5e-7", fmt6(25.0 / 100000000.0), "0.000000")
+    check("fmt -2.5e-7", fmt6(-25.0 / 100000000.0), "-0.000000")
+    check("fmt 5e-7", fmt6(5.0 / 10000000.0), "0.000000")
+    check("fmt 1.5e-6", fmt6(15.0 / 10000000.0), "0.000002")
+    check("fmt 123.4567885", fmt6(1234567885.0 / 10000000.0), "123.456789")
+    check("fmt -0.0", fmt6(-1.0 * 0.0), "-0.000000")
+    check("fmt 1/3", fmt6(1.0 / 3.0), "0.333333")
+
+    check("bits 1.0", hex16(f64_bits(1.0)), "3ff0000000000000")
+    check("bits -2.0", hex16(f64_bits(-2.0)), "c000000000000000")
+    check("fnv offset", hex16(fnv_offset()), "cbf29ce484222325")
+    check("fnv 'a'", hex16(fnv_byte(fnv_offset(), 97)), "af63dc4c8601ec8c")
+    check("parse", hex16(f64_bits(parse_dec("-0.1", pow10_table()))), "bfb999999999999a")
+    check("grid size", len(build_grid()), 2304)
+
+    # First unit of the expected file (sid 0, first symbol) recomputed from the candles.
+    argv := args()
+    data := load_dir(argv[0])
+    r := run_unit(data[1][0], build_grid()[0])
+    row := split(split(read_file(argv[1]), "\n")[1], ",")
+    check("unit 0 symbol", data[0][0], row[1])
+    check("unit 0 trades", to_string(r[0]), row[12])
+    check("unit 0 wins", to_string(r[1]), row[13])
+    check("unit 0 net_bps", fmt6(r[2]), row[14])
+    check("unit 0 net_bits", hex16(f64_bits(r[2])), row[15])
+    check("unit 0 hash", hex16(r[3]), row[16])
+    print("all tests passed")
+}
+
+main()

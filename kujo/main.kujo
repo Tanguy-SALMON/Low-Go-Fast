@@ -1,0 +1,118 @@
+# LangBench strategy backtest, command line (../SPEC.md section 1):
+#   kujo run main.kujo -- <data_dir> <out_file> <threads> [step]
+from bt import load_dir, build_grid, work, fmt6, f64_bits, hex16, fnv_offset, fnv_u64
+
+func usage() {
+    eprint("usage: kujo run main.kujo -- <data_dir> <out_file> <threads> [step]   (threads >= 1, step >= 1)")
+    exit(2)
+}
+
+func arg_int(s) {
+    if !regex_match(s, "^[+]?[0-9]{1,18}$") { usage() }
+    v := to_int(replace(s, "+", ""))
+    if v < 1 { usage() }
+    return v
+}
+
+# Seconds with 3 decimals from a performance_now() difference in milliseconds.
+func secs(ms) {
+    s := fmt6(ms / 1000.0)
+    return substring(s, 0, len(s) - 3)
+}
+
+# N workers = N-1 language tasks plus the main script, all taking units from the shared counter.
+# The main script works too because its cooperative scheduler has a fixed 120 s deadline that starts at the
+# first suspending await: awaiting only after the unit list is empty keeps that wait to the last units.
+# Kujo admits at most 16 tasks.
+func run_workers(candles, grid, units, workers) {
+    mut handles := []
+    extra := workers - 1
+    for n in extra {
+        handles = push(handles, spawn_task(func () { return work(candles, grid, units, "next_unit") }))
+    }
+    # The main share comes first; the awaits that follow only wait for the units still in flight.
+    mut all := [work(candles, grid, units, "next_unit")]
+    for hd in handles {
+        all = push(all, await await_task(hd))
+    }
+    return all
+}
+
+func main() {
+    argv := args()
+    if len(argv) != 3 && len(argv) != 4 { usage() }
+    threads := arg_int(argv[2])
+    mut step := 1
+    if len(argv) == 4 { step = arg_int(argv[3]) }
+
+    t0 := performance_now()
+    data := load_dir(argv[0])
+    names := data[0]
+    candles := data[1]
+    t1 := performance_now()
+
+    nsym := len(names)
+    mut bars := 0
+    for s in candles { bars += len(s[3]) }
+    grid := build_grid()
+    mut units := []
+    mut sid := 0
+    while sid < len(grid) {
+        if sid % step == 0 {
+            for k in nsym { units = push(units, sid * nsym + k) }
+        }
+        sid += 1
+    }
+    total := len(units)
+
+    t2 := performance_now()
+    shared_set("next_unit", 0)
+    mut batches := []
+    if threads == 1 {
+        batches = [work(candles, grid, units, "next_unit")]
+    } else {
+        mut workers := threads
+        if workers > 17 {
+            eprint("note: Kujo admits 16 concurrent tasks; using 17 workers (16 tasks and the main script)")
+            workers = 17
+        }
+        batches = run_workers(candles, grid, units, workers)
+    }
+    mut slots := []
+    for i in total { slots = push(slots, null) }
+    for batch in batches {
+        for r in batch { slots[r[0]] = r }
+    }
+    t3 := performance_now()
+
+    mut lines := ["sid,symbol,fast,slow,slope_len,slope_min_c,brk,rsi_n,rsi_hi,kstop_t,ktgt_t,hold,trades,wins,net_bps,net_bits,hash"]
+    mut trades := 0
+    mut wins := 0
+    mut tn := 0.0
+    mut th := fnv_offset()
+    mut i := 0
+    while i < total {
+        u := units[i]
+        r := slots[i]
+        s := u / nsym
+        mut line := to_string(s) + "," + names[u % nsym]
+        for v in grid[s] { line = line + "," + to_string(v) }
+        net := r[3]
+        line = line + "," + to_string(r[1]) + "," + to_string(r[2]) + "," + fmt6(net) + "," + hex16(f64_bits(net)) + "," + hex16(r[4])
+        lines = push(lines, line)
+        trades += r[1]
+        wins += r[2]
+        tn = tn + net
+        th = fnv_u64(th, r[4])
+        i += 1
+    }
+    write_file(argv[1], join(lines, "\n") + "\n", true)
+    t4 := performance_now()
+
+    print("lang=kujo build=none threads=" + to_string(threads))
+    print("symbols=" + to_string(nsym) + " bars=" + to_string(bars) + " settings=" + to_string(len(grid)) + " units=" + to_string(total))
+    print("trades=" + to_string(trades) + " wins=" + to_string(wins) + " net_bps=" + fmt6(tn) + " net_bits=" + hex16(f64_bits(tn)) + " hash=" + hex16(th))
+    print("load_s=" + secs(t1 - t0) + " compute_s=" + secs(t3 - t2) + " write_s=" + secs(t4 - t3))
+}
+
+main()

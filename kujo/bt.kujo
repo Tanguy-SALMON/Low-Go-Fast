@@ -1,0 +1,573 @@
+# LangBench strategy backtest (../SPEC.md): library used by main.kujo and tests.kujo.
+#
+# Kujo facts this file is written around (kujo 1.11.0, see README.md):
+#   - float `==` compares within an epsilon, so no float is ever tested with `==`; only < <= > >= (IEEE).
+#   - `s = s + a[i]` with float elements stops the VM ("SumIntMapUntilLocalInPlace"), so every float sum
+#     reads the element into a local first (which is also the one-operation-per-step form of the SPEC).
+#   - `name := value` inside a loop body costs far more than assigning a `mut` declared before the loop
+#     (about 3x on the slope loop), so hot loops declare their variables once.
+#   - there is no float-to-bits builtin: f64_bits() rebuilds the 64 bits with exact *2 and /2 steps.
+
+# ---------------------------------------------------------------- numbers
+
+# FNV-1a 64 offset basis 0xcbf29ce484222325 as a signed i64 (Kujo has no unsigned integers).
+export func fnv_offset() { return -3750763034362895579 }
+
+# One FNV-1a step: xor the byte, then multiply by the FNV prime with 64-bit wrap-around.
+export func fnv_byte(h, x) { return wrapping_mul(bit_xor(h, x), 1099511628211) }
+
+# Feeds the 8 little-endian bytes of v into h.
+export func fnv_u64(h, v) {
+    mut x := h
+    mut b := 0
+    while b < 64 {
+        x = fnv_byte(x, bit_and(bit_shr(v, b), 255))
+        b += 8
+    }
+    return x
+}
+
+# 16 lowercase hex digits of a 64-bit pattern.
+export func hex16(v) {
+    digits := "0123456789abcdef"
+    mut out := ""
+    mut sh := 60
+    while sh >= 0 {
+        d := bit_and(bit_shr(v, sh), 15)
+        out = out + substring(digits, d, d + 1)
+        sh = sh - 4
+    }
+    return out
+}
+
+# True when the sign bit is set, -0.0 included (only its text form tells it from 0.0).
+export func sign_set(x) {
+    if x < 0.0 { return true }
+    if x > 0.0 { return false }
+    return starts_with(to_string(x), "-")
+}
+
+# [m, e] with |x| = m * 2^e and m in [2^52, 2^53); [0, 0] for a zero. Every step is exact.
+export func split_float(x) {
+    mut a := x
+    if a < 0.0 { a = -a }
+    if !(a > 0.0) { return [0, 0] }
+    mut e := 0
+    while a >= 9007199254740992.0 {
+        a = a / 2.0
+        e += 1
+    }
+    while a < 4503599627370496.0 {
+        a = a * 2.0
+        e = e - 1
+    }
+    return [to_int(a), e]
+}
+
+# The 64 bits of a normal or zero f64 as a signed i64.
+export func f64_bits(x) {
+    mut bits := 0
+    if sign_set(x) { bits = bit_shl(1, 63) }
+    me := split_float(x)
+    if me[0] == 0 { return bits }
+    biased := me[1] + 1075
+    if biased <= 0 || biased >= 2047 { throw("f64_bits: value outside the normal range") }
+    return bit_or(bit_or(bits, bit_shl(biased, 52)), me[0] - 4503599627370496)
+}
+
+func pad6(n) {
+    mut s := to_string(n)
+    while len(s) < 6 { s = "0" + s }
+    return s
+}
+
+# SPEC 8.4: exact binary value rounded once to 6 decimals, ties to even.
+# |x|*10^6 = (m * 15625) * 2^(e+6). The product needs 67 bits, so it is held as hi * 2^30 + lo.
+export func fmt6(x) {
+    me := split_float(x)
+    m := me[0]
+    low_mask := 1073741823
+    p0 := bit_and(m, low_mask) * 15625
+    p1 := bit_shr(m, 30) * 15625
+    lo := bit_and(p0, low_mask)
+    hi := p1 + bit_shr(p0, 30)
+    k := me[1] + 6
+    mut q := 0
+    s := -k
+    if m == 0 || s >= 68 {
+        q = 0
+    } else if s <= 0 {
+        # Checked arithmetic: a value too large for i64 stops with an overflow error.
+        q = hi * 1073741824 + lo
+        mut n := 0
+        while n < k {
+            q = q * 2
+            n += 1
+        }
+    } else if s <= 30 {
+        q = hi * bit_shl(1, 30 - s) + bit_shr(lo, s)
+        rem := bit_and(lo, bit_shl(1, s) - 1)
+        half := bit_shl(1, s - 1)
+        if rem > half || (rem == half && bit_and(q, 1) == 1) { q += 1 }
+    } else {
+        t := s - 30
+        q = bit_shr(hi, t)
+        rem_hi := bit_and(hi, bit_shl(1, t) - 1)
+        half_hi := bit_shl(1, t - 1)
+        if rem_hi > half_hi || (rem_hi == half_hi && lo > 0) || (rem_hi == half_hi && lo == 0 && bit_and(q, 1) == 1) {
+            q += 1
+        }
+    }
+    mut sign := ""
+    if sign_set(x) { sign = "-" }
+    return sign + to_string(q / 1000000) + "." + pad6(q % 1000000)
+}
+
+# ---------------------------------------------------------------- loading
+
+# The exact f64 powers of ten 1.0 .. 1e15.
+export func pow10_table() {
+    mut scale := [1.0]
+    mut p10 := 1
+    for n in 15 {
+        p10 = p10 * 10
+        scale = push(scale, to_float(p10))
+    }
+    return scale
+}
+
+# SPEC 3 exact decimal parse of an already validated field: integer m divided by 10^k.
+export func parse_dec(f, scale) {
+    mut body := f
+    neg := starts_with(f, "-")
+    if neg { body = substring(f, 1, len(f)) }
+    parts := split(body, ".")
+    mut digits := parts[0]
+    mut k := 0
+    if len(parts) == 2 {
+        k = len(parts[1])
+        digits = digits + parts[1]
+    }
+    if len(digits) > 15 { throw("more than 15 digits: " + f) }
+    mut v := to_float(to_int(digits))
+    if k > 0 {
+        v = v / scale[k]
+    }
+    if neg { v = -v }
+    return v
+}
+
+# Parses the text of one candle file into [O, H, L, C]. Throws on any malformed line.
+export func parse_candles(text, name) {
+    lines := split(text, "\n")
+    pattern := "^-?[0-9]+,(-?[0-9]+(\\.[0-9]+)?,){4}[^,]+\r?$"
+    mut o := []
+    mut h := []
+    mut l := []
+    mut c := []
+    mut first := true
+    mut prev := 0
+    scale := pow10_table()
+    mut f := []
+    mut ts := 0
+    for line in lines {
+        if line == "" || line == "\r" { continue }
+        if !regex_match(line, pattern) { throw(name + ": bad line: " + line) }
+        f = split(line, ",")
+        ts = to_int(f[0])
+        if !first && ts <= prev { throw(name + ": timestamps not increasing at " + f[0]) }
+        first = false
+        prev = ts
+        o = push(o, parse_dec(f[1], scale))
+        h = push(h, parse_dec(f[2], scale))
+        l = push(l, parse_dec(f[3], scale))
+        c = push(c, parse_dec(f[4], scale))
+    }
+    return [o, h, l, c]
+}
+
+# [symbol names, candles per symbol]: every *.csv regular file of dir, in byte order of the name.
+export func load_dir(dir) {
+    mut names := []
+    mut candles := []
+    for name in sort(list_dir(dir)) {
+        path := dir + "/" + name
+        if !ends_with(name, ".csv") || !path_is_file(path) { continue }
+        names = push(names, substring(name, 0, len(name) - 4))
+        candles = push(candles, parse_candles(read_file(path), name))
+    }
+    return [names, candles]
+}
+
+# ---------------------------------------------------------------- indicators (SPEC 4)
+
+func zeros(n) {
+    mut a := []
+    mut i := 0
+    while i < n {
+        a = push(a, 0.0)
+        i += 1
+    }
+    return a
+}
+
+export func ema(c, n) {
+    total := len(c)
+    mut e := zeros(total)
+    if total < n { return e }
+    mut s := 0.0
+    mut i := 0
+    while i < n {
+        v := c[i]
+        s = s + v
+        i += 1
+    }
+    e[n - 1] = s / to_float(n)
+    alpha := 2.0 / to_float(n + 1)
+    mut prev := e[n - 1]
+    mut d := 0.0
+    mut m := 0.0
+    while i < total {
+        d = c[i] - prev
+        m = alpha * d
+        prev = prev + m
+        e[i] = prev
+        i += 1
+    }
+    return e
+}
+
+func true_range(h, l, c, i) {
+    hi := h[i]
+    lo := l[i]
+    pc := c[i - 1]
+    mut r := hi - lo
+    mut a := hi - pc
+    if a < 0.0 { a = -a }
+    mut b := lo - pc
+    if b < 0.0 { b = -b }
+    if a > r { r = a }
+    if b > r { r = b }
+    return r
+}
+
+export func atr14(h, l, c) {
+    total := len(c)
+    mut out := zeros(total)
+    if total <= 14 { return out }
+    mut s := 0.0
+    mut i := 1
+    while i <= 14 {
+        v := true_range(h, l, c, i)
+        s = s + v
+        i += 1
+    }
+    mut prev := s / 14.0
+    out[14] = prev
+    mut p := 0.0
+    mut q := 0.0
+    while i < total {
+        p = prev * 13.0
+        q = p + true_range(h, l, c, i)
+        prev = q / 14.0
+        out[i] = prev
+        i += 1
+    }
+    return out
+}
+
+export func rsi_value(ag, al) {
+    # ag and al are never negative, so !(x > 0.0) is the exact test for zero.
+    if !(al > 0.0) {
+        if !(ag > 0.0) { return 50.0 }
+        return 100.0
+    }
+    rs := ag / al
+    d := 1.0 + rs
+    f := 100.0 / d
+    return 100.0 - f
+}
+
+export func rsi(c, n) {
+    total := len(c)
+    mut out := zeros(total)
+    if total <= n { return out }
+    mut sg := 0.0
+    mut sl := 0.0
+    mut i := 1
+    while i <= n {
+        d := c[i] - c[i - 1]
+        mut g := 0.0
+        mut l := 0.0
+        if d > 0.0 { g = d }
+        if d < 0.0 { l = -d }
+        sg = sg + g
+        sl = sl + l
+        i += 1
+    }
+    nf := to_float(n)
+    n1 := to_float(n - 1)
+    mut ag := sg / nf
+    mut al := sl / nf
+    out[n] = rsi_value(ag, al)
+    mut d := 0.0
+    mut g := 0.0
+    mut l := 0.0
+    mut pg := 0.0
+    mut qg := 0.0
+    mut pl := 0.0
+    mut ql := 0.0
+    while i < total {
+        d = c[i] - c[i - 1]
+        g = 0.0
+        l = 0.0
+        if d > 0.0 { g = d }
+        if d < 0.0 { l = -d }
+        pg = ag * n1
+        qg = pg + g
+        ag = qg / nf
+        pl = al * n1
+        ql = pl + l
+        al = ql / nf
+        out[i] = rsi_value(ag, al)
+        i += 1
+    }
+    return out
+}
+
+# Regression slope over n closes in bps of the close per bar; direct O(n) per bar.
+export func slope(c, n) {
+    total := len(c)
+    mut out := zeros(total)
+    half := to_float(n - 1) / 2.0
+    mut w := []
+    mut j := 0
+    while j < n {
+        w = push(w, to_float(j) - half)
+        j += 1
+    }
+    sxx := to_float(n * (n * n - 1)) / 12.0
+    mut i := n - 1
+    mut base := 0
+    mut acc := 0.0
+    mut k := 0
+    mut p := 0.0
+    mut s := 0.0
+    mut a := 0.0
+    while i < total {
+        base = i - n + 1
+        acc = 0.0
+        k = 0
+        while k < n {
+            p = w[k] * c[base + k]
+            acc = acc + p
+            k += 1
+        }
+        s = acc / sxx
+        a = s / c[i]
+        out[i] = a * 10000.0
+        i += 1
+    }
+    return out
+}
+
+# [HH, LL] of the previous b bars (bar i excluded); direct O(b) scan per bar.
+export func channel_hl(h, l, b) {
+    total := len(h)
+    mut hh := zeros(total)
+    mut ll := zeros(total)
+    mut i := b
+    mut j := 0
+    mut top := 0.0
+    mut bot := 0.0
+    mut x := 0.0
+    mut y := 0.0
+    while i < total {
+        j = i - b
+        top = h[j]
+        bot = l[j]
+        j += 1
+        while j < i {
+            x = h[j]
+            if x > top { top = x }
+            y = l[j]
+            if y < bot { bot = y }
+            j += 1
+        }
+        hh[i] = top
+        ll[i] = bot
+        i += 1
+    }
+    return [hh, ll]
+}
+
+# ---------------------------------------------------------------- grid and simulation (SPEC 5, 6)
+
+# The 2304 settings; each is [fast, slow, slope_len, slope_min_c, brk, rsi_n, rsi_hi, kstop_t, ktgt_t, hold].
+export func build_grid() {
+    mut g := []
+    for fast in [5, 10, 20] {
+        for slow in [50, 100, 200] {
+            for sn in [20, 40] {
+                for smin in [10, 40] {
+                    for brk in [20, 40] {
+                        for rn in [9, 14] {
+                            for rhi in [70, 80] {
+                                for ks in [15, 25] {
+                                    for kt in [20, 40] {
+                                        for hold in [60, 240] {
+                                            g = push(g, [fast, slow, sn, smin, brk, rn, rhi, ks, kt, hold])
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return g
+}
+
+# One unit: recomputes every indicator, runs the bar loop. Returns [trades, wins, net, hash].
+export func run_unit(candles, p) {
+    o := candles[0]
+    h := candles[1]
+    l := candles[2]
+    c := candles[3]
+    total := len(c)
+    fast := p[0]
+    slow := p[1]
+    sn := p[2]
+    brk := p[4]
+    rn := p[5]
+    hold := p[9]
+    ef := ema(c, fast)
+    es := ema(c, slow)
+    at := atr14(h, l, c)
+    rs := rsi(c, rn)
+    sl := slope(c, sn)
+    ch := channel_hl(h, l, brk)
+    hh := ch[0]
+    ll := ch[1]
+
+    smin := to_float(p[3]) / 100.0
+    nsmin := -smin
+    rsi_hi := to_float(p[6])
+    rsi_lo := to_float(100 - p[6])
+    ks := to_float(p[7]) / 10.0
+    kt := to_float(p[8]) / 10.0
+
+    mut warm := slow - 1
+    for w in [fast - 1, 14, rn, sn - 1, brk] {
+        if w > warm { warm = w }
+    }
+
+    mut side := 0
+    mut ei := 0
+    mut entry := 0.0
+    mut stop := 0.0
+    mut target := 0.0
+    mut trades := 0
+    mut wins := 0
+    mut net := 0.0
+    mut hash := fnv_offset()
+    last := total - 1
+
+    mut t := 0
+    mut hit := true
+    mut px := 0.0
+    mut op := 0.0
+    mut a := 0.0
+    mut f := 0.0
+    mut s := 0.0
+    mut m := 0.0
+    mut r := 0.0
+    mut cl := 0.0
+    while t < total {
+        # Step 1: manage the open position (stop gap, stop, target gap, target, time or end).
+        if side != 0 {
+            hit = true
+            op = o[t]
+            if side == 1 {
+                if op <= stop { px = op }
+                else if l[t] <= stop { px = stop }
+                else if op >= target { px = op }
+                else if h[t] >= target { px = target }
+                else if t - ei + 1 >= hold || t == last { px = c[t] }
+                else { hit = false }
+            } else {
+                if op >= stop { px = op }
+                else if h[t] >= stop { px = stop }
+                else if op <= target { px = op }
+                else if l[t] <= target { px = target }
+                else if t - ei + 1 >= hold || t == last { px = c[t] }
+                else { hit = false }
+            }
+            if hit {
+                mut d := px - entry
+                if side == -1 { d = entry - px }
+                q := d / entry
+                g := q * 10000.0
+                n := g - 10.0
+                trades += 1
+                if n > 0.0 { wins += 1 }
+                net = net + n
+                hash = fnv_u64(hash, ei)
+                hash = fnv_u64(hash, t)
+                mut sb := 1
+                if side == -1 { sb = 2 }
+                hash = fnv_byte(hash, sb)
+                side = 0
+            }
+        }
+        # Step 2: signal on the close of bar t, filled at the next open.
+        if side == 0 && t >= warm && t < last {
+            a = at[t]
+            if a > 0.0 {
+                f = ef[t]
+                s = es[t]
+                m = sl[t]
+                r = rs[t]
+                cl = c[t]
+                if f > s && m > smin && r < rsi_hi && cl > hh[t] {
+                    side = 1
+                } else if f < s && m < nsmin && r > rsi_lo && cl < ll[t] {
+                    side = -1
+                }
+                if side != 0 {
+                    ei = t + 1
+                    entry = o[t + 1]
+                    ds := ks * a
+                    dt := kt * a
+                    if side == 1 {
+                        stop = entry - ds
+                        target = entry + dt
+                    } else {
+                        stop = entry + ds
+                        target = entry - dt
+                    }
+                }
+            }
+        }
+        t += 1
+    }
+    return [trades, wins, net, hash]
+}
+
+# A worker: takes unit numbers from a shared counter until the list is done.
+# Returns [[position, trades, wins, net, hash], ...].
+export func work(candles, grid, units, counter) {
+    nsym := len(candles)
+    total := len(units)
+    mut done := []
+    loop {
+        i := shared_add_int(counter, 1) - 1
+        if i >= total { break }
+        u := units[i]
+        r := run_unit(candles[u % nsym], grid[u / nsym])
+        done = push(done, [i, r[0], r[1], r[2], r[3]])
+    }
+    return done
+}
