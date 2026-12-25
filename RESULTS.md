@@ -20,6 +20,7 @@ controls; every figure is in `results.json`.
 | 9 | Nim | 6.233 | 1.74x | 1.18 | first run |
 | 10 | Go | 7.927 | 2.21x | 1.36 | first run |
 | 11 | Sweat | 24.71 | 6.89x | 4.67 | Sweat 1.2.4 |
+| 12 | Kujo | 3399.06 | 948x | 899.39 | Kujo bytecode VM, default run, no flags; 26 December 2026, one run each |
 
 **V has had three figures.** 3.67 s (first run) used custom parameters, among them the removal of array bounds checks. 17.40 s (V redo, plain `-prod`, V 0.5.3) was
 slow because of a build problem of 0.5.3 `-prod`: the cached builtin modules are built without `-flto`, so calls such as `array.get` are not inlined. It is fixed on V master,
@@ -75,6 +76,7 @@ Swift 539 s (150 times its light build).
 | Nim | 0.72 | 0.11 | 6.23 | 6.37 | 3 | 1.18 | 1.32 | 5.3x | 46 / 72 | 178 | yes |
 | Lisp | 0.32 | 0.09 | 4.54 | 4.69 | 3 | 0.86 | 1.01 | 5.2x | 137 / 162 | 40966 | yes |
 | Blood | 0.58 | 0.05 | 4.46 | 4.55 | 3 | 0.86 | 0.94 | 5.2x | 33 / 62 | 470 | yes |
+| Kujo (bytecode VM, default) | n/a | 18.20 | 3399.06 | 3417.55 | 1 | 899.39 | 917.76 | 3.8x | 886 / 1315 | n/a | yes |
 
 ## Build without optimisation (none)
 
@@ -90,7 +92,9 @@ Swift 539 s (150 times its light build).
 | Nim | 0.79 | 0.76 | 43.70 | 44.49 | 1 | 8.52 | 9.31 | 5.1x | 46 / 72 | 312 | yes |
 | Lisp | 0.33 | 0.28 | 6.48 | 6.82 | 3 | 1.25 | 1.58 | 5.2x | 158 / 183 | 40966 | yes |
 | Blood | 0.76 | 0.24 | 27.57 | 27.85 | 1 | 5.38 | 5.66 | 5.1x | 33 / 62 | 1349 | yes |
+| Kujo | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
+- Kujo has one build (a bytecode VM, run with `kujo run`, no flags, no compile step), so it appears in the light table and is n/a for none. One run per thread count (1T about 57 min). The 8T run overlapped other jobs on the M1 (load average up to about 64), so its speed-up is probably understated. Peak MB = peak resident size from `/usr/bin/time -l`. Output byte-identical to `expected/step16.txt` in both runs.
 - Build: median of 3 clean builds on the build Mac. Load, compute, wall: medians on the bench Mac. Wall includes process start and exit.
 - 1T, 8T: 1 and 8 threads. 1T was run once when it lasted 10 s or more in `none`, otherwise 3 times; 8T always 3 times.
 - Peak MB: median of the maximum resident set size from `/usr/bin/time -l` (1 MB = 1,048,576 bytes). Binary KB: 1 KB = 1,000 bytes.

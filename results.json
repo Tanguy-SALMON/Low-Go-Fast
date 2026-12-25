@@ -5129,6 +5129,33 @@
           "identical": "yes"
         }
       ]
+    },
+    "kujo": {
+      "note": "Kujo bytecode VM, default run, no flags: `kujo run main.kujo -- ../../data out <threads> 16`. Official timing on the M1, one run per thread count, no light/none build exists (n/a). The 8-thread run overlapped other jobs on the M1 (load average up to about 64 during the run), so its speed-up (3.8x) is probably understated.",
+      "summary": [
+        {
+          "language": "kujo",
+          "build": "default",
+          "threads": 1,
+          "runs": 1,
+          "compute_s": 3399.062,
+          "load_s": 18.204,
+          "wall_s": 3417.55,
+          "peak_bytes": 929120256,
+          "all_identical": true
+        },
+        {
+          "language": "kujo",
+          "build": "default",
+          "threads": 8,
+          "runs": 1,
+          "compute_s": 899.386,
+          "load_s": 18.133,
+          "wall_s": 917.76,
+          "peak_bytes": 1379155968,
+          "all_identical": true
+        }
+      ]
     }
   },
   "source_lines_first_run": [
