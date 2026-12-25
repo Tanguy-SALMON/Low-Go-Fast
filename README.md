@@ -4,6 +4,7 @@ One compute-heavy strategy backtest, written from scratch in ten languages from 
 memory, build time and code size. Every implementation must produce a results file byte-identical to `expected/`.
 
 Results: [RESULTS.md](RESULTS.md). Rules of the calculation: [SPEC.md](SPEC.md).
+The current ranking is at the top of that file; the full account is in [REPORT.md](REPORT.md).
 
 ## What is here
 
@@ -13,6 +14,10 @@ Results: [RESULTS.md](RESULTS.md). Rules of the calculation: [SPEC.md](SPEC.md).
 | `data/` | the candles of 7 crypto pairs (453,386 one-minute bars) and their checksums |
 | `expected/` | the expected results files, for `step` 1 (16,128 units) and `step` 16 (1,008 units) |
 | `v/ go/ rust/ c/ objc/ swift/ zig/ nim/ lisp/ blood/` | the implementations, each with its own README, sources and tests |
+| `v2/` | V again, with no custom parameters (see `REPORT.md`, "V redo") |
+| `sweat/` | the Sweat implementation, added after the first run |
+| `blood-v2/` | second attempt at Blood, with `std.simd`; not ranked with the others |
+| `results.json` | the figures of every timing session |
 | `bench.sh` | timed clean builds and timed runs |
 | `out/bench/` | rows (`builds.tsv`, `builds-warm.tsv`, `runs.tsv`), logs, machine state, binaries (not in git) |
 

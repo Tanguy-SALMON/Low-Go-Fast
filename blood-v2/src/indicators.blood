@@ -1,0 +1,246 @@
+/// The indicators of SPEC section 4. Each writes one value per bar into `out`; entries before the
+/// first valid index are left alone and must not be read.
+///
+/// Every product is bound to its own `let` before it is added: one rounding per operation, no fused
+/// multiply-add.
+///
+/// The recursive indicators (EMA, ATR, RSI) run side by side in one pass, see [[averages]]. The windowed
+/// ones (slope, channel) look at each bar on its own, so they do eight bars at once, one window per vector
+/// lane; a lane does exactly the operations of the scalar formula, in the same order. A scalar loop does
+/// the bars left at the end.
+namespace langbench.indicators
+
+/// Wilder ATR period.
+pub const ATR_N: u64 = 14
+
+/// A running exponential moving average.
+@derive(Copy)
+priv struct Ema { value: f64, alpha: f64 }
+
+/// The average moved by one close.
+priv fn Ema.next(e: Ema, close: f64) -> Ema {
+    let gap = close - e.value
+    let step = e.alpha * gap
+    Ema { value: e.value + step, alpha: e.alpha }
+}
+
+/// Exponential moving average seeded with the mean of the first `n` closes; valid from `n - 1`.
+/// Returns the average at the last close.
+priv fn ema(close: [f64], n: u64, mut out: [f64]) -> Ema {
+    let sum = 0.0f64
+    for i in 0..n { sum += close[i] }
+    let average = Ema { value: sum / n.to_f64(), alpha: 2.0 / (n + 1).to_f64() }
+    out[n - 1] = average.value
+    for i in n..close.len() {
+        average = average.next(close[i])
+        out[i] = average.value
+    }
+    average
+}
+
+/// The largest of the bar's range and its distances from the previous close.
+priv fn true_range(high: f64, low: f64, previous_close: f64) -> f64 {
+    let range = high - low
+    let up = (high - previous_close).abs()
+    let down = (low - previous_close).abs()
+    let widest = if up > range { up } else { range }
+    if down > widest { down } else { widest }
+}
+
+/// Wilder's average moved by one value: `average * keep`, plus `x`, over `period` (`keep` = `period - 1`).
+priv fn wilder(average: f64, x: f64, keep: f64, period: f64) -> f64 {
+    let weighted = average * keep
+    let total = weighted + x
+    total / period
+}
+
+/// Wilder's average true range over [[ATR_N]] bars; valid from `ATR_N`. Returns the last value.
+priv fn atr(high: [f64], low: [f64], close: [f64], mut out: [f64]) -> f64 {
+    let sum = 0.0f64
+    for i in 1..=ATR_N { sum += true_range(high[i], low[i], close[i - 1]) }
+    let value = sum / 14.0
+    out[ATR_N] = value
+    for i in ATR_N + 1..close.len() {
+        value = wilder(value, true_range(high[i], low[i], close[i - 1]), 13.0, 14.0)
+        out[i] = value
+    }
+    value
+}
+
+/// RSI from the average gain and the average loss.
+priv fn rsi_value(gain: f64, loss: f64) -> f64 {
+    if loss == 0.0 {
+        return if gain == 0.0 { 50.0 } else { 100.0 }
+    }
+    let ratio = gain / loss
+    let divisor = 1.0 + ratio
+    let share = 100.0 / divisor
+    100.0 - share
+}
+
+/// The rising part of a change, or zero.
+priv fn gain_of(change: f64) -> f64 { if change > 0.0 { change } else { 0.0 } }
+
+/// The falling part of a change as a positive number, or zero.
+priv fn loss_of(change: f64) -> f64 { if change < 0.0 { -change } else { 0.0 } }
+
+/// Average gain and average loss of the RSI.
+@derive(Copy)
+priv struct Swings { gain: f64, loss: f64 }
+
+/// Wilder's relative strength index; valid from `n`. Returns the averages at the last close.
+priv fn rsi(close: [f64], n: u64, mut out: [f64]) -> Swings {
+    let gains = 0.0f64
+    let losses = 0.0f64
+    for i in 1..=n {
+        let change = close[i] - close[i - 1]
+        gains += gain_of(change)
+        losses += loss_of(change)
+    }
+    let period = n.to_f64()
+    let keep = (n - 1).to_f64()
+    let gain = gains / period
+    let loss = losses / period
+    out[n] = rsi_value(gain, loss)
+    for i in n + 1..close.len() {
+        let change = close[i] - close[i - 1]
+        gain = wilder(gain, gain_of(change), keep, period)
+        loss = wilder(loss, loss_of(change), keep, period)
+        out[i] = rsi_value(gain, loss)
+    }
+    Swings { gain, loss }
+}
+
+/// Lookbacks of the recursive indicators.
+@derive(Copy)
+pub struct Periods {
+    pub fast: u64
+    pub slow: u64
+    pub rsi: u64
+}
+
+/// The two EMAs, the ATR and the RSI in one pass over the bars.
+///
+/// Each value depends on the one before it, so a loop per indicator mostly waits for its own previous
+/// result; side by side the chains overlap. The first bars, up to the longest seed, are done one indicator
+/// at a time. The running values are plain `f64` locals so that they stay in registers.
+pub fn averages(high: [f64], low: [f64], close: [f64], n: Periods, mut fast: [f64], mut slow: [f64], mut ranges: [f64], mut strength: [f64]) {
+    let seeded = std.num.max(std.num.max(n.fast, n.slow), std.num.max(n.rsi, ATR_N) + 1)
+    let head = close[..seeded]
+    let ema_fast = ema(head, n.fast, mut fast)
+    let ema_slow = ema(head, n.slow, mut slow)
+    let range = atr(high, low, head, mut ranges)
+    let Swings { gain, loss } = rsi(head, n.rsi, mut strength)
+    let period = n.rsi.to_f64()
+    let keep = (n.rsi - 1).to_f64()
+    let previous = close[seeded - 1]
+    for i in seeded..close.len() {
+        let now = close[i]
+        ema_fast = ema_fast.next(now)
+        fast[i] = ema_fast.value
+        ema_slow = ema_slow.next(now)
+        slow[i] = ema_slow.value
+        range = wilder(range, true_range(high[i], low[i], previous), 13.0, 14.0)
+        ranges[i] = range
+        let change = now - previous
+        gain = wilder(gain, gain_of(change), keep, period)
+        loss = wilder(loss, loss_of(change), keep, period)
+        strength[i] = rsi_value(gain, loss)
+        previous = now
+    }
+}
+
+/// Centred regression weights `j - (n - 1) / 2` for a window of `n` bars.
+pub fn slope_weights(n: u64) -> Vec<f64> {
+    let half = (n - 1).to_f64() / 2.0
+    [j.to_f64() - half for j in 0..n]
+}
+
+/// Weighted sum of `window`, oldest bar first.
+priv fn weighted_sum(weights: [f64], window: [f64]) -> f64 {
+    let sum = 0.0f64
+    for j in 0..window.len() {
+        let term = weights[j] * window[j]
+        sum = sum + term
+    }
+    sum
+}
+
+/// Slopes from four weighted sums and the closes of their bars.
+priv fn four_slopes(sums: simd<f64, 4>, sxx: f64, closes: simd<f64, 4>) -> simd<f64, 4> {
+    let per_bar = std.simd.f64x4.div(sums, std.simd.f64x4.splat(sxx))
+    let relative = std.simd.f64x4.div(per_bar, closes)
+    std.simd.f64x4.mul(relative, std.simd.f64x4.splat(10000.0))
+}
+
+/// Linear-regression slope over `n` bars, in bps of the close per bar; valid from `n - 1`.
+/// Recomputed over the whole window for every bar, eight bars side by side: each lane is one window,
+/// whose products are added one at a time, oldest bar first.
+pub fn slope(close: [f64], n: u64, mut out: [f64]) {
+    let weights = slope_weights(n)
+    let sxx = (n * (n * n - 1)).to_f64() / 12.0
+    let i = n - 1
+    while i + 8 <= close.len() {
+        let windows = close[i + 1 - n..i + 8]
+        let sums = std.simd.f64x4.splat(0.0)
+        let sums_next = sums
+        for j in 0..n {
+            let weight = std.simd.f64x4.splat(weights[j])
+            let terms = std.simd.f64x4.mul(weight, std.simd.f64x4.load_slice(windows, j))
+            let terms_next = std.simd.f64x4.mul(weight, std.simd.f64x4.load_slice(windows, j + 4))
+            sums = std.simd.f64x4.add(sums, terms)
+            sums_next = std.simd.f64x4.add(sums_next, terms_next)
+        }
+        std.simd.f64x4.store_slice(four_slopes(sums, sxx, std.simd.f64x4.load_slice(close, i)), mut out, i)
+        std.simd.f64x4.store_slice(four_slopes(sums_next, sxx, std.simd.f64x4.load_slice(close, i + 4)), mut out, i + 4)
+        i += 8
+    }
+    for last in i..close.len() {
+        let covariance = weighted_sum(weights, close[last + 1 - n..last + 1])
+        let per_bar = covariance / sxx
+        let relative = per_bar / close[last]
+        out[last] = relative * 10000.0
+    }
+}
+
+/// The larger value of each lane.
+priv fn max_lanes(best: simd<f64, 4>, x: simd<f64, 4>) -> simd<f64, 4> { std.simd.f64x4.select(x > best, x, best) }
+
+/// The smaller value of each lane.
+priv fn min_lanes(best: simd<f64, 4>, x: simd<f64, 4>) -> simd<f64, 4> { std.simd.f64x4.select(x < best, x, best) }
+
+/// Highest high and lowest low of the `n` bars before each bar; valid from `n`.
+/// Every bar scans its whole window, eight bars side by side: each lane is one window. (Two vectors a
+/// side, because one would leave the processor waiting for the comparison before.)
+pub fn channel(high: [f64], low: [f64], n: u64, mut upper: [f64], mut lower: [f64]) {
+    let i = n
+    while i + 8 <= high.len() {
+        let highs = high[i - n..i + 7]
+        let lows = low[i - n..i + 7]
+        let highest = std.simd.f64x4.load_slice(highs, 0)
+        let highest_next = std.simd.f64x4.load_slice(highs, 4)
+        let lowest = std.simd.f64x4.load_slice(lows, 0)
+        let lowest_next = std.simd.f64x4.load_slice(lows, 4)
+        for j in 0..n {
+            highest = max_lanes(highest, std.simd.f64x4.load_slice(highs, j))
+            highest_next = max_lanes(highest_next, std.simd.f64x4.load_slice(highs, j + 4))
+            lowest = min_lanes(lowest, std.simd.f64x4.load_slice(lows, j))
+            lowest_next = min_lanes(lowest_next, std.simd.f64x4.load_slice(lows, j + 4))
+        }
+        std.simd.f64x4.store_slice(highest, mut upper, i)
+        std.simd.f64x4.store_slice(highest_next, mut upper, i + 4)
+        std.simd.f64x4.store_slice(lowest, mut lower, i)
+        std.simd.f64x4.store_slice(lowest_next, mut lower, i + 4)
+        i += 8
+    }
+    for last in i..high.len() {
+        let highest = high[last - n]
+        let lowest = low[last - n]
+        for j in last - n..last {
+            if high[j] > highest { highest = high[j] }
+            if low[j] < lowest { lowest = low[j] }
+        }
+        upper[last] = highest
+        lower[last] = lowest
+    }
+}

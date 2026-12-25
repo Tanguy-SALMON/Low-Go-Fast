@@ -2,7 +2,44 @@
 
 Runs of 24 December 2026: 1,008 units (`step` 16) of the backtest in `SPEC.md`. All 102 runs gave the expected file, byte for byte.
 
-## Ranking: light build, 1 thread, compute time
+## Current ranking: light build, 1 thread, compute time (updated 25 December 2026)
+
+Apple M1, step 16. This table adds the later sessions to the first run; the first-run table is kept below. Sessions are separate runs, each with
+controls; every figure is in `results.json`.
+
+| Rank | Language | Compute s | Against the fastest | 8 threads, compute s | Version measured |
+|---|---|---|---|---|---|
+| 1 | Swift | 3.585 | 1.00x | 0.69 | first run |
+| 2 | Objective-C | 3.645 | 1.02x | 0.68 | first run |
+| 2 | Zig | 3.645 | 1.02x | 0.69 | first run |
+| 4 | C | 3.790 | 1.06x | 0.72 | first run |
+| 5 | Rust | 4.012 | 1.12x | 0.77 | first run |
+| 6 | Blood | 4.463 | 1.24x | 0.86 | first run, first version (the redo is in the second table) |
+| 7 | Lisp | 4.539 | 1.27x | 0.86 | first run |
+| 8 | V | 4.691 | 1.31x | 0.88 | V master `e4c91e9`, plain `-prod`, no custom parameters |
+| 9 | Nim | 6.233 | 1.74x | 1.18 | first run |
+| 10 | Go | 7.927 | 2.21x | 1.36 | first run |
+| 11 | Sweat | 24.71 | 6.89x | 4.67 | Sweat 1.2.4 |
+
+**V has had three figures.** 3.67 s (first run) used custom parameters, among them the removal of array bounds checks. 17.40 s (V redo, plain `-prod`, V 0.5.3) was
+slow because of a build problem of 0.5.3 `-prod`: the cached builtin modules are built without `-flto`, so calls such as `array.get` are not inlined. It is fixed on V master,
+which gives 4.69 s. For comparison, in the same session: 0.5.3 `-prod` 17.35 s; 0.5.3 `-prod` with one added flag, `-nocache` (not ranked), 4.74 s; default build 72.30 s
+(0.5.3) and 61.59 s (master); C control 3.80 s.
+
+### Second attempts and patched compilers (not ranked)
+
+These had another try that the other languages did not get.
+
+| Program | Light 1T compute s | Light 8T compute s | What it is |
+|---|---|---|---|
+| Blood redo, `blood-v2/` | 1.188 | 0.255 | second attempt, uses explicit vectors (`std.simd`); no other language does |
+| Blood redo without `std.simd` | 3.148 | 0.613 | development variant, not delivered; the like-for-like figure for the redo |
+| Sweat, patched compiler | 7.36 | 1.46 | `sweat-lang` `4a638fa`, **not an official Sweat release**; 1.2.4 gave 24.72 s and C 3.79 s in the same session |
+
+The verifier's verdict on the Blood redo is "holds with caveats". It measured 1.19 s with `std.simd`, 3.196 s without (so about 3.2 s), and 4.386 s for the first version.
+Without optimisation the redo takes 15.56 s against 27.56 s for the first version.
+
+## Ranking of the first run: light build, 1 thread, compute time
 
 | Rank | Language | Compute s | Against the fastest | 8 threads, compute s |
 |---|---|---|---|---|

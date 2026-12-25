@@ -1,0 +1,103 @@
+namespace langbench.indicators
+
+priv fn zeros(n: u64) -> Vec<f64> { [0.0 for _ in 0..n] }
+
+/// A price path without symmetry, so that a window read at the wrong place gives another value.
+priv fn path(bars: u64) -> Vec<f64> { [100.0 + ((i * i * 7) % 101).to_f64() / 16.0 for i in 0..bars] }
+
+test "ema seeds with the mean, then moves by alpha" {
+    let out = zeros(5)
+    let last = ema([1.0, 2.0, 3.0, 5.0, 4.0], 3, mut out)
+    assert out[2] == 2.0
+    assert out[3] == 3.5
+    assert out[4] == 3.75 && last.value == 3.75
+}
+
+test "true range takes the widest of the three distances" {
+    assert true_range(10.0, 8.0, 9.0) == 2.0
+    assert true_range(10.0, 8.0, 5.0) == 5.0
+    assert true_range(10.0, 8.0, 14.0) == 6.0
+}
+
+test "atr averages 14 ranges, then smooths" {
+    let high: Vec<f64> = [11.0 for _ in 0..16u64]
+    let low: Vec<f64> = [10.0 for _ in 0..16u64]
+    let close: Vec<f64> = [10.5 for _ in 0..16u64]
+    high[15] = 25.0
+    let out = zeros(16)
+    let last = atr(high, low, close, mut out)
+    assert out[14] == 1.0
+    assert out[15] == 2.0 && last == 2.0
+}
+
+test "rsi covers flat, rising and mixed closes" {
+    let flat = zeros(4)
+    let _ = rsi([5.0, 5.0, 5.0, 5.0], 2, mut flat)
+    assert flat[2] == 50.0 && flat[3] == 50.0
+    let mixed = zeros(4)
+    let last = rsi([1.0, 2.0, 3.0, 2.0], 2, mut mixed)
+    assert mixed[2] == 100.0
+    assert mixed[3] == 50.0 && last.gain == last.loss
+}
+
+test "slope weights are centred and a straight line has its slope" {
+    let weights = slope_weights(4)
+    assert weights[0] == -1.5 && weights[3] == 1.5
+    let out = zeros(4)
+    slope([2.0, 4.0, 6.0, 8.0], 4, mut out)
+    assert out[3] == 2500.0
+}
+
+test "the channel excludes the current bar" {
+    let upper = zeros(4)
+    let lower = zeros(4)
+    channel([1.0, 3.0, 2.0, 9.0], [0.5, 0.75, 0.25, 0.0], 2, mut upper, mut lower)
+    assert upper[2] == 3.0 && lower[2] == 0.5
+    assert upper[3] == 3.0 && lower[3] == 0.25
+}
+
+// The vector loops do several bars at once; a one-bar window goes through the scalar loop only.
+test "vector bars equal scalar bars, for every length of the scalar tail" {
+    for bars in 40..=56u64 {
+        let close = path(bars)
+        let high = [c + 0.5 for c in close]
+        let low = [c - 0.25 for c in close]
+        let slopes = zeros(bars)
+        slope(close, 20, mut slopes)
+        let upper = zeros(bars)
+        let lower = zeros(bars)
+        channel(high, low, 20, mut upper, mut lower)
+        for i in 20..bars {
+            let one = zeros(20)
+            slope(close[i - 19..i + 1], 20, mut one)
+            assert slopes[i].to_bits() == one[19].to_bits()
+            let top = zeros(21)
+            let bottom = zeros(21)
+            channel(high[i - 20..i + 1], low[i - 20..i + 1], 20, mut top, mut bottom)
+            assert upper[i] == top[20] && lower[i] == bottom[20]
+        }
+    }
+}
+
+test "one pass gives the same averages as one indicator at a time" {
+    let close = path(300)
+    let high = [c + 0.5 for c in close]
+    let low = [c - 0.25 for c in close]
+    let fast = zeros(300)
+    let slow = zeros(300)
+    let ranges = zeros(300)
+    let strength = zeros(300)
+    averages(high, low, close, Periods { fast: 5, slow: 50, rsi: 9 }, mut fast, mut slow, mut ranges, mut strength)
+    let fast_alone = zeros(300)
+    let slow_alone = zeros(300)
+    let ranges_alone = zeros(300)
+    let _ = ema(close, 5, mut fast_alone)
+    let _ = ema(close, 50, mut slow_alone)
+    let strength_alone = zeros(300)
+    let _ = atr(high, low, close, mut ranges_alone)
+    let _ = rsi(close, 9, mut strength_alone)
+    for i in 49..300u64 {
+        assert fast[i] == fast_alone[i] && slow[i] == slow_alone[i]
+        assert ranges[i] == ranges_alone[i] && strength[i] == strength_alone[i]
+    }
+}

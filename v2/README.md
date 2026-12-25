@@ -31,4 +31,6 @@ Usage: `langbench <data_dir> <out_file> <threads> [step]`. The build label print
   only fuses inside one expression by default, so both builds give the same bytes. Keep it that way when editing a formula.
 - **Same work as the SPEC.** Each unit recomputes all its indicators; only the arrays are reused, one set per worker.
 - **Threads.** Workers take the next unit from an atomic counter and write it to its own slot. With 1 thread nothing is spawned.
-- **Where the time goes.** Each `array[i]` read calls V's bounds-checked `array.get`; it is most of the compute time, also with `-prod`.
+- **Where the time goes.** With V 0.5.3 `-prod`, each `array[i]` read is a call to `array.get` that is not inlined: the cached builtin modules are built without
+  `-flto` (only the program's own C unit has it). The cost is mainly that call, not only the bounds check. V master `e4c91e9` with plain `-prod` gives 4.69 s
+  against 17.35 s for 0.5.3 (M1, 1 thread, step 16; `../results.json`, session `v_fix`).

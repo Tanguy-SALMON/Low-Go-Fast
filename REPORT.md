@@ -12,7 +12,49 @@ This report counts what went wrong at each try, what each agent used, and how fa
 - **Only Zig ever produced a wrong output** (2 runs, one overflow bug). Tests caught that bug and one in V. Most other test failures were mistakes in the tests themselves.
 - **Agent effort:** 26,748 (Go) to 53,816 (Lisp) output tokens, 5 (Rust) to 33 (Lisp) tool calls, 7.1 (C) to 28.2 (Swift) minutes.
 - **Program speed**, light build, 1 thread: 3.585 s (Swift) to 7.927 s (Go); the first five are within 6%.
+- **Later sessions** changed the V figure and added a Blood redo and a patched Sweat compiler: see "Later results" below.
 - Each language has one agent and one run, so these counts describe this run, not the languages in general.
+
+## Later results: fixed V compiler, Blood redo, patched Sweat
+
+Added after the sections below; their findings stand as measured at the time. The sessions are `blood_redo`, `v_fix` and `sweat_fix` in `results.json`.
+
+### Current ranking: light build, 1 thread, compute time (updated 25 December 2026)
+
+Apple M1, step 16. This table adds the later sessions to the first run; the first-run table is kept below. Sessions are separate runs, each with
+controls; every figure is in `results.json`.
+
+| Rank | Language | Compute s | Against the fastest | 8 threads, compute s | Version measured |
+|---|---|---|---|---|---|
+| 1 | Swift | 3.585 | 1.00x | 0.69 | first run |
+| 2 | Objective-C | 3.645 | 1.02x | 0.68 | first run |
+| 2 | Zig | 3.645 | 1.02x | 0.69 | first run |
+| 4 | C | 3.790 | 1.06x | 0.72 | first run |
+| 5 | Rust | 4.012 | 1.12x | 0.77 | first run |
+| 6 | Blood | 4.463 | 1.24x | 0.86 | first run, first version (the redo is in the second table) |
+| 7 | Lisp | 4.539 | 1.27x | 0.86 | first run |
+| 8 | V | 4.691 | 1.31x | 0.88 | V master `e4c91e9`, plain `-prod`, no custom parameters |
+| 9 | Nim | 6.233 | 1.74x | 1.18 | first run |
+| 10 | Go | 7.927 | 2.21x | 1.36 | first run |
+| 11 | Sweat | 24.71 | 6.89x | 4.67 | Sweat 1.2.4 |
+
+**V has had three figures.** 3.67 s (first run) used custom parameters, among them the removal of array bounds checks. 17.40 s (V redo, plain `-prod`, V 0.5.3) was
+slow because of a build problem of 0.5.3 `-prod`: the cached builtin modules are built without `-flto`, so calls such as `array.get` are not inlined. It is fixed on V master,
+which gives 4.69 s. For comparison, in the same session: 0.5.3 `-prod` 17.35 s; 0.5.3 `-prod` with one added flag, `-nocache` (not ranked), 4.74 s; default build 72.30 s
+(0.5.3) and 61.59 s (master); C control 3.80 s.
+
+#### Second attempts and patched compilers (not ranked)
+
+These had another try that the other languages did not get.
+
+| Program | Light 1T compute s | Light 8T compute s | What it is |
+|---|---|---|---|
+| Blood redo, `blood-v2/` | 1.188 | 0.255 | second attempt, uses explicit vectors (`std.simd`); no other language does |
+| Blood redo without `std.simd` | 3.148 | 0.613 | development variant, not delivered; the like-for-like figure for the redo |
+| Sweat, patched compiler | 7.36 | 1.46 | `sweat-lang` `4a638fa`, **not an official Sweat release**; 1.2.4 gave 24.72 s and C 3.79 s in the same session |
+
+The verifier's verdict on the Blood redo is "holds with caveats". It measured 1.19 s with `std.simd`, 3.196 s without (so about 3.2 s), and 4.386 s for the first version.
+Without optimisation the redo takes 15.56 s against 27.56 s for the first version.
 
 ## Setup and method
 
@@ -603,18 +645,20 @@ The controls are the same files as in the first run (same SHA-256) and give the 
 | Old V | none | `v -o bin/langbench-none .` | bundled TinyCC, no optimisation | 1.60 | 1,760 | off in the hot loops | `@[direct_array_access]` (6 functions) |
 | Old V | light | `v -cc clang -O1 -d build_label=light -o bin/langbench-light .` | clang `-O1` | 4.55 | 1,148 | off in the hot loops | the same, plus the flags shown and `#flag -ffp-contract=off` |
 | New V | default | `v -o bin/langbench-default .` | bundled TinyCC, no optimisation | 1.55 | 1,768 | on everywhere | none |
-| New V | prod | `v -prod -o bin/langbench-prod .` | clang `-O3 -flto` (chosen by V) | 6.40 | 280 | on everywhere | none |
+| New V | prod | `v -prod -o bin/langbench-prod .` | clang `-O3`; `-flto` on the program's own C unit only (see the note below) | 6.40 | 280 | on everywhere | none |
 | C | light | `make light` | clang `-O1` | 0.32 | 37 | the language has none | |
 | Zig | light | `zig build -Dcpu=apple_m1 -Doptimize=safe` | ReleaseSafe | 39.21 | 583 | on | |
 
-- **`-prod` is not a light level.** It is V's full optimised build (`-O3` and link-time optimisation), one of its two standard modes. It belongs beside Swift `-O` or Zig
+- **`-prod` is not a light level.** It is V's full optimised build (`-O3`, with link-time optimisation requested), one of its two standard modes. It belongs beside Swift `-O` or Zig
   ReleaseSafe, not beside the `-O1` builds.
+- **Correction on link-time optimisation:** V chose `-flto` for the program's own C unit only. In V 0.5.3 the cached builtin modules are built without `-flto`, so nothing in them is inlined into the program.
 - **New V source:** no `unsafe`, no `#flag`; the only attribute is `@[heap]`, on the job shared by the threads. 925 source lines and 243 test lines (old V: 901 and 355).
 - **Fused multiply-add:** none. `otool -tv` finds no scalar or vector fused instruction anywhere in the `prod` binary, so none in the program's own functions.
   The old light binary has 7, all in V's `math` library.
 - **Likely cause of the gap:** each `array[i]` read calls the checked function `array.get`. It is still a separate function, and still called from the hot code, in the `prod`
   binary. A sample taken by the V agent on the M5, of a trial `prod` build with the same indexing, had about 85% of its samples there. How much of the gap comes from the
   checks, from the calls and from other differences between the two programs was not measured.
+- **Added later:** because `array.get` lives in a builtin module built without `-flto`, the cost is mainly the call that is not inlined, not only the bounds check. With the fixed compiler the same plain `-prod` gives 4.69 s (see "Later results").
 - **Build times:** median of 3 clean builds on the M5, in use (load 4.4 to 8.7), all with emptied compiler caches.
 - **Binary KB** is the file that was timed. Clean rebuilds of old `light`, new `prod` and C gave the same files. Old `none`, new `default` and Zig differed; their rebuilt sizes are
   1,855, 1,883 and 583 KB. The rebuilt new `default` was run once at each thread count: 72.325 and 13.377 s, identical output.

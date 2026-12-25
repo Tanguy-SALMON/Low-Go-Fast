@@ -1,0 +1,45 @@
+namespace langbench.format
+
+priv fn fixed6(x: f64) -> str {
+    let out = std.bytes.Bytes.new()
+    push_fixed6(mut out, x)
+    out.to_str() ?? ""
+}
+
+test "fixed6 matches the SPEC 8.4 vectors" {
+    assert fixed6(0.0078125) == "0.007812"
+    assert fixed6(-0.0078125) == "-0.007812"
+    assert fixed6(0.00000025) == "0.000000"
+    assert fixed6(-0.00000025) == "-0.000000"
+    assert fixed6(0.0000005) == "0.000000"
+    assert fixed6(0.0000015) == "0.000002"
+    assert fixed6(123.4567885) == "123.456789"
+    assert fixed6(-0.0) == "-0.000000"
+    assert fixed6(1.0 / 3.0) == "0.333333"
+}
+
+test "fixed6 covers whole numbers, ties up, carries and tiny values" {
+    assert fixed6(0.0) == "0.000000"
+    assert fixed6(1.0) == "1.000000"
+    assert fixed6(0.0234375) == "0.023438"
+    assert fixed6(0.9999999) == "1.000000"
+    assert fixed6(-9375.5) == "-9375.500000"
+    assert fixed6(8796093022207.5) == "8796093022207.500000"
+    assert fixed6(std.f64.from_bits(1)) == "0.000000"
+}
+
+test "shift_right reports the bits it drops on both sides of 64" {
+    let wide = std.u64.Wide { hi: 5, lo: 9 }
+    assert shift_right(wide, 3) == ((5u64 << 61) | 1, true)
+    assert shift_right(wide, 64) == (5u64, true)
+    assert shift_right(std.u64.Wide { hi: 4, lo: 0 }, 66) == (1u64, false)
+    assert shift_right(std.u64.Wide { hi: 5, lo: 0 }, 66) == (1u64, true)
+}
+
+test "hex and seconds are zero-padded" {
+    let out = std.bytes.Bytes.new()
+    push_hex16(mut out, 0xabc)
+    out.push_byte(' ')
+    push_seconds(mut out, 1_007_600_000)
+    assert out.to_str()? == "0000000000000abc 1.008"
+}

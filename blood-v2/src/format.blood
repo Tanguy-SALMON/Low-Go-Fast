@@ -1,0 +1,76 @@
+/// Exact number formatting (SPEC section 8.4).
+namespace langbench.format
+
+/// `|x|` must stay below this (2^43) so that `|x| * 10^6` fits in 63 bits.
+const LIMIT: f64 = 8796093022208.0
+
+/// Bits of a binary64 significand field, and its implicit leading one.
+const FRACTION_BITS: u64 = 52
+const IMPLICIT_ONE: u64 = 4503599627370496
+
+/// `wide >> n` for `1 <= n < 128`, and whether any bit was shifted out. The result must fit 64 bits.
+priv fn shift_right(wide: std.u64.Wide, n: u64) -> (u64, bool) {
+    if n < 64 {
+        ((wide.hi << (64 - n)) | (wide.lo >> n), (wide.lo << (64 - n)) != 0)
+    } else if n == 64 {
+        (wide.hi, wide.lo != 0)
+    } else {
+        (wide.hi >> (n - 64), wide.lo != 0 || (wide.hi << (128 - n)) != 0)
+    }
+}
+
+/// `|x| * 10^6` rounded half to even, computed on the exact binary value.
+///
+/// With `|x| = m * 2^e` the scaled value is `(m * 15625) >> -(e + 6)`. [[LIMIT]] makes the shift at
+/// least 4 bits; the last shifted-out bit is the half, the others say whether it was exceeded.
+priv fn scaled_micros(x: f64) -> u64 {
+    let bits = x.abs().to_bits()
+    let exponent_field = bits >> FRACTION_BITS
+    let fraction = bits & (IMPLICIT_ONE - 1)
+    let subnormal = exponent_field == 0
+    let mantissa = if subnormal { fraction } else { fraction | IMPLICIT_ONE }
+    let exponent = if subnormal { 1 } else { exponent_field }
+    // e = exponent - 1075, so the right shift -(e + 6) is 1069 - exponent.
+    let shift = 1069 - exponent
+    // m * 15625 < 2^67: shifted by more than 67 bits it is below one half.
+    if shift > 67 { return 0 }
+    let (with_half, inexact) = shift_right(mantissa.mul_wide(15625), shift - 1)
+    let floor = with_half >> 1
+    let half = with_half & 1 == 1
+    let odd = floor & 1 == 1
+    if half && (inexact || odd) { floor + 1 } else { floor }
+}
+
+/// Appends `value` in decimal, zero-padded on the left to `width` digits.
+pub fn push_padded(mut out: std.bytes.Bytes, value: u64, width: u64) {
+    let digits: u64 = 1
+    let rest = value / 10
+    while rest > 0 {
+        digits += 1
+        rest = rest / 10
+    }
+    for _ in digits..std.num.max(width, digits) { out.push_byte('0') }
+    out.push_u64(value)
+}
+
+/// Appends `x` with 6 decimals, correctly rounded with ties to even; the sign bit always shows.
+pub fn push_fixed6(mut out: std.bytes.Bytes, x: f64)
+requires x > -LIMIT && x < LIMIT
+{
+    if x.to_bits() >> 63 == 1 { out.push_byte('-') }
+    let micros = scaled_micros(x)
+    out.push_u64(micros / 1_000_000)
+    out.push_byte('.')
+    push_padded(mut out, micros % 1_000_000, 6)
+}
+
+/// Appends `x` as 16 lowercase hex digits.
+pub fn push_hex16(mut out: std.bytes.Bytes, x: u64) { out.push_hex(x, 16, .Lower) }
+
+/// Appends a duration as seconds with 3 decimals.
+pub fn push_seconds(mut out: std.bytes.Bytes, ns: u64) {
+    let millis = (ns + 500_000) / 1_000_000
+    out.push_u64(millis / 1000)
+    out.push_byte('.')
+    push_padded(mut out, millis % 1000, 3)
+}
