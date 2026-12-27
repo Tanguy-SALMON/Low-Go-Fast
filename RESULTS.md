@@ -36,12 +36,17 @@ These had another try that the other languages did not get.
 | Blood redo, `blood-v2/` | 1.188 | 0.255 | second attempt, uses explicit vectors (`std.simd`); no other language does |
 | Blood redo without `std.simd` | 3.148 | 0.613 | development variant, not delivered; the like-for-like figure for the redo |
 | Rust (optimised), `release-local` | 3.476 | 0.669 | opt-level 3 plus incremental builds, added 28 December 2026; C and Objective-C are at level 1 |
+| Swift `-Ounchecked` | 3.373 | 0.648 | release with runtime safety checks removed (overflow included), added 28 December 2026 |
 | Sweat, patched compiler | 7.36 | 1.46 | `sweat-lang` `4a638fa`, **not an official Sweat release**; 1.2.4 gave 24.72 s and C 3.79 s in the same session |
 
 **Rust (optimised).** Same source, same Apple M1, medians of 3 runs, all output identical to `expected/`. In that session: `light` 3.933 s / 0.757 s, `release`
 3.475 s / 0.669 s, `release-local` 3.476 s / 0.669 s, C control 3.716 s / 0.710 s. The speed comes from opt-level 3; incremental changes nothing at run time here.
 It helps rebuilds: after adding one line, `release` took 0.86 s and `release-local` 0.31 s (clean: 1.19 s and 0.88 s; `light`: 0.66 s and 0.81 s). Those build
 times are from the build Mac under heavy load (load average about 200), so take them as indicative only. The `sha2` setting does not apply: no dependencies.
+
+**Swift compiler settings.** Same source and Mac, medians of 3 runs, all output identical; 1 thread / 8 threads. Plain `release`: 3.515 s / 0.678 s.
+`-Xswiftc -Ounchecked`: 3.373 / 0.648 (4% faster, safety checks gone). `-Xswiftc -enforce-exclusivity=unchecked`: 3.515 / 0.678. `-Xswiftc -cross-module-optimization`:
+3.520 / 0.678. `--experimental-lto-mode=full`: 3.581 / 0.692 (2% slower). Whole-module optimisation is already on in `release`.
 
 The verifier's verdict on the Blood redo is "holds with caveats". It measured 1.19 s with `std.simd`, 3.196 s without (so about 3.2 s), and 4.386 s for the first version.
 Without optimisation the redo takes 15.56 s against 27.56 s for the first version.
