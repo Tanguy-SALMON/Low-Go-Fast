@@ -5,3 +5,5 @@ bin/
 */target/
 .zig-cache/
 *.fasl
+rust-tips/work/
+!rust-tips/Cargo.lock
