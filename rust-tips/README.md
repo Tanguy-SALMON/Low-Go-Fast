@@ -36,7 +36,7 @@ incremental = true
   gains under 2x, in fractions of a second.
 - The local binary is not the shipping binary: incremental splits the crate into more code generation units. At
   `opt-level = 3` the run times differed by 0 to 5%, with no consistent direction across runs (noise here). An earlier run of `rust/` at
-  `opt-level = 1` had the incremental binary 14% slower (4.95 s to 5.63 s). Keep `release` for shipping and benchmarks.
+  `opt-level = 1` had the incremental binary 14% slower (4.95 s to 5.63 s); on an idle M1 it did not (3.962 s and 3.930 s, 3 runs). Keep `release` for shipping and benchmarks.
 - `rust/` was built from a copy in `work/`. The repository's `rust/Cargo.toml` already has this profile as `release-local`.
 - It is the incremental cache that helps, not the extra code generation units it brings: `release` with
   `codegen-units = 256` and incremental off rebuilt the generated crate in 25 to 36 s (6 rebuilds, checked by hand, not in
