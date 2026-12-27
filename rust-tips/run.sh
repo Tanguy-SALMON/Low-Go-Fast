@@ -55,18 +55,18 @@ done
 cmp "$W/big-release.out" "$W/big-local.out"
 for p in release local; do echo "big $p: run $(median <"$W/big-$p.run") s"; done
 
-# the existing rust/ crate, on a copy. Its build.rs refuses opt-level 3, so its shipping profile is "light".
+# the existing rust/ crate, on a copy
 cp -R ../rust "$W/langbench" && rm -rf "$W/langbench/target"
-printf '\n[profile.local]\ninherits = "light"\nincremental = true\n\n[workspace]\n' >>"$W/langbench/Cargo.toml"
-builds langbench "$W/langbench" edit_lb light
-for p in light local; do (cd "$W/langbench" && cargo build -q --profile $p); done
+printf '\n[profile.local]\ninherits = "release"\nincremental = true\n\n[workspace]\n' >>"$W/langbench/Cargo.toml"
+builds langbench "$W/langbench" edit_lb release
+for p in release local; do (cd "$W/langbench" && cargo build -q --profile $p); done
 for i in $(seq "$RUNS"); do
-  for p in light local; do
+  for p in release local; do
     secs "$W/langbench/target/$p/langbench" ../data "$W/lb-$p.txt" 1 16 >>"$W/lb-$p.run"
     cmp "$W/lb-$p.txt" ../expected/step16.txt
   done
 done
-for p in light local; do echo "langbench $p: run $(median <"$W/lb-$p.run") s"; done
+for p in release local; do echo "langbench $p: run $(median <"$W/lb-$p.run") s"; done
 
 # 2. sha2
 CARGO_TARGET_DIR=target/soft cargo build -q --release --bin sha

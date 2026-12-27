@@ -6,6 +6,8 @@ memory, build time and code size. Every implementation must produce a results fi
 Results: [RESULTS.md](RESULTS.md). Rules of the calculation: [SPEC.md](SPEC.md).
 The current ranking is at the top of that file; the full account is in [REPORT.md](REPORT.md).
 
+Separate experiment: [rust-tips/](rust-tips/README.md) measures four Rust build and speed tips.
+
 ## What is here
 
 | Path | Content |

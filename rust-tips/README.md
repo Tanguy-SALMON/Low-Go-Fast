@@ -8,7 +8,7 @@ The Mac was not idle: other processes of the user were running, so treat differe
 
 | Claim | Their number | Our number | Verdict |
 |---|---|---|---|
-| 1. `incremental = true` in a local profile: rebuild after a one-line change | 28 s to under 5 s | generated crate: 23.6 s to 1.45 s; `rust/`: 0.68 s to 0.37 s | reproduced |
+| 1. `incremental = true` in a local profile: rebuild after a one-line change | 28 s to under 5 s | generated crate: 23.6 s to 1.45 s; `rust/`: 0.72 s to 0.35 s | reproduced |
 | 2. `sha2` `asm` feature: hash a big folder | 3.1 s to 0.9 s (3.4x), same hashes | 500 MB, SHA-256: 1.87 s to 0.40 s (4.6x); SHA-512: 1.16 s to 0.62 s (1.9x); same hashes | reproduced |
 | 3. Byte sort before building `BTreeSet<PathBuf>`: read a million events | about 15% faster | 1326 ms to 425 ms (1M unique paths); 1125 ms to 336 ms (20k unique) | reproduced, larger in this narrow test |
 | 4. Read a file instead of starting git | 3.89 ms to 0.10 ms (39x) | loose commit: 6.27 ms to 0.029 ms (about 200x); packed or absent: no gain | partly |
@@ -28,17 +28,16 @@ incremental = true
 |---|---|---|---|
 | generated, `release` | 27.4 s | 23.6 s | 2.07 s |
 | generated, `local` | 26.8 s | 1.45 s | 2.17 s |
-| `rust/`, `light` (its shipping profile) | 1.14 s | 0.68 s | 4.95 s |
-| `rust/`, `local` | 1.01 s | 0.37 s | 5.63 s |
+| `rust/`, `release` | 1.08 s | 0.72 s | 3.81 s |
+| `rust/`, `local` | 1.04 s | 0.35 s | 3.62 s |
 
 - The generated code is **one crate** of 74,512 lines in 135 files. A workspace of many crates already skips the crates
   that did not change, so it would gain less. The code is synthetic and repetitive; a real 1,487-line crate (`rust/`)
   gains under 2x, in fractions of a second.
-- The local binary is not the shipping binary: incremental splits the crate into more code generation units. It ran 14%
-  slower for `rust/` and about 5% slower for the generated crate (within noise). Keep `release` for shipping and for
-  benchmarks.
-- `rust/build.rs` refuses `opt-level = 3`, so its comparison is `light` (opt-level 1) with and without incremental.
-  It was built from a copy in `work/`.
+- The local binary is not the shipping binary: incremental splits the crate into more code generation units. At
+  `opt-level = 3` the run times differed by about 5% in opposite directions (noise here). An earlier run of `rust/` at
+  `opt-level = 1` had the incremental binary 14% slower (4.95 s to 5.63 s). Keep `release` for shipping and benchmarks.
+- `rust/` was built from a copy in `work/`.
 - With `lto` or `codegen-units = 1` in the release profile the gap would differ; we only tested Cargo's defaults.
 
 ## 2. sha2 and Apple SHA instructions
