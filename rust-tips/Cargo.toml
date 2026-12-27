@@ -1,0 +1,15 @@
+[package]
+name = "rust-tips"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+sha2 = "0.10"
+flate2 = "1"
+
+[features]
+# The post's fix is this feature on a macOS/aarch64 target dependency; a feature lets run.sh build both.
+asm = ["sha2/asm"]
+
+[workspace]
