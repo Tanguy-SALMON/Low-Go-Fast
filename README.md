@@ -1,6 +1,6 @@
 # BenchLanguages
 
-One compute-heavy strategy backtest, written from scratch in ten languages from the same specification, to compare speed,
+One compute-heavy strategy backtest, written from scratch in twelve languages from the same specification, to compare speed,
 memory, build time and code size. Every implementation must produce a results file byte-identical to `expected/`.
 
 Results: [RESULTS.md](RESULTS.md). Rules of the calculation: [SPEC.md](SPEC.md).
@@ -16,6 +16,7 @@ The current ranking is at the top of that file; the full account is in [REPORT.m
 | `v/ go/ rust/ c/ objc/ swift/ zig/ nim/ lisp/ blood/` | the implementations, each with its own README, sources and tests |
 | `v2/` | V again, with no custom parameters (see `REPORT.md`, "V redo") |
 | `sweat/` | the Sweat implementation, added after the first run |
+| `kujo/` | the Kujo implementation |
 | `blood-v2/` | second attempt at Blood, with `std.simd`; not ranked with the others |
 | `results.json` | the figures of every timing session |
 | `bench.sh` | timed clean builds and timed runs |

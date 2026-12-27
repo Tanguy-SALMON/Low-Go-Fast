@@ -35,7 +35,13 @@ These had another try that the other languages did not get.
 |---|---|---|---|
 | Blood redo, `blood-v2/` | 1.188 | 0.255 | second attempt, uses explicit vectors (`std.simd`); no other language does |
 | Blood redo without `std.simd` | 3.148 | 0.613 | development variant, not delivered; the like-for-like figure for the redo |
+| Rust (optimised), `release-local` | 3.476 | 0.669 | opt-level 3 plus incremental builds, added 28 December 2026; C and Objective-C are at level 1 |
 | Sweat, patched compiler | 7.36 | 1.46 | `sweat-lang` `4a638fa`, **not an official Sweat release**; 1.2.4 gave 24.72 s and C 3.79 s in the same session |
+
+**Rust (optimised).** Same source, same Apple M1, medians of 3 runs, all output identical to `expected/`. In that session: `light` 3.933 s / 0.757 s, `release`
+3.475 s / 0.669 s, `release-local` 3.476 s / 0.669 s, C control 3.716 s / 0.710 s. The speed comes from opt-level 3; incremental changes nothing at run time here.
+It helps rebuilds: after adding one line, `release` took 0.86 s and `release-local` 0.31 s (clean: 1.19 s and 0.88 s; `light`: 0.66 s and 0.81 s). Those build
+times are from the build Mac under heavy load (load average about 200), so take them as indicative only. The `sha2` setting does not apply: no dependencies.
 
 The verifier's verdict on the Blood redo is "holds with caveats". It measured 1.19 s with `std.simd`, 3.196 s without (so about 3.2 s), and 4.386 s for the first version.
 Without optimisation the redo takes 15.56 s against 27.56 s for the first version.
@@ -125,6 +131,7 @@ counted as tests here (for Zig, the `test` blocks and the `fn test...` helpers).
 | V | 0.5.3 f49c872 | `v -o bin/langbench-none .` (bundled TinyCC) | `v -cc clang -O1 -d build_label=light -o bin/langbench-light .` |
 | Go | 1.23.6 | `go build -gcflags='all=-N -l' -ldflags='-X main.buildLabel=none' -o bin/langbench-none ./cmd/langbench` | `go build -o bin/langbench-light ./cmd/langbench` |
 | Rust | 1.101.0 | `cargo build` (opt-level 0) | `cargo build --profile light` (release with opt-level 1) |
+| Rust (optimised, not ranked) | 1.101.0 | n/a | `cargo build --profile release-local` (release, opt-level 3, with `incremental = true`) |
 | C | Apple clang 21.0.0 | `make none`: `-O0 -std=c17 -ffp-contract=off -pthread` | `make light`: the same with `-O1` |
 | Objective-C | Apple clang 21.0.0 | `make none`: `-O0 -std=c17 -fobjc-arc -fmodules -ffp-contract=off` | `make light`: the same with `-O1` |
 | Swift | Apple Swift 6.4.2 | `swift build -c debug` (`-Onone`) | `swift build -c release` (`-O`, whole module) |

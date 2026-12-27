@@ -7,7 +7,8 @@ fn main() {
     let label = match env::var("OPT_LEVEL").as_deref() {
         Ok("0") => "none",
         Ok("1") => "light",
-        other => panic!("only opt-level 0 (none) and 1 (light) are supported, got {other:?}"),
+        Ok("3") => "optimised",
+        other => panic!("only opt-level 0 (none), 1 (light) and 3 (optimised) are supported, got {other:?}"),
     };
     println!("cargo::rustc-env=LANGBENCH_BUILD={label}");
 }

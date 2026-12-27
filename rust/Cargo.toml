@@ -22,3 +22,8 @@ opt-level = 0
 [profile.light]
 inherits = "release"
 opt-level = 1
+
+# Build "optimised": release with incremental compilation, for quick local rebuilds (`cargo build --profile release-local`).
+[profile.release-local]
+inherits = "release"
+incremental = true
