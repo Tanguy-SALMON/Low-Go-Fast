@@ -100,15 +100,16 @@ fn main() {
             for way in 0..3 {
                 let t = Instant::now();
                 let paths = parse(&file);
+                // The copy for the unread sort is setup: neither it nor its drop is timed.
+                let tc = Instant::now();
+                let mut unread = if way == 1 { paths.clone() } else { Vec::new() };
+                let copy = tc.elapsed();
                 let t_set = Instant::now();
-                if way == 1 {
-                    let mut unread = paths.clone();
-                    unread.sort();
-                    black_box(unread);
-                }
+                unread.sort();
+                black_box(&unread);
                 let set = if way == 2 { presorted(paths) } else { naive(paths) };
                 set_only[way].push(t_set.elapsed().as_secs_f64() * 1e3);
-                whole[way].push(t.elapsed().as_secs_f64() * 1e3);
+                whole[way].push((t.elapsed() - copy).as_secs_f64() * 1e3);
                 assert_eq!(bytes(&set), bytes(&expect));
             }
         }

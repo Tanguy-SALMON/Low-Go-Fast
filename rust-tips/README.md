@@ -8,10 +8,10 @@ The Mac was not idle: other processes of the user were running, so treat differe
 
 | Claim | Their number | Our number | Verdict |
 |---|---|---|---|
-| 1. `incremental = true` in a local profile: rebuild after a one-line change | 28 s to under 5 s | generated crate: 23.6 s to 1.45 s; `rust/`: 0.72 s to 0.35 s | reproduced |
-| 2. `sha2` `asm` feature: hash a big folder | 3.1 s to 0.9 s (3.4x), same hashes | 500 MB, SHA-256: 1.87 s to 0.40 s (4.6x); SHA-512: 1.16 s to 0.62 s (1.9x); same hashes | reproduced |
-| 3. Byte sort before building `BTreeSet<PathBuf>`: read a million events | about 15% faster | 1326 ms to 425 ms (1M unique paths); 1125 ms to 336 ms (20k unique) | reproduced, larger in this narrow test |
-| 4. Read a file instead of starting git | 3.89 ms to 0.10 ms (39x) | loose commit: 6.27 ms to 0.029 ms (about 200x); packed or absent: no gain | partly |
+| 1. `incremental = true` in a local profile: rebuild after a one-line change | 28 s to under 5 s | generated crate: 29.6 s to 1.36 s; `rust/`: 0.73 s to 0.34 s | reproduced |
+| 2. `sha2` `asm` feature: hash a big folder | 3.1 s to 0.9 s (3.4x), same hashes | 500 MB, SHA-256: 1.78 s to 0.37 s (4.8x); SHA-512: 1.38 s to 0.62 s (2.2x); same hashes | reproduced |
+| 3. Byte sort before building `BTreeSet<PathBuf>`: read a million events | about 15% faster | 1321 ms to 424 ms (1M unique paths); 1172 ms to 384 ms (20k unique) | reproduced, larger in this narrow test |
+| 4. Read a file instead of starting git | 3.89 ms to 0.10 ms (39x) | loose commit: 6.34 ms to 0.029 ms (about 200x); packed or absent: no gain | partly |
 
 The post's images (which it says hold the exact settings) were not available, so only the text was used.
 Its claims about Blood (function splitting, server build, database calls, job queue) were not tested.
@@ -26,18 +26,22 @@ incremental = true
 
 | | clean build | one-line rebuild | run time |
 |---|---|---|---|
-| generated, `release` | 27.4 s | 23.6 s | 2.07 s |
-| generated, `local` | 26.8 s | 1.45 s | 2.17 s |
-| `rust/`, `release` | 1.08 s | 0.72 s | 3.81 s |
-| `rust/`, `local` | 1.04 s | 0.35 s | 3.62 s |
+| generated, `release` | 27.7 s | 29.6 s | 1.92 s |
+| generated, `local` | 26.1 s | 1.36 s | 2.02 s |
+| `rust/`, `release` | 1.09 s | 0.73 s | 3.58 s |
+| `rust/`, `local` | 0.97 s | 0.34 s | 3.57 s |
 
 - The generated code is **one crate** of 74,512 lines in 135 files. A workspace of many crates already skips the crates
   that did not change, so it would gain less. The code is synthetic and repetitive; a real 1,487-line crate (`rust/`)
   gains under 2x, in fractions of a second.
 - The local binary is not the shipping binary: incremental splits the crate into more code generation units. At
-  `opt-level = 3` the run times differed by about 5% in opposite directions (noise here). An earlier run of `rust/` at
+  `opt-level = 3` the run times differed by 0 to 5%, with no consistent direction across runs (noise here). An earlier run of `rust/` at
   `opt-level = 1` had the incremental binary 14% slower (4.95 s to 5.63 s). Keep `release` for shipping and benchmarks.
-- `rust/` was built from a copy in `work/`.
+- `rust/` was built from a copy in `work/`. The repository's `rust/Cargo.toml` already has this profile as `release-local`.
+- It is the incremental cache that helps, not the extra code generation units it brings: `release` with
+  `codegen-units = 256` and incremental off rebuilt the generated crate in 25 to 36 s (6 rebuilds, checked by hand, not in
+  `run.sh`).
+- The release rebuild time moves a lot with machine load (23.6 s and 29.6 s in two runs).
 - With `lto` or `codegen-units = 1` in the release profile the gap would differ; we only tested Cargo's defaults.
 
 ## 2. sha2 and Apple SHA instructions
@@ -71,7 +75,9 @@ reduce the ratio.
 - "Compares folder by folder" is only partly true of current std: `compare_components`
   (`library/std/src/path.rs:1072-1102`) first skips the common prefix bytewise, then parses components from the last
   separator before the difference.
-- A sort nobody reads is expensive: adding one took the 1M case from 1326 ms to 2588 ms.
+- A sort nobody reads is expensive: sorting a copy of the list that nobody reads took the 1M case from 1321 ms to
+  2306 ms (the copy itself is not timed). An unread sort done in place on the list being collected would cost far less,
+  since it leaves the input sorted.
 - **Same answers, with one catch.** 3000 random inputs of canonical paths gave byte-identical sets. With `//`, `/./` or a
   trailing `/`, sets were still equal as `Path`s, but 1647 of 3000 kept a different *spelling* of some entry: equal paths
   are deduplicated by keeping the last one, and the byte sort changes which is last. This matters if the stored string is
@@ -83,9 +89,9 @@ reduce the ratio.
 
 | commit is | `git cat-file -e` | read the loose object | existence check only |
 |---|---|---|---|
-| loose | 6.27 ms | 0.029 ms | 0.0044 ms |
-| packed | 8.53 ms | 6.61 ms (git fallback) | 8.55 ms (git fallback) |
-| absent | 6.70 ms | 8.50 ms (git fallback) | 6.40 ms (git fallback) |
+| loose | 6.34 ms | 0.029 ms | 0.0045 ms |
+| packed | 6.32 ms | 6.64 ms (git fallback) | 7.38 ms (git fallback) |
+| absent | 6.23 ms | 6.25 ms (git fallback) | 6.26 ms (git fallback) |
 
 (Differences between the fallback cells are process start-up noise.)
 
