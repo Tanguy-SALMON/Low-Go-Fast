@@ -27,8 +27,9 @@ Separate experiment: [rust-tips/](rust-tips/README.md) measures four Rust build 
 ## Two builds per language
 
 - `none`: no optimisation, or the closest the compiler offers.
-- `light`: the lightest optimised level the compiler offers. It is `-O1` where that exists (C, Objective-C, V, Rust, Nim, Blood);
-  Go, Swift and Zig have no light level, so their normal optimised build is used. See the caveats in `RESULTS.md`.
+- `light`: the lightest optimised level the compiler offers. It is `-O1` where that exists (C, Objective-C, Rust, Nim, Blood);
+  Go, Swift and Zig have no light level, so their normal optimised build is used. V has only two modes, default and `-prod`:
+  the ranked V figure is `-prod` (the first run's `-cc clang -O1` build is not a V mode and is no longer ranked). See the caveats in `RESULTS.md`.
 
 The exact commands are in the `build` function of `bench.sh`.
 

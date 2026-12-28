@@ -31,7 +31,7 @@ Light build, compute time in seconds. "–" means not ranked: an extra optimised
 ### How to read it
 
 - **The top group is close.** Swift to C are within 6%; treat them as one group (see [Is the comparison fair](#is-the-comparison-fair)).
-- **"Light" differs by language.** Swift, Zig and Go are fully optimised; C, Objective-C, V, Rust, Nim and Blood are at level 1.
+- **"Light" differs by language.** Swift, Zig, Go and V (`-prod`) are fully optimised; C, Objective-C, Rust, Nim and Blood are at level 1.
 - **Sessions differ.** Ranks come from separate runs, each with controls (24 to 28 December 2026). All figures are in `results.json`.
 - **Versions:** V is master `e4c91e9` with plain `-prod`; Blood is the first version; Sweat is 1.2.4; Kujo is its bytecode VM (26 December, one run each).
   The other languages are from the first run (24 December, 102 runs).
@@ -114,7 +114,7 @@ Same session: 0.5.3 `-prod` 17.35 s; with `-nocache` added (not ranked) 4.74 s; 
 
 | Language | Build s | Load s | 1T compute s | 1T wall s | 1T runs | 8T compute s | 8T wall s | 8T speed-up | Peak MB 1T / 8T | Binary KB | Output identical |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| V | 4.68 | 0.13 | 3.67 | 3.83 | 3 | 0.69 | 0.85 | 5.3x | 37 / 53 | 1148 | yes |
+| V (first run, custom `-cc clang -O1`, not ranked; ranked `-prod`: 4.69 / 0.88) | 4.68 | 0.13 | 3.67 | 3.83 | 3 | 0.69 | 0.85 | 5.3x | 37 / 53 | 1148 | yes |
 | Go | 1.47 | 0.10 | 7.93 | 8.05 | 3 | 1.36 | 1.49 | 5.8x | 28 / 49 | 2439 | yes |
 | Rust | 0.53 | 0.07 | 4.01 | 4.11 | 3 | 0.77 | 0.86 | 5.2x | 29 / 58 | 585 | yes |
 | C | 0.32 | 0.07 | 3.79 | 3.88 | 3 | 0.72 | 0.81 | 5.3x | 26 / 51 | 37 | yes |
@@ -170,7 +170,8 @@ counted as tests here (for Zig, the `test` blocks and the `fn test...` helpers).
 
 | Language | Version | none | light |
 |---|---|---|---|
-| V | 0.5.3 f49c872 | `v -o bin/langbench-none .` (bundled TinyCC) | `v -cc clang -O1 -d build_label=light -o bin/langbench-light .` |
+| V (ranked) | master `e4c91e9` | `v -o bin/langbench-default .` (V's default build) | `v -prod -o bin/langbench-prod .` (V's only optimised mode) |
+| V (first run, not ranked) | 0.5.3 f49c872 | `v -o bin/langbench-none .` (bundled TinyCC) | `v -cc clang -O1 -d build_label=light -o bin/langbench-light .`: a custom build, not a V mode |
 | Go | 1.23.6 | `go build -gcflags='all=-N -l' -ldflags='-X main.buildLabel=none' -o bin/langbench-none ./cmd/langbench` | `go build -o bin/langbench-light ./cmd/langbench` |
 | Rust | 1.101.0 | `cargo build` (opt-level 0) | `cargo build --profile light` (release with opt-level 1) |
 | Rust (optimised, not ranked) | 1.101.0 | n/a | `cargo build --profile release-local` (release, opt-level 3, with `incremental = true`) |
@@ -205,7 +206,7 @@ The numeric and simulation sources of all ten were read side by side. **All do t
 direct O(length) slope and channel loops, no cached indicator, one array per price field, one set of scratch arrays per worker, units handed out
 one by one. No fast-math and no hidden optimisation flag was found. The differences that remain:
 
-1. **Optimisation level.** Swift `-O`, Zig ReleaseSafe and Go's default are full optimised builds; C, Objective-C, V, Rust, Nim and Blood are at level 1.
+1. **Optimisation level.** Swift `-O`, Zig ReleaseSafe, Go's default and V `-prod` (ranked) are full optimised builds; C, Objective-C, Rust, Nim and Blood are at level 1 (so was the first V run, with a custom `-cc clang -O1`).
    Swift's is the only light binary in which the search found vector multiplications and comparisons. At a higher level the others may gain; not measured.
 2. **Safety checks.** C and Objective-C have no array bounds checks. The first V version turns them off in the indicator and simulation loops
    (`@[direct_array_access]`), in both builds. The other seven keep bounds checks in both builds. Overflow checks: on in Swift, Zig, Nim and Blood; in Rust only
