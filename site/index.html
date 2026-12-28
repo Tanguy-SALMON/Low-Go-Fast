@@ -18,7 +18,8 @@
 .bar .name { font-weight: 500; text-align: right; }
 .bar .track { background: var(--inset); border-radius: var(--r-pill); height: 22px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
 .bar .fill { height: 100%; background: var(--faint); border-radius: var(--r-pill); transition: width 120ms; }
-.bar.v .fill { background: var(--primary-grad); }
+/* the system's blue-to-red ramp (dist_palette.js: small to large), laid out along the bar */
+.bar.v .fill { background: linear-gradient(to right, #4056ce, #ff4d63); }
 .bar.v .name { color: var(--hot-ink); font-weight: 700; }
 .bar .val small { color: var(--muted); }
 th[data-c] { cursor: pointer; }
