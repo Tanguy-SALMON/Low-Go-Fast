@@ -13,19 +13,26 @@
 <link rel="stylesheet" href="shell.css">
 <style>
 /* only what shell.css has no component for: the ranking bars, built from its tokens */
-.bars { display: grid; gap: 6px; }
-.bar { display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px; align-items: center; gap: 10px; }
-.bar .name { font-weight: 500; text-align: right; }
-.bar .track { background: var(--inset); border-radius: var(--r-pill); height: 22px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
-.bar .fill { height: 100%; background: linear-gradient(to right, var(--on-deep-muted), var(--faint)); border-radius: var(--r-pill); transition: width 120ms; }
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 30px 104px minmax(0, 1fr) 176px; align-items: center; gap: 10px; }
+.bar .pos { display: inline-grid; place-items: center; height: 24px; border-radius: var(--r-pill); background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; font-weight: 700; }
+.bar.lead .pos { background: var(--graphite); color: #fff; box-shadow: none; }
+.bar .name { font-weight: 500; }
+/* a lane: the bar reaches the checkered line when it is as fast as the leader */
+.bar .track { position: relative; background: var(--inset); border-radius: 6px; height: 26px; box-shadow: inset 0 0 0 1px var(--line); padding-right: 10px; }
+.bar .track::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 10px; border-radius: 0 6px 6px 0;
+  background: conic-gradient(var(--graphite) 25%, #fff 0 50%, var(--graphite) 0 75%, #fff 0) 0 0 / 10px 10px; }
+.bar .fill { height: 100%; background: linear-gradient(to right, var(--on-deep-muted), var(--faint)); border-radius: 6px 0 0 6px;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%); transition: width 120ms; }
 /* race style: orange gradient dark to bright, with speed stripes */
 .bar.v .fill { background: repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 5px, transparent 5px 12px), linear-gradient(to right, #b45309, #ff7a1a); }
 .bar.v .name { color: #c2410c; font-weight: 700; }
+.bar.v .pos { background: #ff7a1a; color: #fff; box-shadow: none; }
 .bar .val small { color: var(--muted); }
 th[data-c] { cursor: pointer; }
 td.l, th.l { text-align: left; }
 td.r, th.r { text-align: right; }
-@media (max-width: 640px) { .bar { grid-template-columns: 76px minmax(0, 1fr) 96px; } }
+@media (max-width: 640px) { .bar { grid-template-columns: 26px 70px minmax(0, 1fr) 110px; gap: 6px; } .bar .val small { display: block; } }
 @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
 </style>
 </head>
@@ -80,7 +87,7 @@ td.r, th.r { text-align: right; }
   </div>
 
   <section class="card" id="ranking">
-    <header><div><h2>Speed ranking</h2><p>Compute seconds for 1,008 strategy tests. The first four are a tie.</p></div></header>
+    <header><div><h2>Speed ranking</h2><p>Compute seconds for 1,008 strategy tests. A longer bar is faster: the checkered line is the leader's pace. The first four are a tie.</p></div></header>
     <div class="filters">
       <div class="seg" role="group" aria-label="Build" id="mode">
         <button type="button" data-m="t1" aria-pressed="true">1 thread</button>
@@ -154,14 +161,15 @@ function drawBars() {
   const med = all.length % 2 ? all[(all.length - 1) / 2][col] : (all[all.length / 2 - 1][col] + all[all.length / 2][col]) / 2;
   const cut = all.filter((r) => r[col] > 3 * med); // an extreme: more than 3 times the median
   const rows = state.ext ? all : all.filter((r) => !cut.includes(r));
-  const best = rows[0][col], max = rows[rows.length - 1][col];
+  const best = rows[0][col];
   const box = document.getElementById('bars'); box.replaceChildren();
   for (const r of rows) {
-    const row = el('div', 'bar' + (r[0] === 'V' ? ' v' : ''));
-    const fill = el('div', 'fill'); fill.style.width = Math.max(2, (r[col] / max) * 100) + '%';
+    const row = el('div', 'bar' + (r[0] === 'V' ? ' v' : '') + (r[col] === best ? ' lead' : ''));
+    const fill = el('div', 'fill'); fill.style.width = Math.max(2, (best / r[col]) * 100) + '%'; // longer = faster
     const track = el('div', 'track'); track.append(fill);
-    const val = el('div', 'val num', fmt(r[col]) + ' s '); val.append(el('small', null, '(' + (r[col] / best).toFixed(2) + 'x)'));
-    row.append(el('div', 'name', r[0]), track, val); box.append(row);
+    const rank = 1 + all.filter((x) => x[col] < r[col]).length; // ties share a rank
+    const val = el('div', 'val num', fmt(r[col]) + ' s '); val.append(el('small', null, r[col] === best ? 'leader' : '+' + fmt(r[col] - best) + ' s · ' + (r[col] / best).toFixed(2) + 'x'));
+    row.append(el('div', 'pos', String(rank)), el('div', 'name', r[0]), track, val); box.append(row);
   }
   const hidden = !state.ext && cut.length ? cut.map((r) => r[0]).join(', ') + ' hidden: more than 3 times the median (' + fmt(med) + ' s). ' : '';
   document.getElementById('barnote').textContent = hidden + (state.m === 'none'
