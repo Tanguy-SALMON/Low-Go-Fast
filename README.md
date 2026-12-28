@@ -61,3 +61,21 @@ copies both to `out/bench/lib` and the runs find them through `DYLD_LIBRARY_PATH
 <bin> <data_dir> <out_file> <threads> [step]
 c/build/light/langbench data out/c.txt 10 16 && cmp out/c.txt expected/step16.txt
 ```
+
+## Speed settings: what to remember (28 December 2026)
+
+Four Rust tips from a public post, measured in [rust-tips/](rust-tips/README.md) (M5, under load):
+
+| Tip | Theirs | Ours | Verdict |
+|---|---|---|---|
+| `incremental = true` in a local profile, one-line rebuild | 28 s to under 5 s | 29.6 s to 1.36 s (74,512-line generated crate) | reproduced |
+| `sha2` 0.10 `asm` feature | 3.1 s to 0.9 s | 1.78 s to 0.37 s (SHA-256, 500 MB) | reproduced |
+| Byte sort before building `BTreeSet<PathBuf>` | about 15% faster | 1321 ms to 424 ms | reproduced, narrow test |
+| Read a file instead of starting `git` | 3.89 ms to 0.10 ms | 6.34 ms to 0.029 ms | partly: loose commits only |
+
+- **Rust:** the runtime gain on this backtest comes from opt-level 3 (4.0 s to 3.5 s), not from incremental. See [rust/COMPILER.md](rust/COMPILER.md).
+- **Swift:** only `-Ounchecked` helped (4%), and it removes safety checks. Figures are in [RESULTS.md](RESULTS.md). Build times were not measured.
+- **Fair comparison:** the optimised Rust and Swift builds are not ranked.
+- **Correction:** a 13 to 14% slowdown with incremental, seen on the loaded M5 at opt-level 1, did not show on the idle M1.
+- **Project skills:** Rust and Swift skills are in `.claude/skills/`, language servers are enabled in `.claude/settings.json`.
+- **Still open:** the post's images and its Blood figures were not checked; the other languages' compiler settings were not explored.
