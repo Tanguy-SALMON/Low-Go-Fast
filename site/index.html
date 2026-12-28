@@ -12,57 +12,105 @@
 <title>Raced · Should I stay on V?</title>
 <link rel="stylesheet" href="shell.css">
 <style>
-/* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows) */
+/* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows).
+   Muted rule: orange only for V, the key numbers and one soft glow (V's lane); everything else is calm grays. */
 :root { --lava: #FF4F00; --ember: #FF6700; --flare: #FF8C00; --neon: #FF9900; --tangerine: #FC9C00; --amber: #FFB000; --steel: #8E8E93; --coal: #3A3A3C;
-  --hot: var(--ember); --hot-ink: #C2410C; --primary-grad: linear-gradient(to right, var(--lava), var(--amber)); }
-.hero { background-image: repeating-linear-gradient(115deg, transparent 0 26px, rgba(255,255,255,.03) 26px 28px), radial-gradient(120% 90% at 100% 0%, rgba(255,103,0,.22), transparent 55%), linear-gradient(180deg, var(--deep-2), var(--deep)); }
-.hero .h-sub b { color: var(--neon); }
-/* the ranking bars, built from the tokens */
-.bars { display: grid; gap: 8px; }
-.bar { display: grid; grid-template-columns: 30px 104px minmax(0, 1fr) 176px; align-items: center; gap: 10px; }
-.bar .pos { transform: skewX(-14deg); font-style: italic; display: inline-grid; place-items: center; height: 24px; border-radius: var(--r-pill); background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; font-weight: 700; }
-.bar.lead .pos { background: var(--graphite); color: #fff; box-shadow: none; }
-.bar .name { font-weight: 500; }
-/* a lane: the bar reaches the checkered line when it is as fast as the leader */
-.bar .track { position: relative; background: var(--inset); border-radius: 6px; height: 26px; box-shadow: inset 0 0 0 1px var(--line); padding-right: 10px; transform: skewX(-14deg); }
-.bar .track::before { content: ''; position: absolute; left: 0; right: 14px; top: 50%; border-top: 1px dashed rgba(0,0,0,.14); }
-.bar.v .track { box-shadow: inset 0 0 0 1.5px var(--ember), 0 0 14px rgba(255,103,0,.35); }
-.bar .track::after { content: ''; position: absolute; top: -3px; right: 3px; bottom: -3px; width: 3px; background: linear-gradient(to bottom, var(--amber), var(--lava)); box-shadow: 0 0 8px rgba(255,103,0,.75); }
-.bar .fill { position: relative; z-index: 1; height: 100%; background: linear-gradient(to right, var(--on-deep-muted), var(--faint)); border-radius: 6px 0 0 6px;
-  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.3), #000 65%); mask-image: linear-gradient(to right, rgba(0,0,0,.3), #000 65%); /* the tail fades like a speed trail */
-  transition: width 120ms; }
-.rider { position: absolute; top: 50%; z-index: 2; width: 38px; height: 22px; transform: translate(-72%, -52%) skewX(14deg); color: var(--steel); filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
-.rider svg { display: block; width: 100%; height: 100%; }
-.bar.v .rider { color: var(--neon); filter: drop-shadow(0 0 5px rgba(255,103,0,.7)); }
-.bar.lead:not(.v) .rider { color: var(--coal); }
-.legend-race { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); align-items: center; }
-.legend-race span { display: inline-flex; align-items: center; gap: 6px; }
-.legend-race svg { width: 30px; height: 17px; color: var(--steel); }
-/* race style: neon gradient with gray and light-amber speed stripes; the leader gets the opposite: gray with neon stripes */
-.bar.v .fill { background: repeating-linear-gradient(115deg, rgba(58,58,60,.38) 0 4px, transparent 4px 9px, rgba(255,214,102,.65) 9px 12px, transparent 12px 18px), linear-gradient(to right, var(--lava), var(--neon) 62%, var(--amber)); }
-.bar.lead:not(.v) .fill { background: repeating-linear-gradient(115deg, rgba(255,153,0,.7) 0 3px, transparent 3px 9px), linear-gradient(to right, var(--coal), var(--steel)); }
-.bar.v .name { color: var(--hot-ink); font-weight: 700; }
-.bar.v .pos { background: var(--neon); color: var(--graphite); box-shadow: 0 0 10px rgba(255,153,0,.55); }
-.bar .val small { color: var(--muted); }
-.bar.v .val { color: var(--hot-ink); font-weight: 700; }
-.hero { position: relative; overflow: hidden; }
-.hero::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(to right, transparent, var(--lava) 20%, var(--amber) 70%, transparent); box-shadow: 0 0 16px rgba(255,103,0,.7); }
-.hero .h-big { font-style: italic; font-weight: 800; letter-spacing: -.04em; text-shadow: 0 0 22px rgba(255,103,0,.55); }
-.hero .h-main { align-items: center; }
-.gauge { display: grid; justify-items: center; gap: 0; margin-left: auto; }
-.gauge svg { display: block; }
-.g-val { margin-top: -22px; font-size: 24px; font-weight: 800; font-style: italic; letter-spacing: -.03em; color: #fff; z-index: 1; }
-.gauge .h-sub { margin: 2px 0 0; }
-.grid-strip { margin-left: 0; display: grid; gap: 8px; justify-items: end; }
-.cells { display: flex; align-items: flex-end; gap: 4px; }
-.cells span { display: grid; align-items: end; justify-items: center; width: 22px; padding-bottom: 4px; border-radius: 6px; background: var(--deep-2); box-shadow: inset 0 0 0 1px var(--deep-line); font-size: 10px; font-weight: 600; color: var(--on-deep-muted); }
-.cells span.v { background: repeating-linear-gradient(115deg, rgba(58,58,60,.38) 0 4px, transparent 4px 9px, rgba(255,214,102,.65) 9px 12px, transparent 12px 18px), linear-gradient(to top, var(--lava), var(--amber)); color: var(--graphite); box-shadow: 0 0 12px rgba(255,153,0,.5); }
-.cells span:first-child:not(.v) { background: linear-gradient(to top, var(--coal), var(--steel)); color: #fff; box-shadow: none; }
-th[data-c] { cursor: pointer; }
+  --hot: var(--ember); --hot-ink: #C2410C; --primary-grad: linear-gradient(to right, var(--lava), var(--amber)); --ease: cubic-bezier(.16, 1, .3, 1); }
+
+/* calm surfaces: low-contrast gradients, hairlines, an inner highlight and a soft layered shadow */
+main { gap: 20px; }
+.card:not(.hero) { background: linear-gradient(180deg, #F8F8FA, #F3F3F6); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.03), 0 14px 32px -20px rgba(0,0,0,.14); }
+@media (min-width: 641px) { .card:not(.kpi) { padding: 24px; } }
+.card h2 { font-weight: 620; letter-spacing: -.015em; }
+.card.kpi { background: linear-gradient(180deg, #FFFFFF, #FAFAFB); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.card.kpi:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.09), inset 0 1px 0 #fff, 0 2px 4px rgba(0,0,0,.04), 0 20px 36px -20px rgba(0,0,0,.2); }
+.kpi .eyebrow { letter-spacing: .09em; }
+.kpi .eyebrow::before { background: var(--faint); }
+.kpi .v { font-size: 28px; font-weight: 650; letter-spacing: -.035em; }
+.kpis > .kpi:first-child .eyebrow::before { background: var(--ember); }
+.kpis > .kpi:first-child .v { color: var(--hot-ink); }
+.tablewrap { box-shadow: inset 0 0 0 1px var(--line); }
+tbody tr { transition: background-color .2s; }
+th[data-c] { cursor: pointer; transition: color .2s; }
+th[data-c]:hover { color: var(--ink); }
 td.l, th.l { text-align: left; }
 td.r, th.r { text-align: right; }
-@media (max-width: 640px) { .bar { grid-template-columns: 26px 70px minmax(0, 1fr) 110px; gap: 6px; } .bar .val small { display: block; } }
-@media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
+.seg { box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.04); }
+.seg button { transition: background-color .25s, color .25s, opacity .25s, box-shadow .25s, transform .15s; }
+.seg button:active { transform: scale(.97); }
+.seg button[aria-pressed='true'] { background: linear-gradient(180deg, #2C2C2E, var(--graphite)); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 1px 3px rgba(0,0,0,.22); }
+.nav a { transition: background-color .25s, color .25s; }
+.nav a:not([aria-current]):hover { background: var(--hover); }
+
+/* the banner: dark glass, faint diagonal speed stripes, one thin orange hairline */
+.hero { position: relative; overflow: hidden;
+  background-image: repeating-linear-gradient(115deg, transparent 0 26px, rgba(255,255,255,.022) 26px 28px), radial-gradient(90% 80% at 100% 0%, rgba(255,103,0,.12), transparent 60%), linear-gradient(180deg, #181C21, var(--deep));
+  box-shadow: 0 0 0 1px var(--deep-line), inset 0 1px 0 rgba(255,255,255,.06), 0 24px 48px -24px rgba(0,0,0,.5); }
+.hero::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(to right, transparent 8%, var(--ember) 45%, var(--amber) 70%, transparent 92%); opacity: .85; }
+.hero h2 { font-weight: 600; letter-spacing: -.025em; }
+.hero .h-sub b { color: var(--neon); }
+.hero .h-big { font-style: italic; font-weight: 760; letter-spacing: -.045em; }
+.hero .h-main { align-items: center; }
+.hero .h-kv { border-top: 0; padding: 14px 18px; border-radius: var(--r-inset); background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.05); }
+.h-kv dt { letter-spacing: .02em; }
+.h-kv dd { font-size: 16px; letter-spacing: -.01em; }
+.h-kv > div:first-child dd { color: var(--neon); }
+.gauge { display: grid; justify-items: center; gap: 0; margin-left: auto; }
+.gauge svg { display: block; }
+.g-val { margin-top: -22px; min-width: 3ch; text-align: center; font-size: 24px; font-weight: 760; font-style: italic; letter-spacing: -.03em; color: #fff; z-index: 1; }
+.gauge .h-sub { margin: 2px 0 0; }
+.needle { transform-box: view-box; transform-origin: 60px 60px; animation: sweep 1.7s cubic-bezier(.34, 1.25, .64, 1) .5s backwards; } /* slight overshoot, like a real needle */
+.arc { animation: arcfill 1.7s var(--ease) .5s backwards; }
+@keyframes sweep { from { transform: rotate(-137.5deg); } }
+@keyframes arcfill { from { stroke-dashoffset: 115.2; } }
+.grid-strip { margin-left: 0; display: grid; gap: 8px; justify-items: end; }
+.cells { display: flex; align-items: flex-end; gap: 4px; }
+.cells span { display: grid; align-items: end; justify-items: center; width: 22px; padding-bottom: 4px; border-radius: 6px; background: linear-gradient(to top, var(--deep-2), #232A32); box-shadow: inset 0 0 0 1px var(--deep-line); font-size: 10px; font-weight: 600; color: var(--on-deep-muted);
+  animation: rise .7s var(--ease) backwards; animation-delay: calc(450ms + var(--i, 0) * 45ms); }
+.cells span.v { background: repeating-linear-gradient(115deg, rgba(58,58,60,.3) 0 4px, transparent 4px 9px, rgba(255,214,102,.55) 9px 12px, transparent 12px 18px), linear-gradient(to top, var(--lava), var(--amber)); color: var(--graphite); box-shadow: none; }
+.cells span:first-child:not(.v) { background: linear-gradient(to top, var(--coal), var(--steel)); color: #fff; box-shadow: none; }
+
+/* the ranking bars: a slanted lane per language, the fill grows from the start line */
+.bars { display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 30px 104px minmax(0, 1fr) 176px; align-items: center; gap: 12px; }
+.bar .pos { transform: skewX(-14deg); font-style: italic; display: inline-grid; place-items: center; height: 24px; border-radius: var(--r-pill); background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; font-weight: 700; }
+.bar.lead .pos { background: var(--graphite); color: #fff; box-shadow: none; }
+.bar.v .pos { background: var(--neon); color: var(--graphite); box-shadow: none; }
+.bar .name { font-weight: 500; letter-spacing: -.005em; }
+.bar.v .name { color: var(--hot-ink); font-weight: 700; }
+/* a lane: the bar reaches the finish line when it is as fast as the leader */
+.bar .track { position: relative; height: 26px; padding-right: 10px; border-radius: 6px; transform: skewX(-14deg); background: linear-gradient(180deg, #FFFFFF, #FAFAFB); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 2px rgba(0,0,0,.04); transition: box-shadow .25s; }
+.bar:hover .track { box-shadow: inset 0 0 0 1px rgba(0,0,0,.16), 0 4px 10px -6px rgba(0,0,0,.2); }
+.bar .track::before { content: ''; position: absolute; left: 0; right: 14px; top: 50%; border-top: 1px dashed rgba(0,0,0,.08); }
+.bar .track::after { content: ''; position: absolute; top: -3px; right: 3px; bottom: -3px; width: 2px; border-radius: 1px; background: linear-gradient(to bottom, var(--steel), var(--coal)); }
+.bar.v .track, .bar.v:hover .track { box-shadow: inset 0 0 0 1px rgba(255,103,0,.75), 0 8px 20px -8px rgba(255,103,0,.5); } /* the page's one glow */
+.bar .fill { position: relative; z-index: 1; width: 0; height: 100%; transition: width 1.1s var(--ease) calc(var(--i, 0) * 45ms); }
+/* paint and fade live on ::before, so the vehicle (a child of the fill) is not masked */
+.bar .fill::before { content: ''; position: absolute; inset: 0; border-radius: 6px 0 0 6px; background: linear-gradient(to right, #D8D8DD, #AEAEB2); box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.3), #000 65%); mask-image: linear-gradient(to right, rgba(0,0,0,.3), #000 65%); } /* the tail fades like a speed trail */
+.bar.v .fill::before { background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent), repeating-linear-gradient(115deg, rgba(58,58,60,.3) 0 4px, transparent 4px 9px, rgba(255,214,102,.55) 9px 12px, transparent 12px 18px), linear-gradient(to right, var(--lava), var(--neon) 62%, var(--amber));
+  background-repeat: no-repeat; background-size: 64px 100%, auto, auto; background-position: -80px 0, 0 0, 0 0; animation: shimmer 7s ease-in-out 2.8s infinite; } /* the only endless motion: a slow light sweep */
+@keyframes shimmer { 35%, 100% { background-position: calc(100% + 80px) 0, 0 0, 0 0; } }
+.bar.lead:not(.v) .fill::before { background: repeating-linear-gradient(115deg, rgba(255,255,255,.2) 0 3px, transparent 3px 9px), linear-gradient(to right, var(--coal), var(--steel)); }
+.rider { position: absolute; top: 50%; left: max(28px, 100%); z-index: 2; width: 38px; height: 22px; transform: translate(-72%, -52%) skewX(14deg); color: #636366; filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
+.rider svg { display: block; width: 100%; height: 100%; }
+.bar.lead .rider { color: var(--coal); }
+.bar.v .rider { color: var(--graphite); }
+.bar .val { font-weight: 600; letter-spacing: -.01em; }
+.bar .val small { color: var(--muted); font-weight: 400; }
+.bar.v .val { color: var(--hot-ink); font-weight: 700; }
+.legend-race { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--muted); align-items: center; }
+.legend-race span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-race svg { width: 30px; height: 17px; color: #636366; }
+
+/* load-in: cards rise and fade, staggered by the script (--d); opacity and transform only, so no layout shift */
+.reveal { opacity: 0; }
+.reveal.in { opacity: 1; animation: rise .8s var(--ease) var(--d, 0ms) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media print { .reveal { opacity: 1; } }
+
+@media (max-width: 640px) { .bar { grid-template-columns: 26px 70px minmax(0, 1fr) 110px; gap: 6px; } .bar .val small { display: block; } .hero .h-kv { padding: 12px 14px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -90,12 +138,12 @@ td.r, th.r { text-align: right; }
       <div class="gauge" role="img" aria-label="V runs at 76% of the leader's pace">
         <svg viewBox="0 0 120 72" width="156" height="94"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#FF4F00"/><stop offset=".6" stop-color="#FF9900"/><stop offset="1" stop-color="#FFB000"/></linearGradient></defs>
           <path d="M12 60 A48 48 0 0 1 108 60" fill="none" stroke="#2A323B" stroke-width="9" stroke-linecap="round"/>
-          <path d="M12 60 A48 48 0 0 1 108 60" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="115.2 150.8"/>
+          <path class="arc" d="M12 60 A48 48 0 0 1 108 60" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="115.2 150.8"/>
           <path d="M6 60 A54 54 0 0 1 114 60" fill="none" stroke="#FF4F00" stroke-width="3" stroke-dasharray="0 135.7 33.9 169.6" opacity=".9"/>
           <line x1="14.0" y1="60.0" x2="20.0" y2="60.0" stroke="#A1A1A6" stroke-width="1.5"/><line x1="16.3" y1="45.8" x2="19.1" y2="46.7" stroke="#A1A1A6" stroke-width="1.5"/><line x1="22.8" y1="33.0" x2="25.2" y2="34.7" stroke="#A1A1A6" stroke-width="1.5"/><line x1="33.0" y1="22.8" x2="34.7" y2="25.2" stroke="#A1A1A6" stroke-width="1.5"/><line x1="45.8" y1="16.3" x2="46.7" y2="19.1" stroke="#A1A1A6" stroke-width="1.5"/><line x1="60.0" y1="14.0" x2="60.0" y2="20.0" stroke="#A1A1A6" stroke-width="1.5"/><line x1="74.2" y1="16.3" x2="73.3" y2="19.1" stroke="#A1A1A6" stroke-width="1.5"/><line x1="87.0" y1="22.8" x2="85.3" y2="25.2" stroke="#A1A1A6" stroke-width="1.5"/><line x1="97.2" y1="33.0" x2="94.8" y2="34.7" stroke="#A1A1A6" stroke-width="1.5"/><line x1="103.7" y1="45.8" x2="100.9" y2="46.7" stroke="#A1A1A6" stroke-width="1.5"/><line x1="106.0" y1="60.0" x2="100.0" y2="60.0" stroke="#A1A1A6" stroke-width="1.5"/>
-          <line x1="60" y1="60" x2="89.5" y2="33.0" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="60" cy="60" r="4.5" fill="#FF9900"/>
+          <g class="needle"><line x1="60" y1="60" x2="89.5" y2="33.0" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="60" cy="60" r="4.5" fill="#FF9900"/>
         </svg>
-        <div class="g-val num">76%</div><p class="h-sub">of the leader's pace</p>
+        <div class="g-val num" data-count>76%</div><p class="h-sub">of the leader's pace</p>
       </div>
       <div class="grid-strip" role="img" aria-label="Finishing order on 1 thread: V is 8th of 12">
         <div class="cells" id="cells"></div>
@@ -103,11 +151,11 @@ td.r, th.r { text-align: right; }
       </div>
     </div>
     <dl class="h-kv">
-      <div><dt>V compute time</dt><dd class="num">4.69 s</dd></div>
-      <div><dt>Rank</dt><dd class="num">8 of 12</dd></div>
-      <div><dt>Behind the fastest</dt><dd class="num">+31%</dd></div>
-      <div><dt>Against Go</dt><dd class="num">1.7x faster</dd></div>
-      <div><dt>V 0.5.3 <code>-prod</code></dt><dd class="num">17.40 s</dd></div>
+      <div><dt>V compute time</dt><dd class="num" data-count>4.69 s</dd></div>
+      <div><dt>Rank</dt><dd class="num" data-count>8 of 12</dd></div>
+      <div><dt>Behind the fastest</dt><dd class="num" data-count>+31%</dd></div>
+      <div><dt>Against Go</dt><dd class="num" data-count>1.7x faster</dd></div>
+      <div><dt>V 0.5.3 <code>-prod</code></dt><dd class="num" data-count>17.40 s</dd></div>
     </dl>
   </section>
 
@@ -207,6 +255,11 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const state = { m: 't1', ext: false };
 const fmt = (v) => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
 
+const box = document.getElementById('bars');
+const slots = []; // one persistent row per finishing place: a switch morphs the bars (width transition) instead of rebuilding them
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let started = still; // the bars wait at the start line until the ranking scrolls into view
+
 function drawBars() {
   const col = { t1: 1, t8: 2, none: 3 }[state.m];
   const all = SPEED.filter((r) => r[col] != null).sort((a, b) => a[col] - b[col]);
@@ -214,16 +267,23 @@ function drawBars() {
   const cut = all.filter((r) => r[col] > 3 * med); // an extreme: more than 3 times the median
   const rows = state.ext ? all : all.filter((r) => !cut.includes(r));
   const best = rows[0][col];
-  const box = document.getElementById('bars'); box.replaceChildren();
-  for (const r of rows) {
-    const row = el('div', 'bar' + (r[0] === 'V' ? ' v' : '') + (r[col] === best ? ' lead' : ''));
-    const fill = el('div', 'fill'); fill.style.width = Math.max(2, (best / r[col]) * 100) + '%'; // longer = faster
-    const track = el('div', 'track'); track.append(fill);
-    const rank = 1 + all.filter((x) => x[col] < r[col]).length; // ties share a rank
-    const val = el('div', 'val num', fmt(r[col]) + ' s '); val.append(el('small', null, r[col] === best ? 'leader' : '+' + fmt(r[col] - best) + ' s · ' + (r[col] / best).toFixed(2) + 'x'));
-    if (state.m !== 'none') { const rider = el('div', 'rider'); rider.innerHTML = VEHICLE[kind(r[0])]; rider.style.left = 'max(28px, calc((100% - 10px) * ' + (best / r[col]) + '))'; track.append(rider); }
-    row.append(el('div', 'pos', String(rank)), el('div', 'name', r[0]), track, val); box.append(row);
-  }
+  rows.forEach((r, i) => {
+    let s = slots[i];
+    if (!s) {
+      s = slots[i] = { row: el('div'), pos: el('div', 'pos'), name: el('div', 'name'), track: el('div', 'track'), fill: el('div', 'fill'), rider: el('div', 'rider'), val: el('div', 'val num') };
+      s.row.style.setProperty('--i', i); s.fill.append(s.rider); s.track.append(s.fill); s.row.append(s.pos, s.name, s.track, s.val); box.append(s.row);
+      void s.fill.offsetWidth; // commit width 0 so the bar grows from the start line
+    } else if (s.row.hidden) { s.row.hidden = false; s.fill.style.width = '0%'; void s.fill.offsetWidth; }
+    s.row.className = 'bar' + (r[0] === 'V' ? ' v' : '') + (r[col] === best ? ' lead' : '');
+    s.w = Math.max(2, (best / r[col]) * 100) + '%'; // longer = faster
+    if (started) s.fill.style.width = s.w;
+    s.pos.textContent = String(1 + all.filter((x) => x[col] < r[col]).length); // ties share a rank
+    s.name.textContent = r[0];
+    s.val.replaceChildren(fmt(r[col]) + ' s ', el('small', null, r[col] === best ? 'leader' : '+' + fmt(r[col] - best) + ' s · ' + (r[col] / best).toFixed(2) + 'x'));
+    s.rider.hidden = state.m === 'none'; // the vehicle sits at the head of the fill: left max(28px, 100%) in CSS
+    if (s.rider.dataset.k !== kind(r[0])) { s.rider.dataset.k = kind(r[0]); s.rider.innerHTML = VEHICLE[kind(r[0])]; }
+  });
+  for (const s of slots.slice(rows.length)) s.row.hidden = true;
   const lg = document.getElementById('legend'); lg.replaceChildren();
   if (state.m !== 'none') for (const [k, t] of [['car', 'Car: full optimiser'], ['bike', 'Motorbike: light level'], ['cycle', 'Bicycle: interpreter, no compile step']]) {
     const sp = el('span', null, t); const ic = el('span'); ic.innerHTML = VEHICLE[k]; sp.prepend(ic.firstChild); lg.append(sp);
@@ -261,9 +321,31 @@ for (const a of document.querySelectorAll('#nav a')) a.addEventListener('click',
   a.setAttribute('aria-current', 'page');
 });
 document.getElementById('cells').append(...SPEED.slice().sort((a, b) => a[1] - b[1]).map((r, i) => {
-  const c = el('span', r[0] === 'V' ? 'v' : '', String(i + 1)); c.style.height = (50 - i * 3) + 'px'; c.title = r[0]; return c; // a staircase: the leader stands tallest
+  const c = el('span', r[0] === 'V' ? 'v' : '', String(i + 1)); c.style.setProperty('--i', i); c.style.height = (50 - i * 3) + 'px'; c.title = r[0]; return c; // a staircase: the leader stands tallest
 }));
 drawBars(); drawTable();
+
+// motion: staggered reveal on scroll, bars start when the ranking shows, hero numbers count up to their final text
+if (!still) {
+  const io = new IntersectionObserver((es) => {
+    let k = 0;
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      e.target.style.setProperty('--d', (k++ * 80) + 'ms'); e.target.classList.add('in'); io.unobserve(e.target);
+      if (e.target.id === 'ranking') setTimeout(() => { started = true; for (const s of slots) s.fill.style.width = s.w; }, 250);
+    }
+  }, { threshold: 0.1 });
+  for (const t of document.querySelectorAll('main > section, .kpis > .card, .split > .card, .foot')) { t.classList.add('reveal'); io.observe(t); }
+  for (const e of document.querySelectorAll('[data-count]')) {
+    const t = e.textContent, m = t.match(/\d+(?:\.(\d+))?/), dec = m[1] ? m[1].length : 0, t0 = performance.now() + 450;
+    const tick = (now) => {
+      const p = Math.min(1, Math.max(0, (now - t0) / 1400));
+      e.textContent = p < 1 ? t.replace(m[0], (m[0] * (1 - (1 - p) ** 3)).toFixed(dec)) : t; // ease-out, ends on the exact original text
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+}
 </script>
 </body>
 </html>
