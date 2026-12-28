@@ -3,7 +3,7 @@
 One compute-heavy strategy backtest, written from scratch in twelve languages from the same specification, to compare speed,
 memory, build time and code size. Every implementation must produce a results file byte-identical to `expected/`.
 
-Results: [RESULTS.md](RESULTS.md). Rules of the calculation: [SPEC.md](SPEC.md).
+Results: [RESULTS.md](RESULTS.md), or open `site/index.html` in a browser. Rules of the calculation: [SPEC.md](SPEC.md).
 The current ranking is at the top of that file; the full account is in [REPORT.md](REPORT.md).
 
 Separate experiment: [rust-tips/](rust-tips/README.md) measures four Rust build and speed tips.

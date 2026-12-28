@@ -1,0 +1,205 @@
+<!doctype html>
+<!--
+  LangBench results: one static page, no server, no network. Open it in a browser.
+  Data below is copied from ../RESULTS.md and ../RESULTS-DETAILS.md (Apple M1, step 16, compute seconds, lower is faster).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangBench · Should I stay on V?</title>
+<style>
+  :root {
+    --bg: #FFFFFF; --card: #F5F5F7; --hover: #EBEBEF; --ink: #1D1D1F; --muted: #6E6E73; --line: rgba(0,0,0,0.07);
+    --deep: #0E1013; --deep-2: #1C2229; --deep-line: #2A323B; --on-deep-muted: #A1A1A6;
+    --hot: #ff4d63; --grad: linear-gradient(to bottom, #ff4d63, #4056ce); --bar: #C7C7CC;
+    --r-card: 20px; --r-pill: 9999px;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--hot); }
+  .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 20px clamp(14px,2.2vw,32px) 12px; }
+  .top h1 { margin: 0 auto 0 0; font-size: 22px; font-weight: 700; letter-spacing: -.025em; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: var(--r-pill); background: var(--card); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  main { display: grid; gap: 16px; padding: 4px clamp(14px,2.2vw,32px) 48px; max-width: 1100px; margin: 0 auto; }
+  .card { background: var(--card); border-radius: var(--r-card); padding: 20px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .card h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .card > p { margin: 0; color: var(--muted); }
+  .hero { background: var(--deep); background-image: radial-gradient(120% 90% at 100% 0%, rgba(255,75,36,.10), transparent 55%), linear-gradient(180deg, var(--deep-2), var(--deep)); color: #fff; box-shadow: 0 0 0 1px var(--deep-line); gap: 18px; }
+  .hero .eyebrow { color: var(--on-deep-muted); }
+  .hero h2 { font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
+  .hero .lead { color: var(--on-deep-muted); font-size: 15px; max-width: 62ch; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; padding-top: 14px; border-top: 1px solid var(--deep-line); }
+  .kpis div { display: grid; gap: 2px; }
+  .kpis dt { font-size: 12px; color: var(--on-deep-muted); }
+  .kpis dd { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.03em; }
+  .kpis small { font-size: 12px; font-weight: 400; color: var(--on-deep-muted); letter-spacing: 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border: 0; border-radius: var(--r-pill); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .btn:hover { background: var(--hover); }
+  .btn[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+  .bars { display: grid; gap: 6px; }
+  .bar { display: grid; grid-template-columns: 110px 1fr 120px; align-items: center; gap: 10px; }
+  .bar .name { font-weight: 500; text-align: right; }
+  .bar .track { background: #fff; border-radius: 8px; height: 24px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  .bar .fill { height: 100%; background: var(--bar); border-radius: 8px; transition: width .25s; }
+  .bar.v .fill { background: var(--grad); }
+  .bar.v .name { color: var(--hot); font-weight: 700; }
+  .bar .val { font-size: 13px; }
+  .bar .val small { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; font-size: 13px; }
+  th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); cursor: pointer; user-select: none; }
+  tr.v td { background: rgba(255,77,99,.08); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+  .yes { color: #1a7f37; font-weight: 600; } .no { color: var(--hot); font-weight: 600; }
+  ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .note { font-size: 12px; color: var(--muted); }
+  @media (max-width: 760px) { .kpis, .grid2 { grid-template-columns: 1fr 1fr; } .bar { grid-template-columns: 80px 1fr 90px; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>LangBench</h1>
+  <span class="pill">Apple M1 · 1,008 strategy tests · lower is faster</span>
+  <span class="pill">28 Dec 2026</span>
+</div>
+
+<main>
+  <section class="card hero">
+    <p class="eyebrow">The question</p>
+    <h2>Should I stay on V?</h2>
+    <p class="lead"><b>Yes for speed, but only on V master, and keep an eye on correctness.</b> V is in the same group as Rust, Blood and Lisp.
+      The fastest languages save about 1.1 s out of 4.7 s. The released V 0.5.3 with <code>-prod</code> is 3.7x slower because of a compiler bug that is fixed only on master.</p>
+    <dl class="kpis">
+      <div><dt>V compute time</dt><dd class="num">4.69 s</dd></div>
+      <div><dt>Rank</dt><dd>8 <small>of 12</small></dd></div>
+      <div><dt>Behind the fastest</dt><dd class="num">+31%</dd></div>
+      <div><dt>Against Go</dt><dd class="num">1.7x <small>faster</small></dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Speed ranking</h2>
+    <div class="tabs" role="group" aria-label="Choose a build">
+      <button class="btn" data-m="t1" aria-pressed="true">1 thread</button>
+      <button class="btn" data-m="t8" aria-pressed="false">8 threads</button>
+      <button class="btn" data-m="none" aria-pressed="false">No optimisation</button>
+      <button class="btn" id="slow" aria-pressed="false" title="Sweat and Kujo are far slower and squash the other bars">Show Sweat and Kujo</button>
+    </div>
+    <div class="bars" id="bars" aria-live="polite"></div>
+    <p class="note" id="barnote"></p>
+  </section>
+
+  <section class="card">
+    <h2>Size, memory and build time</h2>
+    <p>Optimised build. Click a column to sort. Build time is a clean build on a busy Mac, only a rough guide.</p>
+    <table id="tbl"><thead></thead><tbody></tbody></table>
+    <p class="note">V's size, memory and build time come from its first, custom build (<code>-cc clang -O1</code>), not from <code>-prod</code>. Sweat and Kujo were not measured here.</p>
+  </section>
+
+  <section class="card">
+    <h2>Other build settings tried</h2>
+    <p>Same source code, not ranked: the other languages did not get the same chance.</p>
+    <table>
+      <thead><tr><th>Language</th><th>Setting</th><th>1 thread</th><th>Change</th><th>Worth it?</th></tr></thead>
+      <tbody>
+        <tr><td>Rust</td><td>opt-level 3 instead of 1</td><td>3.48 s</td><td>12% faster</td><td class="yes">yes</td></tr>
+        <tr><td>Swift</td><td><code>-Ounchecked</code></td><td>3.37 s</td><td>4% faster</td><td class="no">no, removes safety checks</td></tr>
+        <tr><td>Swift</td><td>exclusivity off, cross-module, LTO</td><td>3.52 to 3.58 s</td><td>none or slower</td><td class="no">no</td></tr>
+        <tr><td>Go</td><td>no bounds checks, Go 1.26, PGO</td><td>7.74 to 7.79 s</td><td>under 1%</td><td class="no">no</td></tr>
+        <tr><td>Sweat</td><td><code>--fast-math</code></td><td>24.38 s</td><td>about 1%</td><td class="no">no</td></tr>
+        <tr><td>Kujo</td><td>code merged into one file</td><td>922 s</td><td>3.7x faster</td><td class="yes">yes, still last</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Not tried yet: Lisp <code>(speed 3)</code>, and opt-level 3 for C, Objective-C, Nim and Blood.</p>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>If you stay on V</h2>
+      <ul>
+        <li>Build from V master with plain <code>-prod</code>.</li>
+        <li>Avoid one-letter struct names (<code>T</code>, <code>S</code>): V can silently read wrong memory.</li>
+        <li>6 bugs found, none posted yet: drafts are in <code>V-ISSUES.md</code>.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>When to leave</h2>
+      <ul>
+        <li>You need a stable release without tracking master: Rust is the closest choice (4.01 s, or 3.48 s optimised).</li>
+        <li>The cost is more code: 1,112 lines against V's 901.</li>
+        <li>This test covers one calculation only: nothing about text, files, network or memory growth.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>What the test was</h2>
+    <p>One trading backtest, written in 12 languages from the same specification (<code>SPEC.md</code>). It reads about 453,000 one-minute "candles"
+      (open, high, low, close prices) of 7 cryptos, replays a trend-breakout strategy with 1,008 different settings, and writes the results.
+      Every program had to produce exactly the same output file, byte for byte. Times are medians of 3 runs on a separate, idle M1.
+      Details and caveats: <code>RESULTS-DETAILS.md</code>.</p>
+  </section>
+</main>
+
+<script>
+'use strict';
+// name, 1 thread, 8 threads, debug build 1 thread (null = none), slow = squashes the scale
+const SPEED = [
+  ['Swift', 3.585, 0.69, 539.20], ['Objective-C', 3.645, 0.68, 17.45], ['Zig', 3.645, 0.69, 20.12], ['C', 3.790, 0.72, 17.60],
+  ['Rust', 4.012, 0.77, 39.11], ['Blood', 4.463, 0.86, 27.57], ['Lisp', 4.539, 0.86, 6.48], ['V', 4.691, 0.88, 19.41],
+  ['Nim', 6.233, 1.18, 43.70], ['Go', 7.927, 1.36, 19.05], ['Sweat', 24.71, 4.67, null, true], ['Kujo', 3399.06, 899.39, null, true],
+];
+// name, source lines, binary KB, memory MB (1 thread), build s
+const SIZE = [
+  ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.33], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 37, 26, 0.32],
+  ['Rust', 1112, 585, 29, 0.53], ['Blood', 871, 470, 33, 0.58], ['Lisp', 863, 40966, 137, 0.32], ['V', 901, 1148, 37, 4.68],
+  ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47],
+];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const state = { m: 't1', slow: false };
+const fmt = (v) => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+
+function drawBars() {
+  const col = { t1: 1, t8: 2, none: 3 }[state.m];
+  let rows = SPEED.filter((r) => r[col] != null && (state.slow || !r[4]));
+  rows = rows.slice().sort((a, b) => a[col] - b[col]);
+  const best = rows[0][col], max = rows[rows.length - 1][col];
+  const box = document.getElementById('bars'); box.replaceChildren();
+  for (const r of rows) {
+    const row = el('div', 'bar' + (r[0] === 'V' ? ' v' : ''));
+    const fill = el('div', 'fill'); fill.style.width = Math.max(2, (r[col] / max) * 100) + '%';
+    const track = el('div', 'track'); track.append(fill);
+    const val = el('div', 'val num', fmt(r[col]) + ' s '); val.append(el('small', null, '(' + (r[col] / best).toFixed(2) + 'x)'));
+    row.append(el('div', 'name', r[0]), track, val); box.append(row);
+  }
+  document.getElementById('barnote').textContent = state.m === 'none'
+    ? 'Without optimisation the order changes completely. Sweat has one build only, and Kujo has no compile step.'
+    : 'Normal optimised build. Swift, Zig, Go and V (-prod) are fully optimised; C, Objective-C, Rust, Nim, Blood and Lisp use a light level. The first four are a tie.';
+}
+for (const b of document.querySelectorAll('[data-m]')) b.addEventListener('click', () => {
+  state.m = b.dataset.m; for (const x of document.querySelectorAll('[data-m]')) x.setAttribute('aria-pressed', String(x === b)); drawBars();
+});
+document.getElementById('slow').addEventListener('click', (e) => {
+  state.slow = !state.slow; e.currentTarget.setAttribute('aria-pressed', String(state.slow)); drawBars();
+});
+
+const HEAD = ['Language', 'Source lines', 'Binary KB', 'Memory MB', 'Build s'];
+let sortCol = 4, sortDir = 1;
+function drawTable() {
+  const t = document.getElementById('tbl'), tr = el('tr');
+  HEAD.forEach((h, i) => { const th = el('th', null, h + (i === sortCol ? (sortDir > 0 ? ' ▲' : ' ▼') : '')); th.addEventListener('click', () => { sortDir = sortCol === i ? -sortDir : 1; sortCol = i; drawTable(); }); tr.append(th); });
+  t.tHead.replaceChildren(tr);
+  const rows = SIZE.slice().sort((a, b) => (typeof a[sortCol] === 'string' ? a[sortCol].localeCompare(b[sortCol]) : a[sortCol] - b[sortCol]) * sortDir);
+  t.tBodies[0].replaceChildren(...rows.map((r) => { const x = el('tr', r[0] === 'V' ? 'v' : ''); r.forEach((c, i) => x.append(el('td', i ? 'num' : null, i === 2 || i === 1 ? c.toLocaleString('en') : String(c)))); return x; }));
+}
+drawBars(); drawTable();
+</script>
+</body>
+</html>
