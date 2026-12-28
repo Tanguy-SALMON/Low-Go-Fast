@@ -1,81 +1,93 @@
 # Results
 
-Runs of 24 December 2026: 1,008 units (`step` 16) of the backtest in `SPEC.md`. All 102 runs gave the expected file, byte for byte.
+**Task:** one backtest (`SPEC.md`), 1,008 units (`step` 16), timed on an Apple M1. **Lower is faster.** Every output is identical to `expected/`.
 
-## Current ranking: light build, 1 thread, compute time (updated 25 December 2026)
+## Ranking
 
-Apple M1, step 16. This table adds the later sessions to the first run; the first-run table is kept below. Sessions are separate runs, each with
-controls; every figure is in `results.json`.
+Light build, compute time in seconds. "–" means not ranked: an extra optimised build, shown for interest.
 
-| Rank | Language | Compute s | Against the fastest | 8 threads, compute s | Version measured |
-|---|---|---|---|---|---|
-| – | Swift `-Ounchecked` | 3.373 | 0.94x | 0.648 | not ranked, 28 December 2026: 4% faster than 3.515 in its session, safety checks removed |
-| – | Rust `release-local` (opt-level 3) | 3.476 | 0.97x | 0.669 | not ranked, 28 December 2026: 12% faster than 3.933 in its session |
-| 1 | Swift | 3.585 | 1.00x | 0.69 | first run |
-| 2 | Objective-C | 3.645 | 1.02x | 0.68 | first run |
-| 2 | Zig | 3.645 | 1.02x | 0.69 | first run |
-| 4 | C | 3.790 | 1.06x | 0.72 | first run |
-| 5 | Rust | 4.012 | 1.12x | 0.77 | first run |
-| 6 | Blood | 4.463 | 1.24x | 0.86 | first run, first version (the redo is in the second table) |
-| 7 | Lisp | 4.539 | 1.27x | 0.86 | first run |
-| 8 | V | 4.691 | 1.31x | 0.88 | V master `e4c91e9`, plain `-prod`, no custom parameters |
-| 9 | Nim | 6.233 | 1.74x | 1.18 | first run |
-| 10 | Go | 7.927 | 2.21x | 1.36 | first run |
-| 11 | Sweat | 24.71 | 6.89x | 4.67 | Sweat 1.2.4 |
-| 12 | Kujo | 3399.06 | 948x | 899.39 | Kujo bytecode VM, default run, no flags; 26 December 2026, one run each |
-
-**V has had three figures.** 3.67 s (first run) used custom parameters, among them the removal of array bounds checks. 17.40 s (V redo, plain `-prod`, V 0.5.3) was
-slow because of a build problem of 0.5.3 `-prod`: the cached builtin modules are built without `-flto`, so calls such as `array.get` are not inlined. It is fixed on V master,
-which gives 4.69 s. For comparison, in the same session: 0.5.3 `-prod` 17.35 s; 0.5.3 `-prod` with one added flag, `-nocache` (not ranked), 4.74 s; default build 72.30 s
-(0.5.3) and 61.59 s (master); C control 3.80 s.
-
-### Second attempts and patched compilers (not ranked)
-
-These had another try that the other languages did not get.
-
-| Program | Light 1T compute s | Light 8T compute s | What it is |
-|---|---|---|---|
-| Blood redo, `blood-v2/` | 1.188 | 0.255 | second attempt, uses explicit vectors (`std.simd`); no other language does |
-| Blood redo without `std.simd` | 3.148 | 0.613 | development variant, not delivered; the like-for-like figure for the redo |
-| Rust (optimised), `release-local` | 3.476 | 0.669 | opt-level 3 plus incremental builds, added 28 December 2026; C and Objective-C are at level 1 |
-| Swift `-Ounchecked` | 3.373 | 0.648 | release with runtime safety checks removed (overflow included), added 28 December 2026 |
-| Sweat, patched compiler | 7.36 | 1.46 | `sweat-lang` `4a638fa`, **not an official Sweat release**; 1.2.4 gave 24.72 s and C 3.79 s in the same session |
-
-**Rust (optimised).** Same source, same Apple M1, medians of 3 runs, all output identical to `expected/`. In that session: `light` 3.933 s / 0.757 s, `release`
-3.475 s / 0.669 s, `release-local` 3.476 s / 0.669 s, C control 3.716 s / 0.710 s. The speed comes from opt-level 3; incremental changes nothing at run time here.
-It helps rebuilds: after adding one line, `release` took 0.86 s and `release-local` 0.31 s (clean: 1.19 s and 0.88 s; `light`: 0.66 s and 0.81 s). Those build
-times are from the build Mac under heavy load (load average about 200), so take them as indicative only. The `sha2` setting does not apply: no dependencies.
-
-**Swift compiler settings.** Same source and Mac, medians of 3 runs, all output identical; 1 thread / 8 threads. Plain `release`: 3.515 s / 0.678 s.
-`-Xswiftc -Ounchecked`: 3.373 / 0.648 (4% faster, safety checks gone). `-Xswiftc -enforce-exclusivity=unchecked`: 3.515 / 0.678. `-Xswiftc -cross-module-optimization`:
-3.520 / 0.678. `--experimental-lto-mode=full`: 3.581 / 0.692 (2% slower). Whole-module optimisation is already on in `release`.
-
-The verifier's verdict on the Blood redo is "holds with caveats". It measured 1.19 s with `std.simd`, 3.196 s without (so about 3.2 s), and 4.386 s for the first version.
-Without optimisation the redo takes 15.56 s against 27.56 s for the first version.
-
-## Ranking of the first run: light build, 1 thread, compute time
-
-| Rank | Language | Compute s | Against the fastest | 8 threads, compute s |
+| Rank | Language | 1 thread | vs fastest | 8 threads |
 |---|---|---|---|---|
-| 1 | Swift | 3.585 | 1.00x | 0.69 |
+| – | Swift `-Ounchecked` ¹ | 3.373 | 0.94x | 0.648 |
+| – | Rust `release-local` ² | 3.476 | 0.97x | 0.669 |
+| **1** | **Swift** | **3.585** | **1.00x** | **0.69** |
 | 2 | Objective-C | 3.645 | 1.02x | 0.68 |
 | 2 | Zig | 3.645 | 1.02x | 0.69 |
-| 4 | V | 3.667 | 1.02x | 0.69 |
-| 5 | C | 3.790 | 1.06x | 0.72 |
-| 6 | Rust | 4.012 | 1.12x | 0.77 |
-| 7 | Blood | 4.463 | 1.24x | 0.86 |
-| 8 | Lisp | 4.539 | 1.27x | 0.86 |
+| 4 | C | 3.790 | 1.06x | 0.72 |
+| 5 | Rust | 4.012 | 1.12x | 0.77 |
+| 6 | Blood | 4.463 | 1.24x | 0.86 |
+| 7 | Lisp | 4.539 | 1.27x | 0.86 |
+| 8 | V | 4.691 | 1.31x | 0.88 |
 | 9 | Nim | 6.233 | 1.74x | 1.18 |
 | 10 | Go | 7.927 | 2.21x | 1.36 |
+| 11 | Sweat | 24.71 | 6.89x | 4.67 |
+| 12 | Kujo | 3399.06 | 948x | 899.39 |
 
-The first five are within 6%. The differences listed under "Is the comparison fair" could account for a gap that small (not tested), so read
-them as one group. "Light" is not the same optimisation level everywhere: Swift, Zig and Go run at their normal optimised level, because they
-have no lighter one.
+¹ Safety checks removed (overflow included). 4% faster than plain `release` (3.515 s) in its session.
+² opt-level 3 plus incremental. 12% faster than `light` (3.933 s) in its session.
 
-Without optimisation the order changes completely: Lisp 6.5 s, then Objective-C, C, Go, V and Zig at 17 to 20 s, Blood 28 s, Rust 39 s, Nim 44 s,
-Swift 539 s (150 times its light build).
+### How to read it
 
-## Light build
+- **The top group is close.** Swift to C are within 6%; treat them as one group (see [Is the comparison fair](#is-the-comparison-fair)).
+- **"Light" differs by language.** Swift, Zig and Go are fully optimised; C, Objective-C, V, Rust, Nim and Blood are at level 1.
+- **Sessions differ.** Ranks come from separate runs, each with controls (24 to 28 December 2026). All figures are in `results.json`.
+- **Versions:** V is master `e4c91e9` with plain `-prod`; Blood is the first version; Sweat is 1.2.4; Kujo is its bytecode VM (26 December, one run each).
+  The other languages are from the first run (24 December, 102 runs).
+- **Without optimisation** the order changes completely: Lisp 6.5 s, then Objective-C, C, Go, V and Zig at 17 to 20 s, Blood 28 s, Rust 39 s, Nim 44 s,
+  Swift 539 s (150 times its light build). See [Build without optimisation](#build-without-optimisation-none).
+
+## Extra builds and second attempts (not ranked)
+
+The other languages did not get these tries.
+
+| Program | 1 thread | 8 threads | What it is |
+|---|---|---|---|
+| Blood redo, `blood-v2/` | 1.188 | 0.255 | second attempt with explicit vectors (`std.simd`) |
+| Blood redo without `std.simd` | 3.148 | 0.613 | like-for-like figure; development variant, not delivered |
+| Rust `release-local` | 3.476 | 0.669 | opt-level 3 plus incremental |
+| Swift `-Ounchecked` | 3.373 | 0.648 | safety checks removed |
+| Sweat, patched compiler | 7.36 | 1.46 | `sweat-lang` `4a638fa`, **not an official release** (1.2.4: 24.72 s, C: 3.79 s, same session) |
+
+**Blood redo.** The verifier's verdict is "holds with caveats": 1.19 s with `std.simd`, 3.196 s without (about 3.2 s), 4.386 s for the first version.
+Without optimisation: 15.56 s, against 27.56 s for the first version.
+
+## Compiler settings tried (28 December 2026)
+
+### Rust
+
+| Build | 1 thread | 8 threads |
+|---|---|---|
+| `light` (opt-level 1) | 3.933 | 0.757 |
+| `release` (opt-level 3) | 3.475 | 0.669 |
+| `release-local` (release + incremental) | 3.476 | 0.669 |
+| C control | 3.716 | 0.710 |
+
+- The speed comes from opt-level 3; incremental changes nothing at run time here.
+- Incremental helps rebuilds after one added line: 0.86 s to 0.31 s (clean: 1.19 s and 0.88 s; `light`: 0.66 s rebuild, 0.81 s clean).
+  The build Mac was heavily loaded (about 200), so these build times are indicative only.
+- The `sha2` setting does not apply: no dependencies.
+
+### Swift
+
+| Setting added to `release` | 1 thread | 8 threads | Effect |
+|---|---|---|---|
+| none | 3.515 | 0.678 | whole-module optimisation is already on |
+| `-Xswiftc -Ounchecked` | 3.373 | 0.648 | 4% faster, safety checks gone |
+| `-Xswiftc -enforce-exclusivity=unchecked` | 3.515 | 0.678 | none |
+| `-Xswiftc -cross-module-optimization` | 3.520 | 0.678 | none |
+| `--experimental-lto-mode=full` | 3.581 | 0.692 | 2% slower |
+
+## V has had three figures
+
+| 1 thread | What it was |
+|---|---|
+| 3.67 s | first run, custom parameters (array bounds checks removed) |
+| 17.40 s | redo, plain `-prod`, V 0.5.3: a build problem (cached builtin modules built without `-flto`, so `array.get` and others are not inlined) |
+| 4.69 s | V master, where it is fixed: **the ranked figure** |
+
+Same session: 0.5.3 `-prod` 17.35 s; with `-nocache` added (not ranked) 4.74 s; default build 72.30 s (0.5.3) and 61.59 s (master); C control 3.80 s.
+
+## Light build, all measurements
 
 | Language | Build s | Load s | 1T compute s | 1T wall s | 1T runs | 8T compute s | 8T wall s | 8T speed-up | Peak MB 1T / 8T | Binary KB | Output identical |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -172,7 +184,7 @@ one by one. No fast-math and no hidden optimisation flag was found. The differen
 
 1. **Optimisation level.** Swift `-O`, Zig ReleaseSafe and Go's default are full optimised builds; C, Objective-C, V, Rust, Nim and Blood are at level 1.
    Swift's is the only light binary in which the search found vector multiplications and comparisons. At a higher level the others may gain; not measured.
-2. **Safety checks.** C and Objective-C have no array bounds checks. V turns them off in the indicator and simulation loops
+2. **Safety checks.** C and Objective-C have no array bounds checks. The first V version turns them off in the indicator and simulation loops
    (`@[direct_array_access]`), in both builds. The other seven keep bounds checks in both builds. Overflow checks: on in Swift, Zig, Nim and Blood; in Rust only
    in `none`.
 3. **"None" does not mean the same thing.** SBCL always compiles to typed native code, so Lisp `none` is close to its light build. Rust, Nim, Zig and Swift
