@@ -86,8 +86,9 @@ td.r, th.r { text-align: right; }
         <button type="button" data-m="t8" aria-pressed="false">8 threads</button>
         <button type="button" data-m="none" aria-pressed="false">No optimisation</button>
       </div>
-      <div class="seg" role="group" aria-label="Slow languages">
-        <button type="button" id="slow" aria-pressed="false" title="Sweat and Kujo are far slower and squash the other bars">Show Sweat and Kujo</button>
+      <div class="seg" role="group" aria-label="Extremes" id="ext">
+        <button type="button" data-x="hide" aria-pressed="true" title="Hide results above 3 times the median">Without extremes</button>
+        <button type="button" data-x="show" aria-pressed="false">With extremes</button>
       </div>
     </div>
     <div class="bars" id="bars" aria-live="polite"></div>
@@ -130,11 +131,11 @@ td.r, th.r { text-align: right; }
 
 <script>
 'use strict';
-// name, 1 thread, 8 threads, debug build 1 thread (null = none), slow = squashes the scale
+// name, 1 thread, 8 threads, debug build 1 thread (null = none)
 const SPEED = [
   ['Swift', 3.585, 0.69, 539.20], ['Objective-C', 3.645, 0.68, 17.45], ['Zig', 3.645, 0.69, 20.12], ['C', 3.790, 0.72, 17.60],
   ['Rust', 4.012, 0.77, 39.11], ['Blood', 4.463, 0.86, 27.57], ['Lisp', 4.539, 0.86, 6.48], ['V', 4.691, 0.88, 19.41],
-  ['Nim', 6.233, 1.18, 43.70], ['Go', 7.927, 1.36, 19.05], ['Sweat', 24.71, 4.67, null, true], ['Kujo', 3399.06, 899.39, null, true],
+  ['Nim', 6.233, 1.18, 43.70], ['Go', 7.927, 1.36, 19.05], ['Sweat', 24.71, 4.67, null], ['Kujo', 3399.06, 899.39, null],
 ];
 // name, source lines, binary KB, memory MB (1 thread), build s
 const SIZE = [
@@ -143,12 +144,15 @@ const SIZE = [
   ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47],
 ];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const state = { m: 't1', slow: false };
+const state = { m: 't1', ext: false };
 const fmt = (v) => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
 
 function drawBars() {
   const col = { t1: 1, t8: 2, none: 3 }[state.m];
-  const rows = SPEED.filter((r) => r[col] != null && (state.slow || !r[4])).sort((a, b) => a[col] - b[col]);
+  const all = SPEED.filter((r) => r[col] != null).sort((a, b) => a[col] - b[col]);
+  const med = all.length % 2 ? all[(all.length - 1) / 2][col] : (all[all.length / 2 - 1][col] + all[all.length / 2][col]) / 2;
+  const cut = all.filter((r) => r[col] > 3 * med); // an extreme: more than 3 times the median
+  const rows = state.ext ? all : all.filter((r) => !cut.includes(r));
   const best = rows[0][col], max = rows[rows.length - 1][col];
   const box = document.getElementById('bars'); box.replaceChildren();
   for (const r of rows) {
@@ -158,15 +162,16 @@ function drawBars() {
     const val = el('div', 'val num', fmt(r[col]) + ' s '); val.append(el('small', null, '(' + (r[col] / best).toFixed(2) + 'x)'));
     row.append(el('div', 'name', r[0]), track, val); box.append(row);
   }
-  document.getElementById('barnote').textContent = state.m === 'none'
+  const hidden = !state.ext && cut.length ? cut.map((r) => r[0]).join(', ') + ' hidden: more than 3 times the median (' + fmt(med) + ' s). ' : '';
+  document.getElementById('barnote').textContent = hidden + (state.m === 'none'
     ? 'Without optimisation the order changes completely. Sweat has one build only, and Kujo has no compile step.'
-    : 'Swift, Zig, Go and V (-prod) are fully optimised; C, Objective-C, Rust, Nim, Blood and Lisp use a light level.';
+    : 'Swift, Zig, Go and V (-prod) are fully optimised; C, Objective-C, Rust, Nim, Blood and Lisp use a light level.');
 }
 for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => {
   state.m = b.dataset.m; for (const x of document.querySelectorAll('#mode button')) x.setAttribute('aria-pressed', String(x === b)); drawBars();
 });
-document.getElementById('slow').addEventListener('click', (e) => {
-  state.slow = !state.slow; e.currentTarget.setAttribute('aria-pressed', String(state.slow)); drawBars();
+for (const b of document.querySelectorAll('#ext button')) b.addEventListener('click', () => {
+  state.ext = b.dataset.x === 'show'; for (const x of document.querySelectorAll('#ext button')) x.setAttribute('aria-pressed', String(x === b)); drawBars();
 });
 
 const HEAD = ['Language', 'Source lines', 'Binary KB', 'Memory MB', 'Build s'];
