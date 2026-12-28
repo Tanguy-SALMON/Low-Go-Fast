@@ -10,6 +10,7 @@ Light build, compute time in seconds. "–" means not ranked: an extra optimised
 |---|---|---|---|---|
 | – | Swift `-Ounchecked` ¹ | 3.373 | 0.94x | 0.648 |
 | – | Rust `release-local` ² | 3.476 | 0.97x | 0.669 |
+| – | Kujo, one bundled file ³ | 922.09 | 257x | 380.90 |
 | **1** | **Swift** | **3.585** | **1.00x** | **0.69** |
 | 2 | Objective-C | 3.645 | 1.02x | 0.68 |
 | 2 | Zig | 3.645 | 1.02x | 0.69 |
@@ -25,6 +26,7 @@ Light build, compute time in seconds. "–" means not ranked: an extra optimised
 
 ¹ Safety checks removed (overflow included). 4% faster than plain `release` (3.515 s) in its session.
 ² opt-level 3 plus incremental. 12% faster than `light` (3.933 s) in its session.
+³ The same Kujo code merged into one file (imported functions run far slower). Still slowest; one run each, 28 December 2026.
 
 ### How to read it
 
@@ -76,6 +78,27 @@ Without optimisation: 15.56 s, against 27.56 s for the first version.
 | `-Xswiftc -enforce-exclusivity=unchecked` | 3.515 | 0.678 | none |
 | `-Xswiftc -cross-module-optimization` | 3.520 | 0.678 | none |
 | `--experimental-lto-mode=full` | 3.581 | 0.692 | 2% slower |
+
+### Go, Sweat and Kujo: was a setting missed?
+
+| Entry | Tried | 1 thread | 8 threads | Result |
+|---|---|---|---|---|
+| Go | current `light` | 7.778 | 1.334 | |
+| Go | no bounds checks (`-gcflags=all=-B`) | 7.745 | 1.321 | no real gain |
+| Go | Go 1.26.11 | 7.792 | 1.335 | no gain |
+| Go | 1.26.11 with PGO; with PGO and `-B` | 7.780; 7.756 | 1.332; 1.323 | no real gain |
+| Sweat | current `--release` (1.2.4) | 24.709 | 4.617 | |
+| Sweat | `--fast-math` (changes float rules) | 24.376 | 4.616 | no real gain |
+| Kujo | two files, as delivered | 3399.06 | 899.39 | |
+| Kujo | one bundled file | 922.09 | 380.90 | **3.7x and 2.4x faster**, output identical |
+
+Go medians of 3; Sweat 8-thread medians of 3, 1 thread one run; Kujo one run each (the older 8-thread run was under heavy load, so 2.4x may be overstated).
+Sweat's `--pgo` does not work on macOS. For Kujo, `--auto-jit` gave nothing on the two-file version and `--jit` crashes. To rebuild the bundle:
+
+```bash
+{ sed 's/^export //' kujo/bt.kujo; sed '/^from bt import/d' kujo/main.kujo; } > bundle.kujo
+kujo run --scheduler-no-timeout bundle.kujo -- data out.txt 8 16
+```
 
 ## V has had three figures
 

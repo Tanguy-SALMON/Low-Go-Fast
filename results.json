@@ -5651,5 +5651,6 @@
     "full_log": "blood-v2/README.md"
   },
   "rust_optimised": {"date": "2026-12-28", "compute_s_1t_8t": {"c-light": [3.716, 0.71], "rust-light": [3.933, 0.757], "rust-release": [3.475, 0.669], "rust-release-local": [3.476, 0.669]}, "build_s_clean_and_one_line_rebuild_loaded_machine": {"light": [0.807, 0.659], "release": [1.188, 0.862], "release-local": [0.876, 0.314]}},
-  "swift_flags": {"date": "2026-12-28", "compute_s_1t_8t": {"release": [3.515, 0.678], "Ounchecked": [3.373, 0.648], "exclusivity-unchecked": [3.515, 0.678], "cross-module": [3.52, 0.678], "lto-full": [3.581, 0.692]}}
+  "swift_flags": {"date": "2026-12-28", "compute_s_1t_8t": {"release": [3.515, 0.678], "Ounchecked": [3.373, 0.648], "exclusivity-unchecked": [3.515, 0.678], "cross-module": [3.52, 0.678], "lto-full": [3.581, 0.692]}},
+  "slow_three_settings": {"date": "2026-12-28", "compute_s_1t_8t": {"go-light": [7.778, 1.334], "go-nobounds": [7.745, 1.321], "go-1.26": [7.792, 1.335], "go-1.26-pgo": [7.78, 1.332], "go-1.26-pgo-nobounds": [7.756, 1.323], "sweat-release": [24.709, 4.617], "sweat-fast-math": [24.376, 4.616], "kujo-bundled": [922.093, 380.901]}}
 }
