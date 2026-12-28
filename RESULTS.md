@@ -4,6 +4,24 @@ One trading backtest ([SPEC.md](SPEC.md)), written in 12 languages, run on the s
 **Lower is faster.** Every program produced exactly the expected output.
 All the detail (every measurement, commands, machines, caveats) is in [RESULTS-DETAILS.md](RESULTS-DETAILS.md).
 
+## Should I stay on V?
+
+**Short answer: yes for speed, but only on V master, and with care for correctness.** Speed is not a reason to leave V; its bugs might be.
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Is V fast enough? | **Yes.** 4.69 s, 31% behind the fastest, in the same group as Rust, Blood and Lisp; 1.7x faster than Go. | ranking below |
+| Would another language be much faster? | **Not much.** The best (Swift, C, Zig) save about 1.1 s out of 4.7 s; optimised Rust saves 1.2 s. | ranking, settings |
+| Is the released V safe to use? | **Not for speed.** V 0.5.3 `-prod` is 3.7x slower (17.40 s) because of a compiler bug; fixed on master only. | [V-ISSUES.md](V-ISSUES.md) |
+| Is V's output trustworthy? | **Mostly, with known traps.** 6 bugs found; the worst silently reads wrong memory when a struct has a one-letter name (`T`, `S`). | [V-ISSUES.md](V-ISSUES.md) |
+| Is V pleasant to write? | **Yes.** 901 lines, among the shortest (Swift 799, Nim 742; Rust 1,112, C 1,391). | size table |
+| Build time? | **Slower than most:** 4.68 s, like Swift; C, Rust and Go build in under 1.5 s. | size table |
+
+**What to do if you stay:** build from V master with plain `-prod`, avoid one-letter struct names, and report the bugs drafted in
+[V-ISSUES.md](V-ISSUES.md) (none has been posted yet).
+**When to leave:** if you need a stable release you can trust without tracking master, Rust is the closest choice: similar speed
+(4.01 s, or 3.48 s optimised), a stable compiler, and longer code (1,112 lines).
+
 ## Ranking
 
 Seconds to compute 1,008 strategy tests, with the normal optimised build of each language.
