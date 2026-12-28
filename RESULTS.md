@@ -33,6 +33,7 @@ Seconds to compute 1,008 strategy tests, with the normal optimised build of each
 | 2 | Zig | 3.65 | 0.69 | 1.02x |
 | 4 | C | 3.79 | 0.72 | 1.06x |
 | 5 | Rust | 4.01 | 0.77 | 1.12x |
+| – | Rust · tuned ¹ | 3.48 | 0.67 | 0.97x |
 | 6 | Blood | 4.46 | 0.86 | 1.24x |
 | 7 | Lisp | 4.54 | 0.86 | 1.27x |
 | 8 | V | 4.69 | 0.88 | 1.31x |
@@ -40,6 +41,8 @@ Seconds to compute 1,008 strategy tests, with the normal optimised build of each
 | 10 | Go | 7.93 | 1.36 | 2.21x |
 | 11 | Sweat | 24.71 | 4.67 | 6.89x |
 | 12 | Kujo | 3399 | 899 | 948x |
+
+¹ The same Rust code built with the blog's settings (opt-level 3, incremental profile), from another session, so not ranked. Plain Rust stays at rank 5.
 
 ## What to take away
 
