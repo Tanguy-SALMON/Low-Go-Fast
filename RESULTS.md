@@ -9,6 +9,8 @@ controls; every figure is in `results.json`.
 
 | Rank | Language | Compute s | Against the fastest | 8 threads, compute s | Version measured |
 |---|---|---|---|---|---|
+| – | Swift `-Ounchecked` | 3.373 | 0.94x | 0.648 | not ranked, 28 December 2026: 4% faster than 3.515 in its session, safety checks removed |
+| – | Rust `release-local` (opt-level 3) | 3.476 | 0.97x | 0.669 | not ranked, 28 December 2026: 12% faster than 3.933 in its session |
 | 1 | Swift | 3.585 | 1.00x | 0.69 | first run |
 | 2 | Objective-C | 3.645 | 1.02x | 0.68 | first run |
 | 2 | Zig | 3.645 | 1.02x | 0.69 | first run |
