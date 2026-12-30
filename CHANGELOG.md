@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.2.0 (30 December 2026)
+
+- No rounded corners anywhere.
+- Language icons redrawn as pixels (`tools/pixel-icons.js`).
+
 ## 1.1.0 (30 December 2026)
 
 - Departure Mono (MIT), self-hosted, on every page.

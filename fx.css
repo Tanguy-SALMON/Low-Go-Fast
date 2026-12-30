@@ -121,3 +121,6 @@ html body .goo input { font-size: 11px; width: 138px; }
 html body .goo.open input { width: min(200px, calc(100vw - 110px)); }
 html body .top .nav a { padding: 0 9px; font-size: 11px; }
 html body .goo:not(.open) input { width: 156px; }
+
+/* square everywhere, both themes */
+html body *:not(input[type=radio]), html body *::before, html body *::after { border-radius: 0 !important; }
