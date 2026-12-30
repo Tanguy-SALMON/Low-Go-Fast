@@ -1,0 +1,37 @@
+# Low Go Fast
+
+> One candle backtest written in 13 programming languages, output byte-identical, timed on an Apple M1. Lower time is better.
+
+## Ranking (compute seconds, 1 thread / 8 threads)
+
+1. Odin: 3.53 s / 0.66 s
+2. Swift: 3.59 s / 0.69 s
+3. Objective-C: 3.65 s / 0.68 s
+4. Zig: 3.65 s / 0.69 s
+5. C: 3.79 s / 0.72 s
+6. Rust: 4.01 s / 0.77 s
+7. Blood: 4.46 s / 0.86 s
+8. Lisp: 4.54 s / 0.86 s
+9. V (-prod): 4.69 s / 0.88 s
+10. Nim: 6.23 s / 1.18 s
+11. Go: 7.93 s / 1.36 s
+12. Sweat: 24.71 s / 4.67 s
+13. Kujo: 3399 s / 899 s
+
+The first four are within about 3%: treat them as a tie. Odin was measured in a later session. Builds are not all at the same optimisation level; see RESULTS-DETAILS.
+
+## Pages
+
+- [Low Go Fast · Should I stay on V?](https://tanguy-salmon.github.io/Low-Go-Fast/): One candle backtest written in 13 programming languages with byte-identical output, timed on an Apple M1. Odin, Swift, Objective-C and Zig lead; V is 9th at 4.69 s.
+- [Full ranking · Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html): Programming languages ranked on compute time, peak memory, binary size, source lines and build time, with C as the reference.
+- [Language by language · Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/language.html): See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.
+- [The test · Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/test.html): What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.
+- [Reproduce · Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/reproduce.html): Download ready-to-build sources and candles, with the exact compiler versions and commands, and check the output yourself.
+
+## Data and code
+
+- [results.json](https://tanguy-salmon.github.io/Low-Go-Fast/results.json): measurements
+- [candles.zip](https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip): input data
+- [SPEC.md](https://tanguy-salmon.github.io/Low-Go-Fast/SPEC.md): exact definition of the test
+- [RESULTS-DETAILS.md](https://tanguy-salmon.github.io/Low-Go-Fast/RESULTS-DETAILS.md): builds, versions, caveats
+- [Source repository](https://github.com/Tanguy-SALMON/Low-Go-Fast)

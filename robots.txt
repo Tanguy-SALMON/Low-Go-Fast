@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tanguy-salmon.github.io/Low-Go-Fast/sitemap.xml
