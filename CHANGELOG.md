@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.19.0 (30 December 2026)
+
+- First chart: frozen brushed-metal columns.
+
 ## 1.18.0 (30 December 2026)
 
 - Top bar: much stronger frosted glass and grain, more see-through.
