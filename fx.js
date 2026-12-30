@@ -16,10 +16,9 @@
   if (hero) {
     // noise background: very slow. Every 40 s the clouds move and, away from a language page, the hues shift a little
     if (!still) {
-      const drift = () => {
-        for (const k of ['x1', 'y1', 'x2', 'y2', 'x3', 'y3']) hero.style.setProperty('--' + k, Math.round(Math.random() * 100) + '%');
-        if (!hero.dataset.lang) hero.style.setProperty('--hr', Math.round(Math.random() * 90 - 45));
-      };
+      // each light wanders inside its own zone (top right, bottom left, middle), so the composition never collapses
+      const ZONES = { x1: [72, 98], y1: [0, 22], x2: [6, 34], y2: [80, 100], x3: [46, 70], y3: [40, 72] };
+      const drift = () => { for (const [k, [a, b]] of Object.entries(ZONES)) hero.style.setProperty('--' + k, Math.round(a + Math.random() * (b - a)) + '%'); };
       setTimeout(drift, 300); setInterval(drift, 40000);
     }
   }

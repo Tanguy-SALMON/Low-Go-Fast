@@ -237,7 +237,7 @@ body .col.alt .stick { background: linear-gradient(to bottom, var(--hi), var(--c
 @property --hr { syntax: '<number>'; inherits: false; initial-value: 0; }
 body .hero {
   --c1: #FF6700;
-  --k1: oklch(from var(--c1) l c calc(h + var(--hr))); --k2: oklch(from var(--c1) calc(l - .05) c calc(h - 55 + var(--hr))); --k3: oklch(from var(--c1) calc(l - .08) c calc(h + 215 + var(--hr)));
+  --k1: var(--c1); --k2: #E8336D; --k3: #4F6BFF;
   transition: --x1 40s linear, --y1 40s linear, --x2 40s linear, --y2 40s linear, --x3 40s linear, --y3 40s linear, --hr 40s linear;
   background-color: #2A1420;
   background-image:
@@ -251,7 +251,7 @@ body .hero {
 body .hero .h-sub, body .hero .h-kv dt { color: rgba(255,255,255,.86); }
 
 /* A language page: only shades of the logo's own colour. Comparing: it flows into the second language's colour */
-body .hero[data-lang] { --k1: var(--c1); --k2: oklch(from var(--c1) calc(l + .14) calc(c * .7) h); --k3: oklch(from var(--c1) calc(l - .16) c h);
+body .hero[data-lang] { --k1: oklch(from var(--c1) calc(l + .06) calc(c * 1.15) h); --k2: oklch(from var(--c1) calc(l + .18) c h); --k3: oklch(from var(--c1) calc(l - .1) calc(c * 1.1) h);
   background-color: oklch(from var(--c1) .22 calc(c * .4) h); }
 body .hero[data-lang][data-vs] { --k2: var(--c2); --k3: oklch(from var(--c2) calc(l - .14) c h);
   background-image:
