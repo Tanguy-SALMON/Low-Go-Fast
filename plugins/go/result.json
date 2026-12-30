@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 8.4375
+  "load_before": 12.99169921875
  },
  "build": {
-  "build_s": 0.198,
+  "build_s": 0.115,
   "size_bytes": 1238322,
   "build_step": true
  },
@@ -52,10 +52,10 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +36,704 KB; 900 more: +32 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +36,304 KB",
-   "held_100_footprint": 37175416,
-   "held_100_rss": 50462720,
-   "growth_100": 37585016,
+   "evidence": "100 load/unload cycles: +36,960 KB; 900 more: +32 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +37,712 KB",
+   "held_100_footprint": 38617232,
+   "held_100_rss": 40796160,
+   "growth_100": 37847184,
    "growth_next_900": 32768,
    "still_mapped": 100
   }
@@ -79,7 +79,7 @@
   },
   "stable_abi": {
    "status": "fails",
-   "evidence": "plugin built with go1.26.11, host with go1.23.6: fatal error: runtime: no plugin module data  goroutine 1 gp=0x140000021c0 m=0 mp=0x1045c5720 [running]: runtime.throw({0x104451601?, 0x1400003e008?})"
+   "evidence": "plugin built with go1.26.11, host with go1.23.6: fatal error: runtime: no plugin module data  goroutine 1 gp=0x140000021c0 m=0 mp=0x1049d5720 [running]: runtime.throw({0x104861601?, 0x1400003e008?})"
   },
   "alt_other_flags": {
    "status": "fails",

@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 10.9833984375
+  "load_before": 17.64111328125
  },
  "build": {
-  "build_s": 0.02,
+  "build_s": 0.022,
   "size_bytes": 1180,
   "build_step": true
  },
@@ -52,11 +52,11 @@
   },
   "memory_freed": {
    "status": "works",
-   "evidence": "100 load/unload cycles: +64 KB; 900 more: +400 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +2,128 KB",
-   "held_100_footprint": 2179096,
-   "held_100_rss": 2162688,
-   "growth_100": 65560,
-   "growth_next_900": 409624,
+   "evidence": "100 load/unload cycles: +432 KB; 900 more: +320 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +512 KB",
+   "held_100_footprint": 524312,
+   "held_100_rss": 507904,
+   "growth_100": 442416,
+   "growth_next_900": 327704,
    "still_mapped": 0
   }
  },
@@ -87,7 +87,7 @@
   },
   "alt_source": {
    "status": "works",
-   "evidence": "the .lisp file itself, compiled in the host by LOAD: ok the source gave 105; 0.20 ms to compile, load and call"
+   "evidence": "the .lisp file itself, compiled in the host by LOAD: ok the source gave 105; 0.25 ms to compile, load and call"
   },
   "alt_limits": {
    "status": "works",

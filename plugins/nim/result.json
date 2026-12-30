@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 6.931640625
+  "load_before": 36.544921875
  },
  "build": {
-  "build_s": 0.38,
+  "build_s": 0.517,
   "size_bytes": 35496,
   "build_step": true
  },
@@ -52,10 +52,10 @@
   },
   "memory_freed": {
    "status": "works",
-   "evidence": "100 load/unload cycles: +16 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +3,312 KB",
+   "evidence": "100 load/unload cycles: +32 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +3,312 KB",
    "held_100_footprint": 3391488,
-   "held_100_rss": 6684672,
-   "growth_100": 16384,
+   "held_100_rss": 6176768,
+   "growth_100": 32768,
    "growth_next_900": 0,
    "still_mapped": 0
   }
@@ -71,7 +71,7 @@
   },
   "wasm": {
    "status": "fails",
-   "evidence": "nim c -d:emscripten --cpu:wasm32, the configuration Nim ships: /bin/sh: emcc: command not found /bin/sh: emcc: command not found Error: execution of an external compiler program 'emcc -c   -w -ferror-limit=3 -fno-strict-aliasing -pthread -O3   -I~/.local/nim/lib -I~/CompilePlayGround/BenchLanguages/plugins/nim/plugins -o ~/CompilePlayGround/BenchLanguages/plugins/o"
+   "evidence": "nim c -d:emscripten --cpu:wasm32, the configuration Nim ships: /bin/sh: emcc: command not found Error: execution of an external compiler program 'emcc -c   -w -ferror-limit=3 -fno-strict-aliasing -pthread -O3   -I~/.local/nim/lib -I~/CompilePlayGround/BenchLanguages/plugins/nim/plugins -o ~/CompilePlayGround/BenchLanguages/plugins/out/nim/cousins/nimcache/a.wasm/@p"
   },
   "wasm_zigcc": {
    "status": "works",

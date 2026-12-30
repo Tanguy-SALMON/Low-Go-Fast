@@ -2,7 +2,7 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 14.88671875
+  "load_before": 11.931640625
  },
  "build": {
   "build_s": 0.011,
@@ -52,11 +52,11 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +4,608 KB; 900 more: +15,602 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +6,496 KB",
-   "held_100_footprint": 6652264,
-   "held_100_rss": 11599872,
-   "growth_100": 4719024,
-   "growth_next_900": 15976008,
+   "evidence": "100 load/unload cycles: +4,304 KB; 900 more: +13,761 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +7,008 KB",
+   "held_100_footprint": 7176528,
+   "held_100_rss": 12173312,
+   "growth_100": 4407536,
+   "growth_next_900": 14091704,
    "still_mapped": 0
   }
  },
@@ -90,12 +90,12 @@
    "evidence": "tsc 7.1.2 asked for WebAssembly: error TS6046: Argument for '--target' option must be: 'es6', 'es2015', 'es2016', 'es2017', 'es2018', 'es2019', 'es2020', 'es2021', 'es2022', 'es2023', 'es2024', 'es2025', 'es2026', 'esnext'."
   },
   "alt_require": {
-   "status": "works",
-   "evidence": "CommonJS plugins (.cts) through require(), cache entry deleted: heap kept by 1000 reloads: ok 37 KB, a changed file gives the new code"
+   "status": "fails",
+   "evidence": "CommonJS plugins (.cts) through require(), cache entry deleted: heap kept by 1000 reloads: 375 KB, a changed file gives the new code"
   },
   "alt_import_memory": {
    "status": "fails",
-   "evidence": "the same measure for the main mechanism, import() with a new query: 4272 KB, a changed file gives the new code"
+   "evidence": "the same measure for the main mechanism, import() with a new query: 4109 KB, a changed file gives the new code"
   },
   "alt_worker": {
    "status": "works",

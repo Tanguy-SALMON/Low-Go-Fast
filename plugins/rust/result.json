@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 6.15234375
+  "load_before": 37.23486328125
  },
  "build": {
-  "build_s": 0.104,
+  "build_s": 0.116,
   "size_bytes": 16728,
   "build_step": true
  },
@@ -36,7 +36,7 @@
   },
   "survive_fail": {
    "status": "fails",
-   "evidence": "host killed by SIGABRT: load fail |  | thread '<unnamed>' (10203689) panicked at plugins/fail.rs:4:5: | index out of bounds: the len is 8 but the index is 8 | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace | fatal runtime error: Rust cannot catch foreign exceptions, aborting"
+   "evidence": "host killed by SIGABRT: load fail |  | thread '<unnamed>' (10622734) panicked at plugins/fail.rs:4:5: | index out of bounds: the len is 8 but the index is 8 | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace | fatal runtime error: Rust cannot catch foreign exceptions, aborting"
   },
   "survive_fault": {
    "status": "fails",
@@ -52,10 +52,10 @@
   },
   "memory_freed": {
    "status": "works",
-   "evidence": "100 load/unload cycles: +32 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +112 KB",
+   "evidence": "100 load/unload cycles: +16 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +112 KB",
    "held_100_footprint": 114688,
    "held_100_rss": 3391488,
-   "growth_100": 32768,
+   "growth_100": 16384,
    "growth_next_900": 0,
    "still_mapped": 0
   }

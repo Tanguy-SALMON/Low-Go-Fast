@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 12.17333984375
+  "load_before": 9.849609375
  },
  "build": {
-  "build_s": 0.015,
+  "build_s": 0.017,
   "size_bytes": 114,
   "build_step": false
  },
@@ -52,10 +52,10 @@
   },
   "memory_freed": {
    "status": "works",
-   "evidence": "100 load/unload cycles: +64 KB; 900 more: +80 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +9,152 KB",
-   "held_100_footprint": 9371648,
-   "held_100_rss": 9748480,
-   "growth_100": 65536,
+   "evidence": "100 load/unload cycles: +80 KB; 900 more: +80 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +9,488 KB",
+   "held_100_footprint": 9715736,
+   "held_100_rss": 10076160,
+   "growth_100": 81920,
    "growth_next_900": 81920,
    "still_mapped": 0
   }

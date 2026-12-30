@@ -2,11 +2,11 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 8.736328125
+  "load_before": 6.29638671875
  },
  "build": {
-  "build_s": 0.73,
-  "size_bytes": 1912,
+  "build_s": 0.719,
+  "size_bytes": 1916,
   "build_step": true
  },
  "cells": {
@@ -52,11 +52,11 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +6,144 KB; 900 more: +6,304 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +496 KB",
-   "held_100_footprint": 507904,
-   "held_100_rss": 507904,
-   "growth_100": 6291480,
-   "growth_next_900": 6455296,
+   "evidence": "100 load/unload cycles: +4,576 KB; 900 more: +10,608 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +816 KB",
+   "held_100_footprint": 835584,
+   "held_100_rss": 835584,
+   "growth_100": 4685848,
+   "growth_next_900": 10862592,
    "still_mapped": 0
   }
  },
@@ -83,7 +83,7 @@
   },
   "alt_source": {
    "status": "works",
-   "evidence": "the .ex file itself, compiled in the host: ok v1 gave 105, v2 gave 9, module gone after; 7.27 ms to compile, call and free"
+   "evidence": "the .ex file itself, compiled in the host: ok v1 gave 105, v2 gave 9, module gone after; 5.309 ms to compile, call and free"
   },
   "alt_purge": {
    "status": "works",

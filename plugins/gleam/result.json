@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 8.94482421875
+  "load_before": 19.96337890625
  },
  "build": {
-  "build_s": 0.297,
+  "build_s": 0.321,
   "size_bytes": 1216,
   "build_step": true
  },
@@ -52,11 +52,11 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +4,224 KB; 900 more: +13,584 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +752 KB",
-   "held_100_footprint": 770048,
-   "held_100_rss": 770048,
-   "growth_100": 4325376,
-   "growth_next_900": 13910016,
+   "evidence": "100 load/unload cycles: +6,688 KB; 900 more: +10,496 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +1,184 KB",
+   "held_100_footprint": 1212416,
+   "held_100_rss": 1212416,
+   "growth_100": 6848512,
+   "growth_next_900": 10747952,
    "still_mapped": 0
   }
  },
@@ -87,7 +87,7 @@
   },
   "alt_source": {
    "status": "works",
-   "evidence": "the .gleam file itself, compiled by the gleam program started from the host: ok v1 gave 105, v2 gave 9; 317 ms to compile, load, call and free v1"
+   "evidence": "the .gleam file itself, compiled by the gleam program started from the host: ok v1 gave 105, v2 gave 9; 338 ms to compile, load, call and free v1"
   },
   "alt_limits": {
    "status": "works",
@@ -107,7 +107,7 @@
   },
   "alt_memory_long": {
    "status": "works",
-   "evidence": "same plugin files, counted by the VM (erlang:memory): ok 10000 load/unload cycles changed the VM's code memory by -80 bytes (100 plugins kept: 271872 bytes) and the resident memory by 3952 KB"
+   "evidence": "same plugin files, counted by the VM (erlang:memory): ok 10000 load/unload cycles changed the VM's code memory by -80 bytes (100 plugins kept: 271872 bytes) and the resident memory by -47008 KB"
   }
  }
 }

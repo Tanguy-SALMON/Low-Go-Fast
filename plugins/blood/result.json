@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 10.583984375
+  "load_before": 4.23388671875
  },
  "build": {
-  "build_s": 0.608,
+  "build_s": 0.656,
   "size_bytes": 101640,
   "build_step": true
  },
@@ -52,8 +52,8 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +3,616 KB; 900 more: +0 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +3,712 KB",
-   "held_100_footprint": 3801136,
+   "evidence": "100 load/unload cycles: +3,616 KB; 900 more: +0 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +3,728 KB",
+   "held_100_footprint": 3817544,
    "held_100_rss": 8699904,
    "growth_100": 3702784,
    "growth_next_900": 0,
@@ -71,7 +71,7 @@
   },
   "wasm": {
    "status": "fails",
-   "evidence": "blood build --target wasm32-unknown-unknown, on its own: error: native link failed for plugin -> ../a.wasm link ../.b2-link-95183-14088505363572293139/out/a.wasm: could not start wasm-ld hint: `wasm-ld` (`wasm-ld`) was not found. Install lld via `brew install lld`, or set `BLOOD_WASM_LD=/path/to/wasm-ld`."
+   "evidence": "blood build --target wasm32-unknown-unknown, on its own: error: native link failed for plugin -> ../a.wasm link ../.b2-link-77885-5119890172464607438/out/a.wasm: could not start wasm-ld hint: `wasm-ld` (`wasm-ld`) was not found. Install lld via `brew install lld`, or set `BLOOD_WASM_LD=/path/to/wasm-ld`."
   },
   "wasm_zigcc": {
    "status": "works",

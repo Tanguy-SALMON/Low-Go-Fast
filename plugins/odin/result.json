@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 5.85400390625
+  "load_before": 66.22802734375
  },
  "build": {
-  "build_s": 0.21,
+  "build_s": 0.291,
   "size_bytes": 52616,
   "build_step": true
  },

@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 7.61865234375
+  "load_before": 11.29638671875
  },
  "build": {
-  "build_s": 0.917,
+  "build_s": 1.085,
   "size_bytes": 336704,
   "build_step": true
  },
@@ -82,11 +82,11 @@
   },
   "hot_code": {
    "status": "works",
-   "evidence": "v -live, function marked @[live], counter kept: ok step edited while running: 46 then 100046"
+   "evidence": "v -live, function marked @[live], counter kept: ok step edited while running: 43 then 100043"
   },
   "alt_hot_native": {
    "status": "works",
-   "evidence": "the same source with the native backend, v -b arm64: ok step edited while running: 46 then 100046"
+   "evidence": "the same source with the native backend, v -b arm64: ok step edited while running: 44 then 100044"
   },
   "sandbox": {
    "status": "fails",

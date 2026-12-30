@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 5.40625
+  "load_before": 19.3232421875
  },
  "build": {
-  "build_s": 1.147,
+  "build_s": 1.331,
   "size_bytes": 206872,
   "build_step": true
  },
@@ -36,7 +36,7 @@
   },
   "survive_fail": {
    "status": "fails",
-   "evidence": "host killed by SIGABRT: load alpha | tick alpha=105 | ready | load fail | thread 10209634 panic: index out of bounds: index 8, len 8 | Cannot print stack trace: stack tracing is disabled"
+   "evidence": "host killed by SIGABRT: load alpha | tick alpha=105 | ready | load fail | thread 10641786 panic: index out of bounds: index 8, len 8 | Cannot print stack trace: stack tracing is disabled"
   },
   "survive_fault": {
    "status": "fails",
@@ -52,11 +52,11 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +5,056 KB; 900 more: +138,864 KB; plugin files still mapped: 1010. The same 100 plugins kept loaded: +5,552 KB",
-   "held_100_footprint": 5685320,
-   "held_100_rss": 8929280,
-   "growth_100": 5177392,
-   "growth_next_900": 142197120,
+   "evidence": "100 load/unload cycles: +4,640 KB; 900 more: +138,656 KB; plugin files still mapped: 1010. The same 100 plugins kept loaded: +5,280 KB",
+   "held_100_footprint": 5406768,
+   "held_100_rss": 8880128,
+   "growth_100": 4751408,
+   "growth_next_900": 141984152,
    "still_mapped": 1010
   }
  },
@@ -79,7 +79,7 @@
   },
   "alt_unload_single_threaded": {
    "status": "works",
-   "evidence": "same plugin, still with safety checks, built with -fsingle-threaded: ok 100 load/unload cycles: +64 KB; 900 more: +208 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +5,232 KB"
+   "evidence": "same plugin, still with safety checks, built with -fsingle-threaded: ok 100 load/unload cycles: -112 KB; 900 more: -192 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +5,248 KB"
   },
   "alt_reload_without_copy": {
    "status": "fails",
