@@ -116,6 +116,7 @@ Optimised build. Build time is a clean build on a busy Mac, so only a rough guid
 | Nim | 742 | 178 | 46 | 0.72 |
 | Go | 896 | 2439 | 28 | 1.47 |
 | Kujo | n/a | n/a | 886 | n/a |
+| Sweat | 798 | 208 | 28 | 0.06 |
 | Odin | 598 | 406 | 28 | 2.21 |
 | MoonBit | 995 | 704 | 25 | 3.80 |
 | OCaml | 545 | 1476 | 47 | 0.54 |
