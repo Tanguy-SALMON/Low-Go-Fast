@@ -203,7 +203,7 @@ body .mini button, body .lb .track i { --dir: to right; }
 body .col.alt .stick { background: repeating-linear-gradient(135deg, rgba(255,255,255,.4) 0 3px, transparent 3px 8px) padding-box, linear-gradient(to bottom, var(--hi), var(--c) 52%, var(--lo)) border-box; }
 body .col:hover .stick, body .col:focus-visible .stick { filter: saturate(1.15) brightness(1.05); }
 body .col[aria-pressed='true'] .stick { box-shadow: 0 0 0 3px var(--ink); }
-body .col.v:not([aria-pressed='true']) .stick { box-shadow: 0 0 0 2px #FF6700; }
+
 body .lb { filter: none; }
 body .ico img { filter: brightness(0) invert(1); }
 

@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "Go Low Go Fast \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "Go Low Go Fast benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
-<link rel="stylesheet" href="shell.css?v=1.20.0">
+<link rel="stylesheet" href="shell.css?v=1.20.1">
 <style>
 /* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows).
    Muted rule: orange only for V, the key numbers and one soft glow (V's lane); everything else is calm grays. */
@@ -83,8 +83,6 @@ td.r, th.r { text-align: right; }
 .col .ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: var(--c); color: #fff; font-size: 14px; font-weight: 700; }
 .col .ico img { width: 18px; height: 18px; filter: brightness(0) invert(1); }
 .col .name { height: 92px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: right; white-space: nowrap; font-size: 12px; color: var(--muted); }
-.col.v .name, .col.v .val { color: var(--hot-ink); font-weight: 700; }
-.col.v .stick { box-shadow: 0 0 0 2px var(--ember); }
 
 /* load-in: cards rise and fade, staggered by the script (--d); opacity and transform only, so no layout shift */
 .reveal { opacity: 0; }
@@ -126,7 +124,7 @@ td.r, th.r { text-align: right; }
 .langpop dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .langpop p { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.20.0">
+<link rel="stylesheet" href="fx.css?v=1.20.1">
 </head>
 <body>
 <div class="top">
@@ -271,7 +269,7 @@ function drawBars() {
   box.replaceChildren(...rows.map((r) => {
     const [base] = r[0].split(' · '), [color, icon] = LOOK[base];
     const name = r[0];
-    const c = el('div', 'col' + (base === 'V' ? ' v' : '') + (r[4] ? ' alt' : ''));
+    const c = el('div', 'col' + (r[4] ? ' alt' : ''));
     c.style.setProperty('--c', color);
     const plot = el('div', 'plot'), stick = el('div', 'stick'), tile = el('div', 'ico', icon ? null : base[0]);
     stick.style.height = Math.max(3, H * top / r[col]) + 'px'; // taller = faster
@@ -305,7 +303,7 @@ function drawTable() {
   t.tHead.replaceChildren(tr);
   const rows = SIZE.map((r) => [r[0], VERSION[r[0]], ...r.slice(1)]).sort((a, b) => ((a[sortCol] == null) - (b[sortCol] == null) || (typeof a[sortCol] === 'string' ? a[sortCol].localeCompare(b[sortCol]) : a[sortCol] - b[sortCol]) * sortDir) || a[0].localeCompare(b[0])); // n/a rows go last
   t.tBodies[0].replaceChildren(...rows.map((r) => {
-    const x = el('tr', r[0] === 'V' ? 'dec' : '');
+    const x = el('tr');
     r.forEach((c, i) => x.append(el('td', i > 1 ? 'r' : 'l', c == null ? 'n/a' : i === 2 || i === 3 ? c.toLocaleString('en') : String(c))));
     return x;
   }));
@@ -395,6 +393,6 @@ if (!still) {
   }
 }
 </script>
-<script src="fx.js?v=1.20.0"></script>
+<script src="fx.js?v=1.20.1"></script>
 </body>
 </html>
