@@ -203,7 +203,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.21.1';
+const SITE_VERSION = '1.22.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -342,6 +342,29 @@ const SITE_VERSION = '1.21.1';
     if (colour) for (const e of document.querySelectorAll('.hl')) e.style.setProperty('--hc', colour);
     if (item && !item.matches('.col[data-n]')) { card(item); place(x, y); } else tip.hidden = true;
   };
+  // a click keeps the coloured border on that language in every chart; a second click on a column opens its page
+  let pinned = null;
+  const rowName = (row) => row.cells[0].textContent.trim().replace(/^[BKSM](?=Blood|Kujo|Sweat|MoonBit)/, '');
+  const pin = () => {
+    for (const e of document.querySelectorAll(ITEMS + ', #atbl tbody tr, #tbl tbody tr')) {
+      if (e.closest('#strip')) continue;
+      const on = !!pinned && (e.matches('tr') ? rowName(e) : nameOf(e)) === pinned;
+      e.classList.toggle('pin', on);
+      if (on && typeof LOOK !== 'undefined' && LOOK[pinned]) e.style.setProperty('--hc', LOOK[pinned][0]);
+    }
+  };
+  if (!document.getElementById('pick')) {
+    addEventListener('click', (e) => { // capture phase: runs before a column opens its page
+      const item = e.target.closest?.(ITEMS), row = e.target.closest?.('#atbl tbody tr, #tbl tbody tr');
+      if ((item || row) && !item?.closest('#strip') && !e.target.closest('a[href]')) {
+        const name = item ? nameOf(item) : rowName(row), column = item?.matches('.col[data-n]');
+        if (column && pinned !== name) e.stopPropagation();
+        pinned = pinned === name && !column ? null : name;
+      } else if (!e.target.closest('a, button, input, select, label, th')) pinned = null;
+      setTimeout(pin); // after the page has redrawn its charts
+    }, true);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') { pinned = null; pin(); } });
+  }
   addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') over(e.target, e.clientX, e.clientY); });
   addEventListener('pointermove', (e) => { if (!tip.hidden) place(e.clientX, e.clientY); }, { passive: true });
   addEventListener('focusin', (e) => { const r = e.target.getBoundingClientRect(); over(e.target, r.right - 40, r.top); });

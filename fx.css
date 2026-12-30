@@ -216,3 +216,6 @@ html body #abars .col .stick::after { content: ''; position: absolute; inset: 0;
 .chainmore.open { display: block; }
 .chainmore li + li { margin-top: 5px; }
 .chainmore li b { font-weight: 700; background: rgba(255,120,0,.22); padding: 0 3px; -webkit-text-stroke: .35px currentColor; }
+/* the language kept by a click: its coloured border stays in every chart */
+html body .pin:is(.bar, .col) { outline: 2px solid var(--hc, var(--ink)); outline-offset: -2px; opacity: 1; background: color-mix(in srgb, var(--hc, #FF6700) 10%, transparent); }
+html body tr.pin td { background: color-mix(in srgb, var(--hc, #FF6700) 16%, var(--inset)); box-shadow: inset 0 2px 0 var(--hc), inset 0 -2px 0 var(--hc); }
