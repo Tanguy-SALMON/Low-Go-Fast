@@ -1,0 +1,12 @@
+# Changelog
+
+The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
+
+## 1.0.0 (30 December 2026)
+
+First versioned release.
+
+- One backtest in 19 languages, timed on an Apple M1, with agent effort for 17 of them.
+- Pages: agents, full ranking, one page per language, the test, how to reproduce it.
+- Two themes (classic, dither), day and night.
+- Data for scripts and agents: static JSON API, llms.txt, sitemap.

@@ -98,3 +98,13 @@ main { padding-bottom: 96px; }
 :root[data-style='dither'] body .hero { isolation: isolate; }
 :root[data-theme='dark'] body .goo label { color: var(--muted); }
 .top .nav { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+
+/* footer */
+.sitefoot { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 24px; max-width: 1440px; margin: -64px auto 0; padding: 24px 32px 96px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.sitefoot div { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.sitefoot b { font-weight: 650; }
+.sitefoot span, .sitefoot a { color: var(--muted); text-decoration: none; }
+.sitefoot a:hover { color: var(--ink); text-decoration: underline; }
+.sitefoot .about span { max-width: 280px; }
+.sitefoot .ver { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; }
+@media (max-width: 640px) { .sitefoot { grid-template-columns: 1fr 1fr; padding-inline: 14px; } .sitefoot .about { grid-column: 1 / -1; } }

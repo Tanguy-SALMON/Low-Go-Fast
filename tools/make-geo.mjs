@@ -9,6 +9,7 @@ const page = read('language.html'), home = read('index.html');
 const js = page.slice(page.indexOf("'use strict';", page.indexOf('<script>')), page.indexOf('const params = new URLSearchParams'));
 const { SPEED, SIZE, LINKS, TAGLINE, VERSION, INFO } = new Function(js + '; return { SPEED, SIZE, LINKS, TAGLINE, VERSION, INFO };')();
 const AGENT = new Function('return ' + home.slice(home.indexOf('[', home.indexOf('const AGENT = ')), home.indexOf('\n];', home.indexOf('const AGENT = ')) + 2))();
+const version = read('fx.js').match(/SITE_VERSION = '([^']+)'/)[1];
 const today = new Date().toISOString().slice(0, 10);
 
 const ADDED = ['Gleam', 'Elixir', 'OCaml', 'MoonBit', 'TypeScript', 'Python'];
@@ -43,7 +44,7 @@ assert.equal(languages.filter((l) => l.agent).length, AGENT.length);
 
 const write = (f, s) => { fs.mkdirSync(f.split('/').slice(0, -1).join('/') || '.', { recursive: true }); fs.writeFileSync(f, s); };
 const json = (f, o) => write(f, JSON.stringify(o, null, 2) + '\n');
-const meta = { name: 'Go Low Go Fast', description: 'One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1.', updated: today, lower_is_better: true, caveats };
+const meta = { name: 'Go Low Go Fast', description: 'One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1.', version, updated: today, lower_is_better: true, caveats };
 
 json('api/v1/index.json', { ...meta, endpoints: { languages: BASE + 'api/v1/languages.json', language: BASE + 'api/v1/languages/{slug}.json', openapi: BASE + 'api/v1/openapi.json', raw_measurements: BASE + 'results.json' }, slugs: languages.map((l) => l.slug) });
 json('api/v1/languages.json', { ...meta, languages });
