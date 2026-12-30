@@ -153,38 +153,36 @@
     const cv = document.createElement('canvas'); cv.className = 'dither ' + cls; cv.setAttribute('aria-hidden', 'true'); parent.prepend(cv);
     layers.push({ cv, g: cv.getContext('2d'), rgb });
   };
+  // one field for the whole page, in viewport cells: the banner colours the very same pattern, so there is only one dither
+  const field = (x, y, s) => (Math.sin(x / 47 + s) + Math.sin(y / 31 - s * 1.3) + Math.sin((x + y) / 71 + s * .7)) / 6 + .5;
+  const bayer = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
+  const size = (cv, w, h, cell) => { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } cv.style.width = w * cell + 'px'; cv.style.height = h * cell + 'px'; };
   const draw = (t) => {
+    const s = t / 9000;
     for (const { cv, g, rgb } of layers) {
-      const w = Math.ceil(cv.clientWidth / CELL), h = Math.ceil(cv.clientHeight / CELL); if (!w || !h) continue;
-      if (rgb === null) { banner(cv, g, w, h); continue; }
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      const img = g.createImageData(w, h), [r, gg, b, a] = rgb(), s = t / 9000;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const v = (Math.sin(x / 47 + s) + Math.sin(y / 31 - s * 1.3) + Math.sin((x + y) / 71 + s * .7)) / 6 + .5;
-        if (v * v * 16 > BAYER[(y & 3) * 4 + (x & 3)] + 2) img.data.set([r, gg, b, a], (y * w + x) * 4);
-      }
+      if (rgb === null) { banner(cv, g, s); continue; }
+      const w = Math.ceil(innerWidth / CELL), h = Math.ceil(innerHeight / CELL); size(cv, w, h, CELL);
+      const img = g.createImageData(w, h), [r, gg, b, a] = rgb();
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = field(x, y, s); if (v * v * 16 > bayer(x, y) + 2) img.data.set([r, gg, b, a], (y * w + x) * 4); }
       g.putImageData(img, 0, 0);
     }
   };
-  // language banner: the language's colour as an ordered dither, as ChromaFlow does it (cells pick one of two stops, never blend)
-  const banner = (cv, g, w, h) => {
-    const css = getComputedStyle(hero), num = (v) => parseFloat(css.getPropertyValue(v)) / 100 || 0;
-    const hex = (v) => { const c = css.getPropertyValue(v).trim(); return /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : null; };
-    const one = hex('--c1') || [255, 103, 0], two = hex('--c2') || one;
-    const ramp = (c) => [[.14, 0], [.3, 0], [.5, 0], [.74, 0], [1, 0], [1, .28], [1, .55]].map(([k, white]) => c.map((v) => v * k + (255 - v * k) * white));
-    const a = ramp(one), b = ramp(two), last = a.length - 1;
-    // home: charcoal grey to dark red, dark everywhere so the white text stays readable
-    const dusk = hero.dataset.lang ? null : ['#141416', '#1D1D20', '#27262A', '#30252A', '#3F1C23', '#52151D', '#661019'].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
-    const lights = [1, 2, 3].map((i) => [num('--x' + i), num('--y' + i), num('--r' + i) || .55]);
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  // banner: the page's dots in the language's colour, with more contrast, plus a half tone around them; calmer on the left, under the text
+  const banner = (cv, g, s) => {
+    const box = hero.getBoundingClientRect(); if (!box.width) return;
+    const zoom = box.width / hero.offsetWidth || 1, cell = CELL / zoom; // wide screens zoom the page: a cell stays 3 screen pixels
+    const ox = Math.floor(box.left / CELL), oy = Math.floor(box.top / CELL), w = Math.ceil(box.width / CELL) + 1, h = Math.ceil(box.height / CELL) + 1;
+    size(cv, w, h, cell); cv.style.left = (ox * CELL - box.left) / zoom + 'px'; cv.style.top = (oy * CELL - box.top) / zoom + 'px';
+    const css = getComputedStyle(hero), hex = (v) => { const c = css.getPropertyValue(v).trim(); return /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : null; };
+    const home = !hero.dataset.lang, one = home ? [150, 22, 38] : hex('--c1') || [255, 103, 0], two = home ? one : hex('--c2') || one; // home: grey to dark red
+    const mix = (c, k) => c.map((v) => v * k), grey = [44, 43, 48];
     const img = g.createImageData(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let v = .1; for (const [lx, ly, r] of lights) { const dx = (x / w - lx) / r, dy = (y / h - ly) / .95; v += Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)) * .62; }
-      const threshold = (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
-      const p = Math.min(1, dusk ? .75 * x / w + .25 * v : v * (.3 + .7 * x / w)) * last, i = Math.min(last - 1, Math.floor(p)); // calmer on the left, where the text is
-      let stops = x / w > threshold ? b : a;
-      const c = (dusk || stops)[p - i > threshold ? i + 1 : i], o = (y * w + x) * 4;
-      img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+      const X = x + ox, Y = y + oy, v = field(X, Y, s), t = x / w, th = bayer(X, Y), lit = v * v * 16 > th + 2, half = v * 16 > th + 3;
+      let c = t > (th + .5) / 16 ? two : one;
+      if (home) c = grey.map((k, i) => k + (c[i] - k) * t);
+      const out = mix(c, lit ? .55 + .45 * t : half ? .36 + .26 * t : .16 + .16 * t), o = (y * w + x) * 4;
+      img.data[o] = out[0]; img.data[o + 1] = out[1]; img.data[o + 2] = out[2]; img.data[o + 3] = 255;
     }
     g.putImageData(img, 0, 0);
   };
@@ -198,11 +196,14 @@
   dark.addEventListener('change', () => { state.theme = root.dataset.theme = dark.matches ? 'dark' : 'light'; draw(performance.now()); });
   draw(performance.now());
   addEventListener('resize', () => draw(performance.now()));
+  // the banner scrolls over the fixed pattern: redraw it on the next frame so the dots stay in place
+  let queued = false;
+  if (hero) addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; for (const l of layers) if (l.rgb === null) banner(l.cv, l.g, last / 9000); }); }, { passive: true });
   if (!still) requestAnimationFrame(tick);
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.15.1';
+const SITE_VERSION = '1.16.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';

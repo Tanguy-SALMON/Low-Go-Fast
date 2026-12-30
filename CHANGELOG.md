@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.16.0 (30 December 2026)
+
+- One dither for the whole page: the first block colours the same dots with the language's colour and more contrast.
+
 ## 1.15.1 (30 December 2026)
 
 - Language page: the row of languages lines up with the logo and the first block.
