@@ -67,6 +67,7 @@ Tried on 28 to 30 December 2026, same source code. Not ranked: the other languag
 | Odin | `-o:minimal`, its default, instead of `-o:speed` | 32.16 | 9x slower | no: always build with `-o:speed` |
 | Odin | `-o:aggressive` | 3.49 | 1% faster | no real gain |
 | Odin | `-o:aggressive -no-bounds-check` | 3.40 | 4% faster | no: removes safety checks |
+| V | no option (default build, bundled TinyCC) instead of `-prod` | 61.59 | 13x slower | no: always build with `-prod` |
 | Kujo | code merged into one file | 922 | **3.7x faster** | yes, still last |
 
 Rust's incremental setting does not change run speed, but cuts a rebuild after a one-line change from 0.86 s to 0.31 s

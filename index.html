@@ -223,7 +223,7 @@ td.r, th.r { text-align: right; }
 // name, 1 thread, 8 threads, debug build 1 thread (null = none), true = shown but not ranked (another session)
 const SPEED = [
   ['Swift', 3.585, 0.69, 539.20], ['Objective-C', 3.645, 0.68, 17.45], ['Zig', 3.645, 0.69, 20.12], ['C', 3.790, 0.72, 17.60],
-  ['Odin', 3.534, 0.66, null], ['Rust', 4.012, 0.77, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Blood', 4.463, 0.86, 27.57], ['Lisp', 4.539, 0.86, 6.48], ['V', 4.691, 0.88, 19.41],
+  ['Odin', 3.534, 0.66, null], ['Rust', 4.012, 0.77, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Blood', 4.463, 0.86, 27.57], ['Lisp', 4.539, 0.86, 6.48], ['V', 4.691, 0.88, 61.59], ['V · default', 61.586, 11.315, null, true],
   ['Nim', 6.233, 1.18, 43.70], ['Go', 7.927, 1.36, 19.05], ['Sweat', 24.71, 4.67, null], ['Kujo', 3399.06, 899.39, null],
 ];
 // name, source lines, binary KB, memory MB (1 thread), build s
@@ -257,18 +257,18 @@ function drawBars() {
       s.row.style.setProperty('--i', i); s.track.append(s.fill); s.row.append(s.pos, s.name, s.track, s.val); box.append(s.row);
       void s.fill.offsetWidth; // commit width 0 so the bar grows from the start line
     } else if (s.row.hidden) { s.row.hidden = false; s.fill.style.width = '0%'; void s.fill.offsetWidth; }
-    s.row.className = 'bar' + (r[0] === 'V' ? ' v' : '') + (r[0] === 'C' ? ' ref' : '');
+    s.row.className = 'bar' + (r[0].startsWith('V') ? ' v' : '') + (r[0] === 'C' ? ' ref' : '');
     s.w = Math.min(100, Math.max(2, (best / r[col]) * 100)) + '%'; // longer = faster
     if (started) s.fill.style.width = s.w;
     s.pos.textContent = r[4] ? '–' : String(1 + all.filter((x) => !x[4] && x[col] < r[col]).length); // ties share a rank
-    s.name.textContent = r[0];
+    s.name.textContent = r[0] === 'V' && state.m !== 'none' ? 'V · -prod' : r[0];
     s.val.replaceChildren(fmt(r[col]) + ' s ', el('small', null, r[0] === 'C' ? 'reference' : (r[col] < ref ? '−' : '+') + fmt(Math.abs(r[col] - ref)) + ' s · ' + (r[col] / ref).toFixed(2) + 'x'));
   });
   for (const s of slots.slice(rows.length)) s.row.hidden = true;
   const hidden = !state.ext && cut.length ? cut.map((r) => r[0]).join(', ') + ' hidden: more than 3 times the median (' + fmt(med) + ' s). ' : '';
   document.getElementById('barnote').textContent = hidden + (state.m === 'none'
     ? 'Without optimisation the order changes completely. Sweat has one build only, and Kujo has no compile step.'
-    : 'Odin (-o:speed), Swift, Zig, Go and V (-prod) are fully optimised; C, Objective-C, Rust, Nim, Blood and Lisp use a light level. Rust · tuned is the same code with the blog settings (opt-level 3, incremental profile), measured in another session, so it is shown but not ranked.');
+    : 'Odin (-o:speed), Swift, Zig, Go and V (-prod) are fully optimised; C, Objective-C, Rust, Nim, Blood and Lisp use a light level. Rust · tuned is the same code with the blog settings (opt-level 3, incremental profile), measured in another session, so it is shown but not ranked. V · default is plain v with no option (bundled TinyCC), shown but not ranked.');
 }
 for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => {
   state.m = b.dataset.m; for (const x of document.querySelectorAll('#mode button')) x.setAttribute('aria-pressed', String(x === b)); drawBars();
