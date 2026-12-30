@@ -36,10 +36,9 @@
     for (const b of bar.querySelectorAll('.grp')) b.setAttribute('aria-expanded', 'false');
   };
 
-  // gooey input: the filter lives in an inline SVG; no request
-  document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="fx-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>');
+  // the language search; its liquid (blur) filter was removed, it rounded every corner
   const goo = make('div', 'goo'), q = make('input');
-  goo.innerHTML = '<div class="goo-bg" aria-hidden="true"><i></i><i></i></div><label for="fx-q"><span class="sr">Find a language</span><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></label>';
+  goo.innerHTML = '<div class="goo-bg" aria-hidden="true"><i></i><i></i></div><label for="fx-q"><span class="sr">Find a language</span><svg width="14" height="14" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/></svg></label>';
   Object.assign(q, { id: 'fx-q', type: 'search', placeholder: 'Find a language', autocomplete: 'off', spellcheck: false });
   for (const [k, v] of [['role', 'combobox'], ['aria-expanded', 'false'], ['aria-controls', 'fx-tray'], ['aria-autocomplete', 'list']]) q.setAttribute(k, v);
   goo.append(q); bar.append(goo);
@@ -213,7 +212,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.8.0';
+const SITE_VERSION = '1.9.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';

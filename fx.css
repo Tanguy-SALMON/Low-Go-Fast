@@ -33,7 +33,7 @@
 
 /* gooey input: a pill and a round bubble share a blur + threshold filter, so they stretch apart like liquid when the field opens */
 .goo { position: relative; display: flex; align-items: center; height: 36px; padding-left: 0; transition: padding-left .55s var(--fx-ease); }
-.goo-bg { position: absolute; inset: 0; filter: url(#fx-goo); pointer-events: none; }
+.goo-bg { position: absolute; inset: 0; pointer-events: none; }
 .goo-bg i { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: #fff; }
 .goo-bg i:first-child { left: 0; right: 0; transition: left .55s var(--fx-ease); }
 .goo-bg i:last-child { left: 0; width: 36px; transition: background-color .4s; }
@@ -96,7 +96,7 @@ main { padding-bottom: 96px; }
 :root[data-theme='dark'] body #atbl tbody tr:hover td, :root[data-theme='dark'] body tbody tr:hover { background: var(--hover); }
 .dither.in { z-index: -1; }
 :root[data-style='dither'] body .hero { isolation: isolate; }
-:root[data-theme='dark'] body .goo label { color: var(--muted); }
+:root[data-theme='dark'] body .goo label { color: #fff; }
 .top .nav { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 
 /* footer */
@@ -155,3 +155,6 @@ html body .hero :focus-visible { outline-color: #fff; }
 /* the key help steps aside while a chart is pointed at */
 body:has(.has-hl > .hl:hover) .keyhelp { opacity: 0; }
 html body .brand img { image-rendering: pixelated; }
+:root[data-theme='dark'] body .goo.open .goo-bg i:last-child { background: var(--fx-o); }
+html body .goo label { z-index: 2; }
+:root[data-theme='dark'] body .goo input { background-color: transparent; }
