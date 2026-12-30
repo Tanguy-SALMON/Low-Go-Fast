@@ -1,0 +1,109 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 53.4404296875
+ },
+ "build": {
+  "build_s": 0.189,
+  "size_bytes": 1238322,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail panic: runtime error: index out of range [8] with length 8; then tick alpha=105 beta=110"
+  },
+  "survive_fault": {
+   "status": "works",
+   "evidence": "error fault panic: runtime error: invalid memory address or nil pointer dereference; then tick alpha=105 beta=110"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived EOF then exit status 2; value 105"
+  },
+  "memory_freed": {
+   "status": "fails",
+   "evidence": "100 load/unload cycles: +38,416 KB; 900 more: +32 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +36,688 KB",
+   "held_100_footprint": 37568632,
+   "held_100_rss": 50774016,
+   "growth_100": 39338104,
+   "growth_next_900": 32768,
+   "still_mapped": 100
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "alpha_v1 with a //export wrapper, built as a static library (c-archive) and linked into a C program: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "the same files as a shared library (c-shared, built with -ldflags=-w): ok a C program got 105"
+  },
+  "wasm": {
+   "status": "works",
+   "evidence": "go1.23.6, GOOS=js, function handed to JavaScript through syscall/js, run with Go's own wasm_exec.js: ok node called the 1695513 byte module and got 105"
+  },
+  "wasm_export": {
+   "status": "works",
+   "evidence": "go1.26.11, GOOS=wasip1 -buildmode=c-shared with //go:wasmexport, run by node:wasi: ok node called the 1853651 byte module and got 105"
+  },
+  "stable_abi": {
+   "status": "fails",
+   "evidence": "plugin built with go1.26.11, host with go1.23.6: fatal error: runtime: no plugin module data  goroutine 1 gp=0x140000021c0 m=0 mp=0x100f71580 [running]: runtime.throw({0x100dfbfda?, 0x1400003e008?})"
+  },
+  "alt_other_flags": {
+   "status": "fails",
+   "evidence": "same compiler, but the plugin imports fmt and is built without the host's -trimpath: failed plugin.Open(\"cousins/flags/p\"): plugin was built with a different version of package internal/goarch"
+  },
+  "alt_debug_info": {
+   "status": "fails",
+   "evidence": "plugin built with its debug information, without -ldflags=-w: dlopen: chained fixups, seg_count does not match number of segments"
+  },
+  "alt_panic_in_goroutine": {
+   "status": "fails",
+   "evidence": "index out of range in a goroutine started by the plugin: the host died: panic: runtime error: index out of range [8] with length 8"
+  },
+  "alt_fault_elsewhere": {
+   "status": "fails",
+   "evidence": "write to an unmapped address other than 0, through unsafe: the host died: unexpected fault address 0x123456789000 fatal error: fault"
+  },
+  "alt_same_build_again": {
+   "status": "fails",
+   "evidence": "a plugin removed, then the very same file dropped again: loadfail alpha plugin.Open(\"plugcopy/alpha-54401-2\"): plugin already loaded"
+  },
+  "eval": {
+   "status": "fails",
+   "evidence": "go/types.Eval, the evaluator of the standard library, on the source of alpha_v1: 6 * 7 = 42, but Evaluate(...) only has a type, float64, and no value (error: <nil>)"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "a plugin that calls os.ReadFile on /etc/hosts: not stopped, the plugin read the file"
+  }
+ }
+}

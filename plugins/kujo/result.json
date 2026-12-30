@@ -1,0 +1,93 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 12.17333984375
+ },
+ "build": {
+  "build_s": 0.015,
+  "size_bytes": 114,
+  "build_step": false
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail Index out of bounds: 8; then tick alpha=105 beta=110"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host ended with status 3: load alpha | tick alpha=105 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended with status 3; value 105"
+  },
+  "memory_freed": {
+   "status": "works",
+   "evidence": "100 load/unload cycles: +64 KB; 900 more: +80 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +9,152 KB",
+   "held_100_footprint": 9371648,
+   "held_100_rss": 9748480,
+   "growth_100": 65536,
+   "growth_next_900": 81920,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "hot_code": {
+   "status": "fails",
+   "evidence": "file of an imported module changed under a running program: file changed on disk, the loaded function still returns 105"
+  },
+  "eval": {
+   "status": "fails",
+   "evidence": "eval of a string: no such function (eval_file is the way round): [KUJOVM001] [vm] Runtime Error: Undefined variable: eval   --> 0:0    = help: Define this name before using it, check the spelling, or import the module that provides it."
+  },
+  "eval_file": {
+   "status": "works",
+   "evidence": "source text written to a file by the program, then imported in the same process: ok the text gave 42"
+  },
+  "sandbox": {
+   "status": "works",
+   "evidence": "whole process under kujo run --untrusted, a plugin reads a file: ok the plugin got 'Capability denied: filesystem-read required for read_file; rerun with --allow-fs-read' and the host went on: 105"
+  },
+  "c_export": {
+   "status": "fails",
+   "evidence": "object file for a C program: the CLI has no build command: [KUJOCLI001] [cli] error: Command name 'build' is reserved by the Kujo CLI.  External packages cannot register reserved top-level commands. Use a supported contribution point such as contributes.doctor_profiles, or expose a pack-local command through `kujo pack run <namespace> <command>`."
+  },
+  "library": {
+   "status": "fails",
+   "evidence": "library: the CLI has no build command: [KUJOCLI001] [cli] error: Command name 'build' is reserved by the Kujo CLI.  External packages cannot register reserved top-level commands. Use a supported contribution point such as contributes.doctor_profiles, or expose a pack-local command through `kujo pack run <namespace> <command>`."
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "WebAssembly: the CLI has no build command: [KUJOCLI001] [cli] error: Command name 'build' is reserved by the Kujo CLI.  External packages cannot register reserved top-level commands. Use a supported contribution point such as contributes.doctor_profiles, or expose a pack-local command through `kujo pack run <namespace> <command>`."
+  }
+ }
+}

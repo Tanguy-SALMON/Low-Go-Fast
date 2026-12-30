@@ -1,0 +1,13 @@
+// stand-alone form of a plugin, appended to its source: one line of closes in, one value out
+use std.io (println, read_line)
+use std.math (parse_f64)
+use std.rt (addr_of)
+
+fn main() unsafe io fails IoError -> Unit {
+  while true {
+    let line = read_line()? else { return }
+    var closes: List[F64] = List.empty()
+    for word in line.trim().split(" ") { closes.push(parse_f64(word) else 0.0) }
+    println(String.from_f64_shortest(evaluate(addr_of(closes[0usize]), 8)))
+  }
+}

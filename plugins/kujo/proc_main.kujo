@@ -1,0 +1,11 @@
+# Stand-alone form of a plugin: one line of closes in, one value out, over a loopback socket.
+# A Kujo parent cannot keep a pipe open to a child: spawn_process stages stdin in a file before the start.
+from plugin import evaluate
+
+parent := tcp_connect("127.0.0.1", parse_int(args()[0]))
+loop {
+    mut line := tcp_receive(parent, 4096)
+    if line == "" { break }
+    while !ends_with(line, "\n") { line = line + tcp_receive(parent, 4096) }
+    tcp_send(parent, to_string(evaluate(map(split(trim(line), " "), func (s) { return parse_float(s) }))) + "\n")
+}

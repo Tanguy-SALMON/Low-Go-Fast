@@ -1,0 +1,1 @@
+export func evaluate(closes) { return closes[len(closes) - 1] - closes[0] }

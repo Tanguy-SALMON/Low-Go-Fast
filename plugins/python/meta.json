@@ -1,0 +1,26 @@
+{
+ "name": "Python",
+ "ext": ".py",
+ "mechanism": "source file, importlib",
+ "kind": "scripting",
+ "unique": false,
+ "build_step": false,
+ "verdict": "Drop a source file and it runs: replaced and freed properly, and an exception in it does not stop the host; but a real memory fault does, and nothing keeps a plugin away from your files.",
+ "needs": "Nothing but a text editor: the host's own Python reads the source.",
+ "constraints": [
+  {"topic": "compiler", "text": "The plugin can only use the syntax of the host's Python: one with 'lazy import', new in 3.15, is a SyntaxError under Python 3.9, while alpha_v1.py loads in both.", "source": "tested"},
+  {"topic": "abi", "text": "Bytecode dropped without its source loads in the same Python only: a .pyc built by Python 3.9 is refused by 3.15 with 'bad magic number'.", "source": "tested"},
+  {"topic": "memory", "text": "A module and its functions refer to each other, so dropping the last reference frees nothing at once. The host calls gc.collect() after an unload; otherwise the memory waits for the next automatic collection.", "source": "tested"},
+  {"topic": "memory", "text": "A plugin that loads a compiled extension module leaves that library in the process: Python does not unload them, even when the interpreter is shut down.", "source": "https://docs.python.org/3.15/c-api/interp-lifecycle.html"},
+  {"topic": "naming", "text": "A module registered as json hides the real json from everybody. The host therefore registers every plugin as plugin_<name>.", "source": "tested"},
+  {"topic": "other", "text": "Python caches compiled sources in __pycache__ and recognises them by size and date in whole seconds: an edit of the same size within the same second loaded the old code. The host turns the writing of that cache off.", "source": "tested"},
+  {"topic": "other", "text": "sys.exit() in a plugin raises SystemExit, which 'except Exception' does not catch; the host names it. os._exit() ends the host, and a plugin that never returns blocks it.", "source": "tested"},
+  {"topic": "other", "text": "The fault plugin writes to address 0 through ctypes, in the standard library. faulthandler prints where it happened but does not keep the process alive.", "source": "https://docs.python.org/3.15/library/faulthandler.html"},
+  {"topic": "threads", "text": "importlib.reload is not thread-safe: calls from several threads need a lock.", "source": "https://docs.python.org/3.15/library/importlib.html"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "A source plugin has no binary interface. For a plugin compiled as an extension module, the stable ABI (abi3, and abi3t for free-threaded builds since 3.15) makes one build for 3.x load in 3.x and later; without it, one build per minor version.", "url": "https://docs.python.org/3.15/c-api/stable.html"},
+  "wasm": {"text": "Python does not compile a plugin to WebAssembly: the whole interpreter is built for it and reads the .py there. WASI is a tier 2 platform, Emscripten tier 3. Neither build is installed here, so it was not run.", "url": "https://peps.python.org/pep-0011/"},
+  "sandbox": {"text": "Audit hooks are not suitable for a sandbox, says their own documentation; the test above agrees.", "url": "https://docs.python.org/3.15/library/sys.html#sys.addaudithook"}
+ }
+}

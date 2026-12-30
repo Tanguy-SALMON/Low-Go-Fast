@@ -1,0 +1,93 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 61.2509765625
+ },
+ "build": {
+  "build_s": 0.633,
+  "size_bytes": 33336,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105.0"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105.0 beta=110.0"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9.0 beta=110.0"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9.0"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
+  },
+  "survive_fail": {
+   "status": "fails",
+   "evidence": "host killed by SIGTRAP: load alpha | tick alpha=105.0 | ready | load fail"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105.0 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9.0"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105.0; faulty child: survived child ended by signal 11; value 105.0"
+  },
+  "memory_freed": {
+   "status": "fails",
+   "evidence": "100 load/unload cycles: +256 KB; 900 more: +109,424 KB; plugin files still mapped: 1010. The same 100 plugins kept loaded: +448 KB",
+   "held_100_footprint": 458776,
+   "held_100_rss": 5357568,
+   "growth_100": 262144,
+   "growth_next_900": 112050296,
+   "still_mapped": 1010
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with the plugin source built as a static library: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library linked at build time: ok a C program got 105"
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "Xcode's swiftc in Embedded mode for wasm32, no WebAssembly SDK installed: <unknown>:0: error: unable to load standard library for target 'wasm32-unknown-none-wasm'"
+  },
+  "hot_code": {
+   "status": "works",
+   "evidence": "functions marked dynamic, replaced through the unofficial @_dynamicReplacement attribute: ok step() went from +1 to +100 while running: 5, then 105"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "a plugin that opens a file outside its folder: nothing stops it, bytes read: 16.000000"
+  },
+  "alt_protocol_throws": {
+   "status": "works",
+   "evidence": "plugin and host share a Swift protocol, built with library evolution, and the plugin throws: ok the host caught NotEnough(wanted: 9) and went on: 9.0"
+  },
+  "alt_unload_renamed": {
+   "status": "works",
+   "evidence": "alpha_v1 with its section __objc_imageinfo renamed by the linker: ok 0 plugin files still mapped after 110 load/unload cycles"
+  },
+  "alt_unload_renamed_types": {
+   "status": "fails",
+   "evidence": "the same trick on a plugin with a generic class and a protocol: the process died, signal 11"
+  }
+ }
+}

@@ -1,0 +1,2 @@
+# no pointers in Kujo: end the process
+export func evaluate(closes) { exit(3) }

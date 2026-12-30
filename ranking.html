@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Full ranking \u00b7 Go Low Go Fast", "description": "Programming languages ranked on compute time, peak memory, binary size, source lines and build time, with C as the reference.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.11.4">
+<link rel="stylesheet" href="shell.css?v=1.12.0">
 <style>
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
 .list { display: grid; gap: 4px; position: relative; }
@@ -38,12 +38,12 @@
 @media (max-width: 640px) { .bar { grid-template-columns: 26px 96px minmax(0, 1fr) 70px; gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.11.4">
+<link rel="stylesheet" href="fx.css?v=1.12.0">
 </head>
 <body>
 <div class="top">
   <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>Go Low Go Fast</h1><p class="tagline">Bench for agentic programming</p></div></a>
-  <nav class="nav" aria-label="Pages"><a href="index.html">Home</a><a href="ranking.html" aria-current="page">Full ranking</a><a href="language.html">Languages</a><a href="test.html">The test</a></nav>
+  <nav class="nav" aria-label="Pages"><a href="index.html">Home</a><a href="ranking.html" aria-current="page">Full ranking</a><a href="language.html">Languages</a><a href="plugins.html">Plugins</a><a href="test.html">The test</a></nav>
   <span class="pill"><i></i>Apple M1 · lower is better</span>
 </div>
 <main>
@@ -89,7 +89,7 @@ const METRICS = [
   { k: 'mem', label: 'Memory', unit: 'MB', title: 'Memory', sub: 'Peak memory on 1 thread, MB.' },
   { k: 'bin', label: 'Binary size', unit: 'KB', title: 'Binary size', sub: 'Optimised binary, KB.' },
   { k: 'loc', label: 'Source lines', unit: 'lines', title: 'Source lines', sub: 'Lines of code for the same program.' },
-  { k: 'build', label: 'Build time', unit: 's', title: 'Build time', sub: 'Clean build on a busy Mac: a rough guide only.' },
+  { k: 'build', label: 'Build time', unit: 's', title: 'Build time', sub: 'A “clean build” compiles the whole program from scratch, reusing nothing from an earlier build, with the optimised settings used for production. Timed on a busy Mac: a rough guide only.' },
 ];
 // one row per language: speed rows joined with their size row by name (flagged rows have no size figures)
 const ROWS = SPEED.map(([name, t1, t8, , alt]) => {
@@ -153,6 +153,6 @@ for (const b of document.querySelectorAll('#scale button')) b.addEventListener('
 });
 drawList(); drawDetail();
 </script>
-<script src="fx.js?v=1.11.4"></script>
+<script src="fx.js?v=1.12.0"></script>
 </body>
 </html>

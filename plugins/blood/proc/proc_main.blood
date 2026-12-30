@@ -1,0 +1,15 @@
+// stand-alone form of a plugin: one line of closes in, one value out
+namespace plugin
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.io.TooLong } {
+    provide { std.sys.Host } {
+        let lines = std.io.StdinLineReader.new(std.io.Options {})
+        while lines.next_line()? is .Some(line) {
+            let closes: Vec<f64> = []
+            for word in line.split(" ") {
+                if !word.is_empty() { closes.push(std.num.parse_f64(word)?) }
+            }
+            std.sys.Stdio.write_out("${evaluate(closes)}\n")?
+        }
+    }
+}

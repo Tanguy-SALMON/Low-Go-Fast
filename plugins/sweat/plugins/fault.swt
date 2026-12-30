@@ -1,0 +1,6 @@
+use std.rt (ptr_from_int, volatile_write_u64)
+
+export "C" fn evaluate(closes: RawPtr, count: Int) unsafe -> F64 {
+  volatile_write_u64(ptr_from_int(0usize), 1u64)
+  0.0
+}

@@ -1,0 +1,26 @@
+{
+ "name": "Kujo",
+ "ext": ".kujo",
+ "mechanism": "source file, import statement run again",
+ "kind": "scripting",
+ "unique": false,
+ "build_step": false,
+ "verdict": "Drop a source file and it runs: replaced and freed properly, and an ordinary error in it does not stop the host; but every plugin has to be copied through one file with a fixed name.",
+ "needs": "Nothing but a text editor: the host's own Kujo runtime reads the source.",
+ "constraints": [
+  {"topic": "naming", "text": "An import takes a module name written in the source, not a path held in a variable. The host therefore writes each plugin to plugcopy/slot.kujo and imports slot again.", "source": "https://github.com/kujolang/kujo/blob/v1.11.0/docs/LANGUAGE_SPEC.md"},
+  {"topic": "other", "text": "An import evaluates the module again only when the date or the size of its file has changed; otherwise the exports kept in memory are reused.", "source": "https://github.com/kujolang/kujo/blob/v1.11.0/docs/LANGUAGE_SPEC.md"},
+  {"topic": "other", "text": "A plugin source is limited to 1,048,576 bytes.", "source": "https://github.com/kujolang/kujo/blob/v1.11.0/docs/LANGUAGE_SPEC.md"},
+  {"topic": "naming", "text": "Top-level names do not clash: a plugin cannot see the variables of the host, and a variable of the same name in the host is untouched.", "source": "tested"},
+  {"topic": "memory", "text": "No collector is called before the memory readings, because the language offers none: an unloaded plugin is freed when its last reference goes. The import cache keeps the last plugin imported.", "source": "tested"},
+  {"topic": "other", "text": "Permissions (--untrusted, --allow-*) cover the whole process: this host needs to read files, so its plugins can read them too.", "source": "tested"},
+  {"topic": "other", "text": "File metadata has no inode and gives the date in whole seconds, so the host compares the contents of the files instead of (inode, date, size).", "source": "tested"},
+  {"topic": "other", "text": "Fallback process: spawn_process returns only when the child has ended, and its standard input is staged in a file before the start, so no pipe stays open for questions and answers. The host talks to its children over a loopback TCP socket.", "source": "https://github.com/kujolang/kujo/blob/v1.11.0/docs/STANDARD_LIBRARY.md"},
+  {"topic": "other", "text": "Kujo has no pointers, so the fault plugin calls exit(3): it ends the host.", "source": "tested"},
+  {"topic": "threads", "text": "An imported plugin can be called from a task started with spawn_task.", "source": "tested"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "There is no binary interface: plugins are source. Documented syntax and runtime behaviour stay backward compatible unless a major version declares a change.", "url": "https://github.com/kujolang/kujo/blob/v1.11.0/docs/V1_SCOPE.md"},
+  "ffi": {"text": "A foreign function interface is listed among the candidates deferred after 1.0, and so is a WebAssembly target.", "url": "https://github.com/kujolang/kujo/blob/v1.11.0/docs/V1_SCOPE.md"}
+ }
+}

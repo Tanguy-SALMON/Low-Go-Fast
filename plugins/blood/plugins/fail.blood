@@ -1,0 +1,6 @@
+namespace plugin
+
+@export("evaluate")
+pub fn evaluate(closes: [f64]) -> f64 {
+    closes[closes.len()]
+}

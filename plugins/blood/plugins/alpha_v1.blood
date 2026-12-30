@@ -1,0 +1,8 @@
+namespace plugin
+
+@export("evaluate")
+pub fn evaluate(closes: [f64]) -> f64 {
+    let sum: f64 = 0.0
+    for x in closes { sum += x }
+    sum / closes.len().to_f64()
+}

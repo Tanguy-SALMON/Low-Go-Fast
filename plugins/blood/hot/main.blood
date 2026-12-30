@@ -1,0 +1,23 @@
+// runs each generation named on the command line in turn, and prints the state it is left with
+namespace app
+
+extern service Dl {
+    fn dlopen(path: std.ffi.CStr, flags: i32) -> u64 = "dlopen";
+    fn dlsym(lib: u64, name: std.ffi.CStr) -> u64 = "dlsym";
+    fn dlclose(lib: u64) -> i32 = "dlclose";
+    @indirect fn tick(address: u64, state: u64) -> u64;
+}
+
+pub fn main() fails { std.Malformed, std.sys.IoError } {
+    provide { std.Unsafe } { provide { std.sys.Host, Dl, std.mem.Arena } {
+        let state = std.hot.box_new(State { n: 0 })
+        for path in std.os.args() {
+            let lib = Dl.dlopen(std.ffi.CStr.from_str(path)?, 6)
+            assert lib != 0
+            let f = Dl.dlsym(lib, c"tick")
+            for _ in 0..3u64 { std.sys.Stdio.write_out("${Dl.tick(f, state)} ")? }
+            assert Dl.dlclose(lib) == 0
+        }
+        std.sys.Stdio.write_out("\n")?
+    } }
+}

@@ -1,0 +1,10 @@
+import {
+  "test/plugins/plugin",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+}
+
+supported_targets = "-all+native"
+
+pkgtype(kind: "executable")

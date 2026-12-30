@@ -1,0 +1,269 @@
+// Plugin host in Blood: dlopen, no plugin-side registration. Contract and modes: ../../SPEC.md
+namespace host
+
+extern service Dl {
+    fn dlopen(path: std.ffi.CStr, flags: i32) -> u64 = "dlopen";
+    fn dlsym(lib: u64, name: std.ffi.CStr) -> u64 = "dlsym";
+    fn dlclose(lib: u64) -> i32 = "dlclose";
+    fn dlerror() -> Option<std.ffi.CStr> = "dlerror";
+    @indirect fn evaluate(address: u64, closes: [f64]) -> f64;
+    @indirect fn trap_code(address: u64) -> i32;
+    @indirect fn trap_msg(address: u64) -> std.ffi.CStr;
+}
+
+bundle Sys = { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Clock, std.sys.Process }
+
+const EXT: str = ".dylib"
+const NOW_LOCAL: i32 = 6 // RTLD_NOW | RTLD_LOCAL
+const CLOSES: [f64; 8] = [100.0, 102.0, 101.0, 105.0, 107.0, 106.0, 110.0, 109.0]
+
+/// The library, and the addresses in it: the plugin's function, then the two the Blood runtime exports beside it.
+@derive(Copy)
+struct Lib { handle: u64, evaluate: u64, trap_code: u64, trap_msg: u64 }
+struct Refused { why: str }
+struct Plugin { name: str, stat: std.sys.Stat, lib: Option<Lib>, quiet: bool = false, seen: bool = true }
+
+fn say(line: str) needs { std.sys.Stdio } fails { std.sys.IoError } { std.sys.Stdio.write_out("$line\n")? }
+
+fn dl_error() -> str needs { Dl } {
+    if Dl.dlerror() is .Some(e) { e.to_str() ?? "unreadable error" } else { "no error text" }
+}
+
+fn load(path: str) -> Lib needs { Dl } fails { Refused, std.Malformed } {
+    provide { std.mem.Arena } {
+        let handle = Dl.dlopen(std.ffi.CStr.from_str(path)?, NOW_LOCAL)
+        if handle == 0 { fail Refused { why: dl_error() } }
+        let lib = Lib {
+            handle,
+            evaluate: Dl.dlsym(handle, c"evaluate"),
+            trap_code: Dl.dlsym(handle, c"blood_last_trap_code"),
+            trap_msg: Dl.dlsym(handle, c"blood_last_trap_msg"),
+        }
+        if lib.evaluate == 0 || lib.trap_code == 0 || lib.trap_msg == 0 {
+            let _ = Dl.dlclose(handle)
+            fail Refused { why: "not a Blood plugin: evaluate or the trap record is missing" }
+        }
+        lib
+    }
+}
+
+/// Loads copy number `n` of a plugin: macOS never unloads a library with thread-local variables, which every Blood
+/// library has, and dlopen on its own path would answer with the old version.
+fn load_copy(path: str, n: u64) -> Lib needs { Dl, Sys } fails { Refused, std.Malformed, std.sys.IoError } {
+    let out = std.sys.Env.var("OUT") ?? "."
+    let copy = std.path.join(out, "plugcopy/${std.sys.Process.pid()}-$n$EXT")
+    let _ = std.sys.Fs.copy_file(path, copy)?
+    defer { let _ = try std.sys.Fs.remove(copy) } // once mapped, the file needs no name
+    load(copy)?
+}
+
+/// A trapped call returns zero and leaves a record, so only a zero needs the second call.
+@inline
+fn call(lib: Lib, closes: [f64]) -> f64 needs { Dl } fails { Refused } {
+    let v = Dl.evaluate(lib.evaluate, closes)
+    if v == 0.0 && Dl.trap_code(lib.trap_code) != 0 {
+        fail Refused { why: (Dl.trap_msg(lib.trap_msg).to_str() ?? "unreadable trap").replace("\n", " ") }
+    }
+    v
+}
+
+fn list(dir: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let names: Vec<str> = []
+    for e in std.sys.Fs.list(dir)? {
+        if !e.name.starts_with(".") && e.name.ends_with(EXT) { names.push(e.name.clone()) }
+    }
+    names.sort()
+    names
+}
+
+fn watch(dir: str) needs { Dl, Sys } fails { std.sys.IoError, std.Malformed } {
+    let all: Vec<Plugin> = []
+    let last: str = "?"
+    let first: bool = true
+    let copies: u64 = 0
+    while true {
+        for p in mut all { p.seen = false }
+        for file in list(dir)? {
+            let path = std.path.join(dir, file)
+            let .Some(stat) = (try std.sys.Fs.stat(path)).ok() else { continue } // gone since the listing
+            let name: str = file.replace(EXT, "")
+            let at = all.find_index({ p => p.name == name })
+            if at is .Some(i) {
+                all[i].seen = true
+                let old = all[i].stat
+                if old.inode == stat.inode && old.modified == stat.modified && old.len == stat.len { continue }
+                if all[i].lib is .Some(lib) { let _ = Dl.dlclose(lib.handle) }
+                all.remove(i) ?? continue
+            }
+            copies += 1
+            let lib: Option<Lib> = try { .Some(load_copy(path, copies)?) } catch {
+                Refused { why } => { say("loadfail $name $why")?; .None }
+                std.sys.IoError { kind, .. } => { say("loadfail $name $kind")?; .None }
+                _ => ?
+            }
+            if lib.is_some() { say("load $name")? }
+            all.push(Plugin { name, stat, lib })
+        }
+        for p in all {
+            if !p.seen {
+                if p.lib is .Some(lib) { let _ = Dl.dlclose(lib.handle) }
+                say("unload ${p.name}")?
+            }
+        }
+        all.retain { p => p.seen }
+        all.sort_by { a, b => a.name.cmp(b.name) }
+        let line: str = "tick"
+        for p in mut all {
+            if p.quiet { continue }
+            if p.lib is .Some(lib) {
+                try { line.push(" ${p.name}=${call(lib, CLOSES)?}") } catch {
+                    Refused { why } => { p.quiet = true; say("error ${p.name} $why")? }
+                }
+            }
+        }
+        if line != last { say(line)?; last = line.clone() }
+        if first { say("ready")?; first = false }
+        std.sys.Clock.sleep(std.time.millis(50))
+    }
+}
+
+fn mark(label: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    say("mark $label")?
+    let line = std.bytes.Bytes.new()
+    let _ = std.sys.Stdio.read_in(mut line)?
+}
+
+fn once(path: str) -> f64 needs { Dl } fails { Refused, std.Malformed } {
+    let lib = load(path)?
+    let v = call(lib, CLOSES)?
+    let _ = Dl.dlclose(lib.handle)
+    v
+}
+
+fn cycles(paths: Vec<str>) needs { Dl, std.sys.Stdio } fails { std.sys.IoError, Refused, std.Malformed } {
+    let sum: f64 = 0.0
+    for _ in 0..10u64 { sum += once(paths[0])? }
+    mark("warm")?
+    for p in paths { sum += once(p)? }
+    mark("c100")?
+    for _ in 0..9u64 { for p in paths { sum += once(p)? } }
+    mark("c1000")?
+    say("sum $sum")?
+}
+
+fn many(paths: Vec<str>) needs { Dl, std.sys.Stdio } fails { std.sys.IoError, Refused, std.Malformed } {
+    let sum: f64 = 0.0
+    mark("empty")?
+    for p in paths { sum += call(load(p)?, CLOSES)? }
+    mark("loaded")?
+    say("sum $sum")?
+}
+
+@inline(never)
+fn first_static(closes: [f64]) -> f64 { closes[0] }
+
+/// Best of 5 loops of at least 100 ms, in ns per call.
+@inline(always)
+fn per_call(f: [f64] -> f64) -> f64 needs { std.sys.Clock } {
+    let closes: [f64; 8] = CLOSES
+    let best: f64 = 1.0e18
+    for _ in 0..5u64 {
+        let n: u64 = 0
+        let sum: f64 = 0.0
+        let t0 = std.sys.Clock.now()
+        let t: u64 = 0
+        while t < 100_000_000 {
+            for i in 0..1_000_000u64 {
+                closes[0] = i.to_f64() + 1.0
+                sum += f(closes)
+            }
+            n += 1_000_000
+            t = std.sys.Clock.now() - t0
+        }
+        let _ = sum.black_box()
+        best = std.num.min(best, t.to_f64() / n.to_f64())
+    }
+    best
+}
+
+fn bench(paths: Vec<str>, first: str) needs { Dl, Sys } fails { std.sys.IoError, Refused, std.Malformed } {
+    let times: Vec<u64> = []
+    for p in paths {
+        let t0 = std.sys.Clock.now()
+        let lib = load(p)?
+        let v = call(lib, CLOSES)?
+        times.push(std.sys.Clock.now() - t0)
+        let _ = v.black_box()
+        let _ = Dl.dlclose(lib.handle)
+    }
+    times.sort()
+    say("load_us ${times[times.len() / 2].to_f64() / 1000.0}")?
+    let lib = load(first)?
+    say("static_ns ${per_call({ c => first_static(c) })}")?
+    say("call_ns ${per_call({ c => call(lib, c) ?? 0.0 })}")?
+}
+
+fn start(program: str) -> std.sys.IoChild needs { std.sys.Process } fails { std.sys.IoError } {
+    std.sys.spawn_io(std.sys.command(program), std.sys.SpawnOptions { stderr: .Null, ..std.sys.SpawnOptions.piped() })?
+}
+
+/// .None when the child is gone or answers no number.
+fn ask(mut c: std.sys.IoChild) -> Option<f64> {
+    let line: str = ""
+    for x in CLOSES { line.push("$x ") }
+    line.push("\n")
+    let answer = std.bytes.Bytes.new()
+    try {
+        c.write_all(line)?
+        while std.bytes.find_byte(answer, 0, answer.len(), '\n') == answer.len() {
+            if c.read_stdout_some(mut answer)? == 0 { return .None }
+        }
+        .Some(std.num.parse_f64(answer.to_str()?.trim())?)
+    } catch { std.sys.IoError { .. } | std.Malformed { .. } => .None }
+}
+
+fn proc(good_path: str, bad_path: str) needs { Sys } fails { std.sys.IoError } {
+    let good = start(good_path)?
+    defer std.sys.IoChild.abort(move good)
+    if ask(mut good) is .Some(v) { say("value $v")? }
+    let times: Vec<u64> = []
+    for _ in 0..2000u64 {
+        let t0 = std.sys.Clock.now()
+        let _ = ask(mut good)
+        times.push(std.sys.Clock.now() - t0)
+    }
+    times.sort()
+    say("proc_us ${times[1000].to_f64() / 1000.0}")?
+    let bad = start(bad_path)?
+    let answer = ask(mut bad)
+    let exit = std.sys.IoChild.close_exit(move bad)?
+    if answer.is_none() { say("survived child ended: $exit")? }
+    if ask(mut good) is .Some(v) { say("value $v")? }
+}
+
+pub fn main() -> u8 {
+    provide { std.Unsafe } { provide { std.sys.Host, Dl } {
+        let a = std.os.args()
+        if a.len() < 2 { return 2 }
+        try {
+            match a[0] {
+                "watch" => watch(a[1])?,
+                "cycles" | "many" | "bench" => {
+                    let paths: Vec<str> = [std.path.join(a[1], f) for f in list(a[1])?]
+                    match a[0] {
+                        "cycles" => cycles(paths)?,
+                        "many" => many(paths)?,
+                        _ => bench(paths, a[2])?,
+                    }
+                }
+                "proc" => proc(a[1], a[2])?,
+                _ => return 2,
+            }
+            0
+        } catch {
+            Refused { why } => { std.sys.Stdio.eprintln(why); 1 }
+            std.sys.IoError { path, kind } => { std.sys.Stdio.eprintln("$path: $kind"); 1 }
+            std.Malformed { at } => { std.sys.Stdio.eprintln("malformed text at byte $at"); 1 }
+        }
+    } }
+}

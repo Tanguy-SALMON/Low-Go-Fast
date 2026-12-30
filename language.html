@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/language.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Language by language \u00b7 Go Low Go Fast", "description": "See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.11.4">
+<link rel="stylesheet" href="shell.css?v=1.12.0">
 <style>
 :root { --ember: #FF6700; --amber: #FFB000; --hot: var(--ember); --hot-ink: #C2410C; }
 main { gap: 20px; }
@@ -99,7 +99,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 @media (max-width: 640px) { .strip { flex-wrap: wrap; justify-content: center; } }
 .ico img { display: block; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.11.4">
+<link rel="stylesheet" href="fx.css?v=1.12.0">
 </head>
 <body>
 <div class="top">
@@ -107,6 +107,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
   <nav class="nav" aria-label="Sections">
     <a href="index.html">← Home</a>
     <a href="ranking.html">Ranking</a>
+    <a href="plugins.html">Plugins</a>
     <a href="test.html">The test</a>
   </nav>
   <label><span class="sr">Language</span><select id="pick" aria-label="Language"></select></label>
@@ -125,6 +126,13 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
     <nav class="pin" aria-label="Official links"><div class="pin-card" id="links"></div></nav>
   </section>
 
+  <section class="card">
+    <header><div><h2>Plugins and reload</h2><p id="plugsay"></p></div></header>
+    <ul class="plug" id="plug"></ul>
+    <p class="muted" id="plughow"></p>
+    <p><a class="btn" id="plugall" href="plugins.html">Filter languages by what you need</a></p>
+  </section>
+
   <div class="charts" id="charts"></div>
 
   <section class="card">
@@ -141,6 +149,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
   </div>
 </main>
 
+<script src="plugins-data.js?v=1.12.0"></script>
 <script>
 'use strict';
 // name, 1 thread, 8 threads, debug build 1 thread (null = none), true = shown but not ranked (another session)
@@ -239,7 +248,7 @@ const METRICS = [
   { q: 'How much memory does it use?', c: 3, u: ' MB', tpl: '{a} needs {r} times the memory of {b}.', note: 'Peak memory at 1 thread.' },
   { q: 'How big is the program?', c: 2, u: ' KB', tpl: "{a}'s program is {r} times the size of {b}'s.", note: 'Binary of the optimised build.' },
   { q: 'How much code was written?', c: 1, u: ' lines', tpl: '{a} needs {r} times as many lines as {b}.', note: 'Source lines, tests left out.' },
-  { q: 'How long does a clean build take?', c: 4, u: ' s', tpl: '{a} takes {r} times as long to build as {b}.', note: 'On a busy Mac: a rough guide only.' },
+  { q: 'How long does it take to build from scratch?', c: 4, u: ' s', tpl: '{a} takes {r} times as long to build as {b}.', note: 'A “clean build” compiles the whole program from scratch, reusing nothing from an earlier build, with the optimised settings used for production. Timed on a busy Mac: a rough guide only.' },
 ];
 const NAMES = SPEED.filter((r) => !r[4]).map((r) => r[0]); // ranked rows only
 const ORANGE = 'var(--ember)';
@@ -325,6 +334,15 @@ function draw() {
 
   document.getElementById('charts').replaceChildren(...METRICS.map(chart));
 
+  const p = PLUGINS[me];
+  document.getElementById('plugsay').textContent = p ? p.verdict : 'The plugin test of ' + me + ' is not finished yet.';
+  document.getElementById('plughow').textContent = p ? 'How: ' + p.how + '. Each yes or no comes from a run on macOS; hover a line for the proof.' : '';
+  document.getElementById('plug').replaceChildren(...NEEDS.map(([keys, label, question]) => {
+    const [status, proof] = need(me, keys), li = el('li', status); li.title = proof; li.tabIndex = 0;
+    li.append(el('i', null, MARK[status][0]), el('b', null, label), el('span', null, question + ': ' + MARK[status][1] + '.'));
+    return li;
+  }));
+
   const [, dirs, cmd, note] = INFO[me], get = document.getElementById('get');
   const link = (href, text, hot) => { const a = el('a', 'btn' + (hot ? ' hot' : ''), text); a.href = href; return a; };
   get.replaceChildren(...dirs.map(([d, what], i) => link(REPO + '/tree/main/' + d, 'Source: ' + d + '/' + (what ? ' (' + what + ')' : ''), i === 0)),
@@ -361,6 +379,6 @@ document.getElementById('pick').addEventListener('change', (e) => go(e.target.va
 document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
 draw();
 </script>
-<script src="fx.js?v=1.11.4"></script>
+<script src="fx.js?v=1.12.0"></script>
 </body>
 </html>

@@ -1,0 +1,97 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 11.0380859375
+ },
+ "build": {
+  "build_s": 0.168,
+  "size_bytes": 52616,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "survive_fail": {
+   "status": "fails",
+   "evidence": "host killed by SIGTRAP: load alpha | tick alpha=105 | ready | load fail | ~/CompilePlayGround/BenchLanguages/plugins/odin/plugins/fail.odin(5:82) Index 8 is out of range 0..<8"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended by signal 11; value 105"
+  },
+  "memory_freed": {
+   "status": "fails",
+   "evidence": "100 load/unload cycles: +3,296 KB; 900 more: +80 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +3,344 KB",
+   "held_100_footprint": 3424256,
+   "held_100_rss": 6701056,
+   "growth_100": 3375104,
+   "growth_next_900": 81920,
+   "still_mapped": 100
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with the plugin source built as a static library (-build-mode:static -no-entry-point): ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library (-build-mode:dll) linked at build time: ok a C program got 105"
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "odin -target:freestanding_wasm32, on its own: `wasm-ld` is needed to link for freestanding_wasm32, but it is not on your PATH  Install it with `brew install lld`  Download: https://github.com/llvm/llvm-project/releases"
+  },
+  "wasm_zigld": {
+   "status": "works",
+   "evidence": "the same command with the linker of the Zig toolchain in the place of wasm-ld: ok node called the 943 byte module and got 105"
+  },
+  "alt_unload_no_thread_local": {
+   "status": "works",
+   "evidence": "alpha_v1 built with -no-thread-local: ok 0 of 100 plugin files still mapped after 1000 load/unload cycles"
+  },
+  "alt_reload_without_copy": {
+   "status": "fails",
+   "evidence": "default build, replaced by rename and loaded from its own path instead of a private copy: expected 9 after the replacement, the host printed: load alpha|tick alpha=105|ready|load alpha"
+  },
+  "alt_reload_without_copy_no_thread_local": {
+   "status": "works",
+   "evidence": "the same with -no-thread-local: ok the new version answered 9"
+  },
+  "alt_panic_hook": {
+   "status": "works",
+   "evidence": "Odin calling convention, the host sets context.assertion_failure_proc and ends the thread that called the plugin (what the plugin held is not released): ok the host goes on after: Bounds check failed: 3 is out of range 0..<3"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "a plugin that calls os.read_entire_file on /etc/shells: not stopped, it read 189 bytes"
+  }
+ }
+}

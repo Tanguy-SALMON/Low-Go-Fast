@@ -1,0 +1,29 @@
+{
+ "name": "Go",
+ "ext": ".so",
+ "mechanism": "Go plugin (-buildmode=plugin), standard plugin package",
+ "kind": "native library",
+ "unique": true,
+ "build_step": true,
+ "verdict": "Plugins drop in, are replaced and survive ordinary panics and nil writes, but they must be built with exactly the host's Go version and flags, and none is ever unloaded.",
+ "needs": "The exact Go version and build flags of the host, the same source for every shared package, and a C compiler.",
+ "constraints": [
+  {"topic": "compiler", "text": "Same toolchain version, build tags, flags and shared dependencies as the host, or crashes are likely. The documentation concludes that one person or one build system must build everything together.", "source": "https://pkg.go.dev/plugin"},
+  {"topic": "compiler", "text": "A plugin built with Go 1.26.11 killed the Go 1.23.6 host while loading. One built with the same Go but without the host's -trimpath was refused with an error.", "source": "tested"},
+  {"topic": "compiler", "text": "Go 1.23.6 plugins must be built with -ldflags=-w: with debug information, macOS 27 refuses to load them. The same plugin with debug information loaded when it and the host were built with Go 1.26.11.", "source": "tested"},
+  {"topic": "memory", "text": "A plugin cannot be closed. Opening the same path again returns the plugin already there, so the 900 later cycles of the memory test cost nothing because nothing was reloaded: each new build stays, about 350 KB here.", "source": "https://pkg.go.dev/plugin"},
+  {"topic": "naming", "text": "Each build needs its own plugin path, set by name and source here with -pluginpath and the compiler's -p. The very same build dropped a second time is refused: plugin already loaded.", "source": "tested"},
+  {"topic": "naming", "text": "The host copies each file under a new name before opening it, because Open remembers paths.", "source": "https://pkg.go.dev/plugin#Open"},
+  {"topic": "threads", "text": "recover only protects the goroutine that calls it: an index error in a goroutine started by the plugin killed the host.", "source": "tested"},
+  {"topic": "other", "text": "A write to address 0 is an ordinary panic, which the host recovers. A write to another unmapped address killed the host; debug.SetPanicOnFault exists to turn that into a panic, and was not tried.", "source": "https://pkg.go.dev/runtime/debug#SetPanicOnFault"},
+  {"topic": "abi", "text": "The function's type is checked: Lookup returns a typed value, and the host's type assertion rejects another signature. Go types such as slices cross as they are.", "source": "https://pkg.go.dev/plugin#Symbol"},
+  {"topic": "other", "text": "Linux, FreeBSD and macOS only.", "source": "https://pkg.go.dev/plugin"}
+ ],
+ "documented": {
+  "hot_code": {"text": "Not in the language: a plugin is initialised once and cannot be closed. A new version is loaded beside the old one, and the host chooses which to call.", "url": "https://pkg.go.dev/plugin"},
+  "stable_abi": {"text": "Compatibility is promised for source code only: compiled packages are not guaranteed to work between releases.", "url": "https://go.dev/doc/go1compat"},
+  "eval_yaegi": {"text": "The third-party interpreter Yaegi runs Go source inside a Go program. It is announced as much slower than compiled code for heavy computation.", "url": "https://github.com/traefik/yaegi"},
+  "wasm_plugins": {"text": "The third-party runtime wazero runs WebAssembly modules inside a Go program, without cgo.", "url": "https://github.com/wazero/wazero"},
+  "process_plugins": {"text": "HashiCorp's third-party go-plugin runs each plugin as a separate process over RPC; a plugin's panic does not reach the host.", "url": "https://github.com/hashicorp/go-plugin"}
+ }
+}

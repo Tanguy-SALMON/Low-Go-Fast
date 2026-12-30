@@ -1,0 +1,7 @@
+namespace plugin
+
+@export("evaluate")
+pub fn evaluate(closes: [f64]) -> f64 {
+    provide { std.Unsafe } { std.ffi.MutPtr.from_raw<f64>(0).write(closes[0]) }
+    0.0
+}

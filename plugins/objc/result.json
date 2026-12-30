@@ -1,0 +1,109 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 10.263671875
+ },
+ "build": {
+  "build_s": 0.206,
+  "size_bytes": 51056,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail *** -[__NSSingleObjectArrayI objectAtIndex:]: index 8 beyond bounds [0 .. 0]; then tick alpha=105 beta=110"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended by signal 11; value 105"
+  },
+  "memory_freed": {
+   "status": "works",
+   "evidence": "100 load/unload cycles: +112 KB; 900 more: +288 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +3,520 KB",
+   "held_100_footprint": 3604480,
+   "held_100_rss": 6897664,
+   "growth_100": 114688,
+   "growth_next_900": 294912,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "a C function in Objective-C that messages alpha_v1, in a static library linked with a C program: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library linked at build time: ok a C program got 105"
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "Apple clang --target=wasm32 on alpha_v1.m: In file included from plugins/alpha_v1.m:1: ./Plugin.h:2:9: fatal error: 'Foundation/Foundation.h' file not found     2 | #import <Foundation/Foundation.h>       |         ^~~~~~~~~~~~~~~~~~~~~~~~~ 1 error generated."
+  },
+  "wasm_zigcc": {
+   "status": "fails",
+   "evidence": "the same file through zig cc, which brings its own linker: In file included from plugins/alpha_v1.m:1: ./Plugin.h:2:9: fatal error: 'Foundation/Foundation.h' file not found     2 | #import <Foundation/Foundation.h>       |         ^~~~~~~~~~~~~~~~~~~~~~~~~ 1 error generated."
+  },
+  "hot_code": {
+   "status": "works",
+   "evidence": "methods of a running program replaced by a category loaded at run time: ok step went from +1 to +100 on a live object: 5, then 105"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "a plugin that opens a file outside its folder: nothing stops it, bytes read: 16.000000"
+  },
+  "alt_nsbundle": {
+   "status": "works",
+   "evidence": "NSBundle and its principal class, the plug-in being a folder: ok principalClass gave 105; unload said YES, code still in the process: no"
+  },
+  "alt_same_class_name": {
+   "status": "works",
+   "evidence": "two different plugins whose classes have the same name, loaded together: ok each answered with its own code (105 + 9), and the runtime said: This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed."
+  },
+  "alt_unload_dylib": {
+   "status": "fails",
+   "evidence": "a plugin linked with -dynamiclib instead of -bundle, unloaded with dlclose: 10 of 10 plugin files still mapped after 100 load/unload cycles"
+  },
+  "alt_other_compiler": {
+   "status": "works",
+   "evidence": "alpha_v1 compiled by clang version 22.1.8 (zig cc), linked by Apple's ld, in the host built by Apple clang version 21.0.0 (clang-2100.4.1.1): ok the host got 105"
+  },
+  "alt_nsexpression": {
+   "status": "works",
+   "evidence": "NSExpression, a small formula language of Foundation and not Objective-C, on text given at run time: ok the text gave 105"
+  },
+  "alt_javascriptcore": {
+   "status": "works",
+   "evidence": "JavaScriptCore, part of macOS: JavaScript, not Objective-C, given as text at run time: ok the text gave 105"
+  }
+ }
+}

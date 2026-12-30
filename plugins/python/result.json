@@ -1,0 +1,101 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 10.44140625
+ },
+ "build": {
+  "build_s": 0.01,
+  "size_bytes": 81,
+  "build_step": false
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail IndexError: list index out of range; then tick alpha=105 beta=110"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended by signal 11; value 105"
+  },
+  "memory_freed": {
+   "status": "works",
+   "evidence": "100 load/unload cycles: +16 KB; 900 more: +32 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +528 KB",
+   "held_100_footprint": 540672,
+   "held_100_rss": 589824,
+   "growth_100": 16384,
+   "growth_next_900": 32768,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "hot_code": {
+   "status": "works",
+   "evidence": "importlib.reload while a thread is inside the module: ok the running loop went from 105 to 9 after 50 calls and its count went on to 400; a reference taken before the reload still gives 105"
+  },
+  "c_export": {
+   "status": "works",
+   "evidence": "C program with the interpreter embedded (libpython3.15.a, 20 lines of glue), alpha_v1.py read at run time: ok a C program got 105"
+  },
+  "library": {
+   "status": "fails",
+   "evidence": "the only compiler Python ships, py_compile, makes bytecode that a C linker refuses: ld: unknown file type in 'alpha.pyc' clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+  },
+  "eval": {
+   "status": "works",
+   "evidence": "exec of source text: ok exec of a string defined evaluate, which gave 105"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "exec without builtins, then an audit hook: the plugin read the file. no builtins, open() -> NameError; no builtins, object graph -> secret; audit hook, open() -> PermissionError; audit hook, hook switched off by the plugin -> secret"
+  },
+  "alt_interpreters": {
+   "status": "works",
+   "evidence": "one interpreter per plugin (concurrent.interpreters): ok fail raised IndexError in its own interpreter, then alpha gave 105; 1 interpreter left after close()"
+  },
+  "alt_interpreters_fault": {
+   "status": "fails",
+   "evidence": "the fault plugin in its own interpreter, same process: host ended with status 139"
+  },
+  "alt_bytecode": {
+   "status": "works",
+   "evidence": ".pyc dropped without its source, same Python: ok the .pyc alone gave 105"
+  },
+  "alt_bytecode_other_version": {
+   "status": "fails",
+   "evidence": ".pyc built by Python 3.9.6 and loaded by Python 3.15.3: ImportError: bad magic number in 'p': b'a\\r\\r\\n'"
+  }
+ }
+}

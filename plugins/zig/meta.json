@@ -1,0 +1,24 @@
+{
+ "name": "Zig",
+ "ext": ".dylib",
+ "mechanism": "C dynamic library, std.DynLib (dlopen)",
+ "kind": "native library",
+ "build_step": true,
+ "verdict": "As simple as C to load, replace and remove, but a panic in a plugin kills the host, and with the default options macOS never unloads a plugin that keeps the safety checks; one build flag fixes that.",
+ "needs": "The zig compiler, a single download, for the same processor.",
+ "constraints": [
+  {"topic": "memory", "text": "The standard panic handler has a thread-local variable, and macOS never unloads a library that has one (man 3 dlclose). In safe and debug modes every replaced version therefore stays in memory.", "source": "https://codeberg.org/ziglang/zig/raw/tag/0.17.1/lib/std/debug.zig"},
+  {"topic": "memory", "text": "Built with -fsingle-threaded, the same safe plugin is really unloaded. The fast and small modes unload too, but turn the safety checks off.", "source": "tested"},
+  {"topic": "threads", "text": "-fsingle-threaded makes thread-local variables ordinary ones and std.Mutex a no-op: such a plugin must not be called from several threads at once if it relies on them.", "source": "https://ziglang.org/documentation/0.17.1/#Single-Threaded-Builds"},
+  {"topic": "naming", "text": "The host must load a copy under a new name: loaded from its own path, a replaced plugin with safety checks keeps answering with the old version, without any error.", "source": "tested"},
+  {"topic": "other", "text": "macOS checks each new file at its first load: about 47 ms on the M5 for every fresh copy, the same for a copied C library, against 0.1 ms for a file it has already seen. Load times with a copy are mostly that.", "source": "tested"},
+  {"topic": "other", "text": "A panic cannot be caught: the handler never returns. An ordinary Zig error can be handled, but only inside the plugin, since a C function returns no error union.", "source": "https://ziglang.org/documentation/0.17.1/#Panic-Handler"},
+  {"topic": "abi", "text": "The shared function is an export fn with C types. Ordinary structs have no guaranteed field order or size; extern struct has the C layout.", "source": "https://ziglang.org/documentation/0.17.1/#extern-struct"},
+  {"topic": "compiler", "text": "Without -mcpu, Zig builds for the processor of the Mac that compiles; a plugin meant for other Macs must name the oldest one, here apple_m1.", "source": "https://ziglang.org/documentation/0.17.1/#Targets"},
+  {"topic": "other", "text": "std.DynLib reports every dlopen failure as FileNotFound, even for a file that exists and is not a library. It has no Windows support since 0.16.", "source": "https://codeberg.org/ziglang/zig/raw/tag/0.17.1/lib/std/dynamic_library.zig"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "Not for Zig's own types. Exported functions follow the C ABI, which does not depend on the Zig version; a plugin built by another Zig version was not run.", "url": "https://ziglang.org/documentation/0.17.1/#Exporting-a-C-Library"},
+  "hot_code": {"text": "The release notes describe incremental compilation (-fincremental --watch) as a fast rebuild of the files, mostly for x86_64 Linux so far; they announce no replacement of code in a running program.", "url": "https://ziglang.org/download/0.17.0/release-notes.html#Incremental-Compilation"}
+ }
+}

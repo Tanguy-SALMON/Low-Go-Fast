@@ -1,0 +1,105 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 7.92138671875
+ },
+ "build": {
+  "build_s": 0.317,
+  "size_bytes": 35496,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail IndexDefect: index 8 not in 0 .. 7; then tick alpha=105 beta=110"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105 | ready | load fault | SIGSEGV: Illegal storage access. (Attempt to read from nil?)"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended by signal 11; value 105"
+  },
+  "memory_freed": {
+   "status": "works",
+   "evidence": "100 load/unload cycles: +16 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +3,312 KB",
+   "held_100_footprint": 3391488,
+   "held_100_rss": 6684672,
+   "growth_100": 16384,
+   "growth_next_900": 0,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with the plugin source built as a static library, after NimMain(): ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library with its own runtime, linked at build time: ok a C program got 105"
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "nim c -d:emscripten --cpu:wasm32, the configuration Nim ships: /bin/sh: emcc: command not found /bin/sh: emcc: command not found /bin/sh: emcc: command not found /bin/sh: emcc: command not found Error: execution of an external compiler program 'emcc -c   -w -ferror-limit=3 -fno-strict-aliasing -pthread -O3   -I~/.local/nim/lib -I~/CompilePlayGround/BenchLanguages/plugins/nim/"
+  },
+  "wasm_zigcc": {
+   "status": "works",
+   "evidence": "the same file with zig cc as the C compiler of Nim, target wasm32-wasi: ok node called the 340 byte module and got 105"
+  },
+  "hot_code": {
+   "status": "works",
+   "evidence": "module rebuilt with --hotCodeReloading:on while the program runs, then performCodeReload(): ok running program now says 'v2 call 3'"
+  },
+  "eval": {
+   "status": "works",
+   "evidence": "alpha_v1.nim read as text and run by the Nim VM inside the process; the program embeds the compiler as a library: ok 8183 KB program got 105"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "plugin calling readFile: the plugin read a 7 byte file the host never gave it"
+  },
+  "alt_vm_sandbox": {
+   "status": "fails",
+   "evidence": "the same question for source run by the embedded VM: staticRead inside the VM returned the file: value 7.0"
+  },
+  "alt_own_runtime_error": {
+   "status": "fails",
+   "evidence": "fail.nim built without -d:useNimRtl, so with its own copy of the runtime: the exception never reached the host, which read the value 0"
+  },
+  "alt_threadvar_replace": {
+   "status": "fails",
+   "evidence": "plugin with a {.threadvar.} of its own, replaced under the same name: file replaced, host still runs the old code: load x|tick x=1|load x|"
+  },
+  "alt_segfaults_module": {
+   "status": "fails",
+   "evidence": "host built with std/segfaults, the module that turns a fault into NilAccessDefect: no error line, host ended with status 1: load x|"
+  }
+ }
+}

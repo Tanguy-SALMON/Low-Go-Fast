@@ -2,6 +2,12 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.12.0 (30 December 2026)
+
+- New page, Plugins: which language can load, reload and remove plugins while the application runs, feature by feature; the same list on each language page.
+- "Clean build" is explained in plain words.
+- V, Swift, Lisp and Blood: plugin test not finished yet.
+
 ## 1.11.4 (30 December 2026)
 
 - The logo and the site name lead home; on a language page the browser's Back button returns to the previous language.

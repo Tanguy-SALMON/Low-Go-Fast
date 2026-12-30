@@ -1,0 +1,186 @@
+# Plugin host in Kujo: a plugin is a source file, imported at run time. Contract and modes: ../SPEC.md
+closes := [100.0, 102.0, 101.0, 105.0, 107.0, 106.0, 110.0, 109.0]
+slot := env("SLOT")
+
+# An import names its module in the source, so every plugin goes through one file, slot.kujo.
+# Kujo evaluates a module again when its file has changed since the last import.
+func load(text) {
+    write_file(slot, text, true)
+    from slot import evaluate
+    return evaluate
+}
+
+func reason(err) { return replace(to_string(err.message), "\n", " ") }
+
+func list_plugins(dir) {
+    return sort(filter(list_dir(dir), func (f) { return ends_with(f, ".kujo") && !starts_with(f, ".") }))
+}
+
+func watch(dir) {
+    mut texts := {}
+    mut plugins := {}
+    mut last := ""
+    mut first := true
+    loop {
+        mut names := []
+        for file in list_plugins(dir) {
+            name := substring(file, 0, len(file) - 5)
+            # Kujo gives no inode and the date in whole seconds only: the contents are compared instead
+            mut text := null
+            # lossy: a file that is not UTF-8 must end in loadfail or load, not be skipped in silence
+            try { text = read_file_lossy(path_join(dir, file)) } except err { continue }
+            names = push(names, name)
+            if has_key(texts, name) && texts[name] == text { continue }
+            texts[name] = text
+            if has_key(plugins, name) { plugins = remove(plugins, name)[0] }
+            try {
+                plugins[name] = load(text)
+                print("load " + name)
+            } except err { print("loadfail " + name + " " + reason(err)) }
+        }
+        for name in keys(texts) {
+            if !contains(names, name) {
+                texts = remove(texts, name)[0]
+                if has_key(plugins, name) { plugins = remove(plugins, name)[0] }
+                print("unload " + name)
+            }
+        }
+        mut line := "tick"
+        for name in sort(keys(plugins)) {
+            evaluate := plugins[name]
+            try { line = line + " " + name + "=" + to_string(evaluate(closes)) } except err {
+                print("error " + name + " " + reason(err))
+                plugins = remove(plugins, name)[0]
+            }
+        }
+        if line != last { print(line) }
+        last = line
+        if first { print("ready") }
+        first = false
+        sleep(50)
+    }
+}
+
+# No collector to call: Kujo counts references, and an unloaded plugin is freed at once.
+func mark(label) {
+    print("mark " + label)
+    input()
+}
+
+func read_fleet(dir) { return map(list_plugins(dir), func (f) { return read_file(path_join(dir, f)) }) }
+
+func once(text) {
+    evaluate := load(text)
+    return evaluate(closes)
+}
+
+func cycles(dir) {
+    fleet := read_fleet(dir)
+    mut sum := 0.0
+    for i in 10 { sum += once(fleet[0]) }
+    mark("warm")
+    for text in fleet { sum += once(text) }
+    mark("c100")
+    for i in 9 { for text in fleet { sum += once(text) } }
+    mark("c1000")
+    print("sum " + to_string(sum))
+}
+
+func many(dir) {
+    fleet := read_fleet(dir)
+    mut kept := []
+    mut sum := 0.0
+    mark("empty")
+    for text in fleet {
+        evaluate := load(text)
+        kept = push(kept, evaluate)
+        sum += evaluate(closes)
+    }
+    mark("loaded")
+    print("sum " + to_string(sum))
+}
+
+func first_static(closes) { return closes[0] }
+
+func median(times) { return sort(times)[to_int(len(times) / 2)] }
+
+func per_call(f) {
+    mut data := closes
+    mut best := 1000000000000.0
+    mut sum := 0.0
+    mut v := 0.0
+    for rep in 5 {
+        mut n := 0
+        mut t := 0.0
+        t0 := time_ns()
+        while t < 100000000.0 {
+            for i in 10000 {
+                data[0] = i
+                v = f(data)
+                sum += v
+            }
+            n += 10000
+            t = time_ns() - t0
+        }
+        if t / n < best { best = t / n }
+    }
+    if sum < 0 { print("unused " + to_string(sum)) }
+    return best
+}
+
+func bench(dir, path) {
+    mut times := []
+    for file in list_plugins(dir) {
+        t0 := time_ns()
+        evaluate := load(read_file(path_join(dir, file)))
+        v := evaluate(closes)
+        times = push(times, (time_ns() - t0) / 1000.0)
+    }
+    print("load_us " + format_fixed(median(times), 3))
+    print("static_ns " + format_fixed(per_call(first_static), 3))
+    print("call_ns " + format_fixed(per_call(load(read_file(path))), 3))
+}
+
+# The child runs in a language task, because spawn_process only returns when the child ends.
+func start(exe) {
+    port := random_int(20000, 60000)
+    listener := tcp_listen("127.0.0.1", port)
+    task := spawn_task(func () { return spawn_process([exe, to_string(port)], {"timeout_ms": 600000}) })
+    return [tcp_accept(listener), task]
+}
+
+func ask(socket) {
+    tcp_send(socket, join(map(closes, func (c) { return to_string(c) }), " ") + "\n")
+    mut line := tcp_receive(socket, 256)
+    while line != "" && !ends_with(line, "\n") { line = line + tcp_receive(socket, 256) }
+    return trim(line)
+}
+
+func proc(good_exe, bad_exe) {
+    good := start(good_exe)
+    print("value " + ask(good[0]))
+    mut times := []
+    for i in 2000 {
+        t0 := time_ns()
+        ask(good[0])
+        times = push(times, (time_ns() - t0) / 1000.0)
+    }
+    print("proc_us " + format_fixed(median(times), 3))
+    bad := start(bad_exe)
+    mut answer := ""
+    try { answer = ask(bad[0]) } except err { answer = "" }
+    if answer == "" {
+        ended := await await_task(bad[1])
+        print("survived child ended with status " + to_string(ended.exitcode))
+    }
+    print("value " + ask(good[0]))
+    tcp_close(good[0])
+}
+
+argv := args()
+mode := argv[0]
+if mode == "watch" { watch(argv[1]) }
+if mode == "cycles" { cycles(argv[1]) }
+if mode == "many" { many(argv[1]) }
+if mode == "bench" { bench(argv[1], argv[2]) }
+if mode == "proc" { proc(argv[1], argv[2]) }

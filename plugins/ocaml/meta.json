@@ -1,0 +1,25 @@
+{
+ "name": "OCaml",
+ "ext": ".cmxs",
+ "mechanism": "native plugin (.cmxs), Dynlink.loadfile_private",
+ "kind": "native library",
+ "unique": false,
+ "build_step": true,
+ "verdict": "Drop, replace and remove work, the contract is type-checked at load time and an exception does not stop the host; but a loaded plugin is never unloaded, so every replacement costs memory.",
+ "needs": "The same OCaml release as the host, and the compiled interface contract.cmi.",
+ "constraints": [
+  {"topic": "compiler", "text": "Host and plugin must have been compiled against the same interfaces for the modules they share, the standard library included.", "source": "https://ocaml.org/manual/5.5/libdynlink.html"},
+  {"topic": "abi", "text": "A plugin built against a changed contract is refused with a clear message instead of being called wrongly.", "source": "tested"},
+  {"topic": "abi", "text": "Hide the .cmx files of the host when building plugins: otherwise they also depend on how its modules are implemented, not only on their interface. Here the contract is compiled with -opaque and only contract.cmi is given.", "source": "https://ocaml.org/manual/5.5/libdynlink.html"},
+  {"topic": "memory", "text": "Compilation units loaded dynamically cannot be unloaded: removing a plugin only stops calling it, its file stays mapped.", "source": "https://ocaml.org/manual/5.5/api/Dynlink.html"},
+  {"topic": "naming", "text": "Two plugins may have the same module name only with loadfile_private; with loadfile the second one is refused.", "source": "https://ocaml.org/manual/5.5/api/Dynlink.html"},
+  {"topic": "naming", "text": "The host copies each file under a unique name before loading it: loaded again from the same path, a replaced file silently gives the old code.", "source": "tested"},
+  {"topic": "other", "text": "No function can be looked up by name: the plugin must register it with the host when it is loaded.", "source": "https://ocaml.org/manual/5.5/api/Dynlink.html"},
+  {"topic": "other", "text": "The host must be linked with -linkall, or plugins only find the standard modules the host itself uses.", "source": "https://ocaml.org/manual/5.5/libdynlink.html"},
+  {"topic": "other", "text": "Dynlink.allow_only restricts what a plugin can reach, but in native code a plugin that declares C functions itself gets around it. In 5.5.2 the restriction is also silently lost when it is the very first call made to Dynlink.", "source": "tested"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "Not promised: loading checks that program and plugin were compiled against the same interfaces, and these include the standard library's. Only 5.5.2 was available, so no second version was tried.", "url": "https://ocaml.org/manual/5.5/libdynlink.html"},
+  "wasm": {"text": "Not by ocamlopt; a separate compiler, wasm_of_ocaml, turns OCaml bytecode into WebAssembly for engines with the GC, tail-call and exception extensions. It was not installed here, so it was not run.", "url": "https://github.com/ocsigen/js_of_ocaml/blob/master/README_wasm_of_ocaml.md"}
+ }
+}

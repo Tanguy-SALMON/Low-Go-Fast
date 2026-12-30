@@ -1,0 +1,62 @@
+{
+ "name": "Blood",
+ "ext": ".dylib",
+ "mechanism": "shared library (blood build --emit cdylib), dlopen",
+ "kind": "native library",
+ "build_step": true,
+ "verdict": "A plugin is one short Blood function with the plain C signature, and an ordinary Blood error or a null write inside it comes back to the host as an error; but macOS never unloads it, and any other bad address kills the host.",
+ "needs": "The blood compiler, Clang 16 or later, and a five-line package.blood beside the source.",
+ "constraints": [
+  {
+   "topic": "compiler",
+   "text": "Host and plugin only share a C function signature; a C program calls the same plugin. The test used one compiler version, 0.0.22, for both sides.",
+   "source": "tested"
+  },
+  {
+   "topic": "compiler",
+   "text": "Blood is pre-alpha: no backward compatibility before 1.0, so a plugin's source may need changes for the next compiler.",
+   "source": "https://github.com/anomalyco/blood/releases/tag/v0.0.22"
+  },
+  {
+   "topic": "abi",
+   "text": "An exported function cannot be generic nor declare failures. When it traps it returns zero, and the host must then ask blood_last_trap_code on the same thread.",
+   "source": "https://raw.githubusercontent.com/anomalyco/blood/v0.0.22/docs/guide/ffi.md"
+  },
+  {
+   "topic": "abi",
+   "text": "The host needs std.Unsafe and an @indirect declaration to call an address found by dlsym; only a local package with an ffi entry may have them.",
+   "source": "https://raw.githubusercontent.com/anomalyco/blood/v0.0.22/std/ffi/cfn.blood"
+  },
+  {
+   "topic": "memory",
+   "text": "A write to address 0 is stopped by a check in std.ffi, not by the processor. The same write to address 8 ended the host with SIGSEGV.",
+   "source": "tested"
+  },
+  {
+   "topic": "memory",
+   "text": "Each plugin carries its own Blood runtime with thread-local variables, and macOS keeps such a library mapped after dlclose: every version ever loaded stays in memory.",
+   "source": "tested"
+  },
+  {
+   "topic": "naming",
+   "text": "The host copies each file under a new name before loading it: dlopen on a path already loaded answers with the old version.",
+   "source": "tested"
+  },
+  {
+   "topic": "naming",
+   "text": "The exported symbol must be listed in package.blood, under ffi symbols.",
+   "source": "https://raw.githubusercontent.com/anomalyco/blood/v0.0.22/docs/guide/ffi.md"
+  },
+  {
+   "topic": "other",
+   "text": "Capabilities (caps) are checked when the plugin is built, from its author's manifest. The host cannot see or limit them in a finished library.",
+   "source": "tested"
+  }
+ ],
+ "documented": {
+  "stable_abi": {
+   "text": "No promise found for libraries built with --emit cdylib beyond the C signature. For hot-reload images (--emit dylib), the 0.0.27 notes say to rebuild host and plugins together.",
+   "url": "https://blood-lang.org/changelog.html"
+  }
+ }
+}

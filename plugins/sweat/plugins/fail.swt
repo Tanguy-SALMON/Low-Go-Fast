@@ -1,0 +1,4 @@
+export "C" fn evaluate(closes: RawPtr, count: Int) unsafe -> F64 {
+  let two = [1.0, 2.0]
+  two[count]
+}

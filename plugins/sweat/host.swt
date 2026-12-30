@@ -1,0 +1,231 @@
+// Plugin host in Sweat: std.ffi.DynLib (dlopen), no plugin-side registration. Contract and modes: ../SPEC.md
+use std.collections (sort_unstable)
+use std.env (args)
+use std.ffi (DynLib, null_ptr)
+use std.fs (read_dir, stat_identity)
+use std.io (println, read_line, read_line_fd)
+use std.math (fmt_f64, parse_f64)
+use std.mem (replace)
+use std.proc (Child, Command, exit, ignore_sigpipe)
+use std.rt (addr_of, c_call_f64, to_f64, to_int)
+use std.time (monotonic_ns, sleep_ms)
+
+struct Plugin {
+  name: String
+  stamp: String // device, inode, size, mtime
+  code: RawPtr
+  lib: Option[DynLib] // none when loading failed; dropping it is dlclose
+}
+
+fn series() -> List[F64] {
+  var closes: List[F64] = List.empty()
+  for v in [100.0, 102.0, 101.0, 105.0, 107.0, 106.0, 110.0, 109.0] { closes.push(v) }
+  closes
+}
+
+fn listing(dir: String) io -> List[String] {
+  var files: List[String] = List.empty()
+  let all = read_dir(dir) else { return files }
+  for f in all { if f.ends_with(".dylib") && !f.starts_with(".") { files.push(f) } }
+  sort_unstable(inout files)
+  files
+}
+
+fn load(inout p: Plugin, path: String) unsafe io fails IoError -> Unit {
+  let lib = DynLib.open(path)?
+  p.code = lib.sym("evaluate")?
+  let _ = replace(inout p.lib, Option.some(lib))
+}
+
+fn find(ref plugins: List[Plugin], name: String) -> Option[USize] {
+  for i in 0usize..plugins.len() { if plugins[i].name == name { return Option.some(i) } }
+  Option.none
+}
+
+fn watch(dir: String) unsafe io -> Unit {
+  let closes = series()
+  var plugins: List[Plugin] = List.empty()
+  var last = ""
+  var first = true
+  while true {
+    let files = listing(dir)
+    for file in files {
+      let name = file.slice(0usize, file.len() - 6usize)
+      let path = dir + "/" + file
+      let stamp = stat_identity(path) else { continue }
+      if find(plugins, name).is_none() { plugins.push(Plugin(name: name, stamp: "", code: null_ptr(), lib: Option.none)) }
+      let i = find(plugins, name) else { continue }
+      if plugins[i].stamp == stamp { continue }
+      plugins[i].stamp = stamp
+      let _ = replace(inout plugins[i].lib, Option.none) // the old library is closed before the new one opens
+      match load(inout plugins[i], path) {
+        .ok(_) { println("load {name}") }
+        .err(e) { println("loadfail {name} {e.message}") }
+      }
+    }
+    var k = plugins.len()
+    while k > 0usize {
+      k -= 1usize
+      var here = false
+      for file in files { if file == plugins[k].name + ".dylib" { here = true } }
+      if here { continue }
+      println("unload {plugins[k].name}")
+      let tail = plugins.pop() else { break } // a list of resources has no remove: the last one takes the place
+      if k < plugins.len() { let _ = replace(inout plugins[k], tail) }
+    }
+    var line = "tick"
+    for file in files {
+      let i = find(plugins, file.slice(0usize, file.len() - 6usize)) else { continue }
+      if plugins[i].lib.is_some() {
+        let v = c_call_f64(plugins[i].code, addr_of(closes[0usize]), 8)
+        line = line + " " + plugins[i].name + "=" + String.from_f64_shortest(v)
+      }
+    }
+    if line != last { println(line); last = line }
+    if first { println("ready"); first = false }
+    sleep_ms(50u64)
+  }
+}
+
+fn mark(label: String) io -> Unit {
+  println("mark {label}")
+  let line = read_line() else Option.none
+  if line.is_none() { exit(1i32) }
+}
+
+fn open(path: String) unsafe io -> Plugin {
+  var p = Plugin(name: path, stamp: "", code: null_ptr(), lib: Option.none)
+  match load(inout p, path) {
+    .ok(_) {}
+    .err(e) { println("loadfail {path} {e.message}"); exit(1i32) }
+  }
+  p
+}
+
+fn once(path: String, ref closes: List[F64]) unsafe io -> F64 {
+  let p = open(path)
+  c_call_f64(p.code, addr_of(closes[0usize]), 8)
+}
+
+fn cycles(dir: String) unsafe io -> Unit {
+  let files = listing(dir)
+  let closes = series()
+  var sum = 0.0
+  for _ in 10 { sum += once(dir + "/" + files[0usize], closes) }
+  mark("warm")
+  for f in files { sum += once(dir + "/" + f, closes) }
+  mark("c100")
+  for _ in 9 { for f in files { sum += once(dir + "/" + f, closes) } }
+  mark("c1000")
+  println("sum {fmt_f64(sum, 6)}")
+}
+
+fn many(dir: String) unsafe io -> Unit {
+  let files = listing(dir)
+  let closes = series()
+  var held: List[Plugin] = List.empty()
+  var sum = 0.0
+  mark("empty")
+  for f in files {
+    let p = open(dir + "/" + f)
+    sum += c_call_f64(p.code, addr_of(closes[0usize]), 8)
+    held.push(p)
+  }
+  mark("loaded")
+  println("sum {fmt_f64(sum, 6)}")
+}
+
+@inline(never)
+fn first_static(closes: RawPtr, _count: Int) unsafe -> F64 { std.rt.f64_from_bits(std.rt.load_u64(closes, 0usize)) }
+
+fn median(inout t: List[U64]) -> F64 { sort_unstable(inout t); to_f64(to_int(t[t.len() / 2usize])) / 1000.0 }
+
+// best of 5 loops of at least 100 ms, ns per call; the two loops differ only by the call
+fn per_call(code: RawPtr, through: Bool, inout sink: F64) unsafe io -> F64 {
+  var closes = [100.0, 102.0, 101.0, 105.0, 107.0, 106.0, 110.0, 109.0] // a List would check its uniqueness at each write
+  var best = 1.0e18
+  var sum = 0.0
+  for _ in 5 {
+    var n = 0
+    var spent = 0
+    let t0 = monotonic_ns()
+    while spent < 100000000 {
+      if through { for i in 1000000 { closes[0usize] = to_f64(i); sum += c_call_f64(code, addr_of(closes[0usize]), 8) } }
+      else { for i in 1000000 { closes[0usize] = to_f64(i); sum += first_static(addr_of(closes[0usize]), 8) } }
+      n += 1000000
+      spent = to_int(monotonic_ns() - t0)
+    }
+    let v = to_f64(spent) / to_f64(n)
+    if v < best { best = v }
+  }
+  sink += sum
+  best
+}
+
+fn bench(dir: String, first: String) unsafe io -> Unit {
+  let closes = series()
+  var sink = 0.0
+  var t: List[U64] = List.empty()
+  for f in listing(dir) {
+    let path = dir + "/" + f
+    let t0 = monotonic_ns()
+    let p = open(path)
+    sink += c_call_f64(p.code, addr_of(closes[0usize]), 8)
+    t.push(monotonic_ns() - t0)
+  }
+  println("load_us {fmt_f64(median(inout t), 3)}")
+  let p = open(first)
+  println("static_ns {fmt_f64(per_call(p.code, false, inout sink), 3)}")
+  println("call_ns {fmt_f64(per_call(p.code, true, inout sink), 3)}")
+  if sink == 0.5 { println("never") } // the sum is used
+}
+
+fn start(exe: String) io fails IoError -> Child {
+  var command = Command.new(exe)
+  (inout command).stdin_pipe()
+  (inout command).stdout_pipe()
+  command.spawn_child()?
+}
+
+fn ask(ref child: Child) io fails IoError -> F64 {
+  var line = ""
+  for v in series() { line = line + String.from_f64_shortest(v) + " " }
+  child.write_stdin_str(line + "\n")?
+  let answer = read_line_fd(to_int(child.stdout_fd))? else { fail IoError(code: 32, message: "no answer") }
+  parse_f64(answer) else { fail IoError(code: 22, message: "not a number: " + answer) }
+}
+
+fn proc(good_exe: String, bad_exe: String) io fails IoError -> Unit {
+  ignore_sigpipe()?
+  let good = start(good_exe)?
+  println("value {String.from_f64_shortest(ask(good)?)}")
+  var t: List[U64] = List.empty()
+  for _ in 2000 {
+    let t0 = monotonic_ns()
+    let _ = ask(good)?
+    t.push(monotonic_ns() - t0)
+  }
+  println("proc_us {fmt_f64(median(inout t), 3)}")
+  var bad = start(bad_exe)?
+  match ask(bad) {
+    .ok(v) { println("the bad program answered {v}") }
+    .err(e) {
+      let status = bad.wait()?
+      println("survived {e.message}: child ended by signal {status.signal}, code {status.code}")
+    }
+  }
+  println("value {String.from_f64_shortest(ask(good)?)}")
+}
+
+fn main() unsafe io fails IoError -> Unit {
+  let a = args()
+  if a.len() < 3usize { exit(2i32) }
+  match a[1usize] {
+    "watch" { watch(a[2usize]) }
+    "cycles" { cycles(a[2usize]) }
+    "many" { many(a[2usize]) }
+    "bench" { bench(a[2usize], a[3usize]) }
+    "proc" { proc(a[2usize], a[3usize])? }
+    _ { exit(2i32) }
+  }
+}

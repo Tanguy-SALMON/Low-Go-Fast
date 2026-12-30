@@ -1,0 +1,27 @@
+{
+ "name": "Gleam",
+ "ext": ".beam",
+ "mechanism": "compiled module, code:load_binary",
+ "kind": "hot code loading",
+ "unique": true,
+ "build_step": true,
+ "verdict": "The Erlang VM loads, replaces and frees a Gleam plugin while the program runs, and an ordinary panic stays inside the plugin; but the compiler cannot check a plugin that arrives later, and nothing keeps a hostile one from stopping the VM.",
+ "needs": "The gleam program and Erlang/OTP, no newer than the one the host runs on; no source or header of the host.",
+ "constraints": [
+  {"topic": "naming", "text": "The VM knows a module by the name written in the file and holds one module per name. Gleam takes that name from the source path: src/plugin/alpha.gleam is plugin@alpha. Each plugin therefore needs its own name and its own build; renaming the .beam file is refused as badfile.", "source": "tested"},
+  {"topic": "abi", "text": "Types stop at the file: a plugin whose evaluate returns a String is loaded like any other, so the host checks the value it receives.", "source": "tested"},
+  {"topic": "other", "text": "One .beam file is one module. Whatever it imports, gleam_stdlib included, must already be in the host, otherwise the call fails with undef.", "source": "tested"},
+  {"topic": "other", "text": "Gleam has no syntax to catch a panic or to receive a raw message: the host needs a few lines of Erlang for that (host_ffi.erl), and typed declarations for the code server.", "source": "tested"},
+  {"topic": "compiler", "text": "Compiled code can be loaded on at least the two following Erlang/OTP releases, never on an earlier one.", "source": "https://www.erlang.org/doc/system/misc.html"},
+  {"topic": "memory", "text": "The VM keeps two versions of a module, current and old. Purging the old one kills the processes still running it.", "source": "https://www.erlang.org/doc/apps/kernel/code.html"},
+  {"topic": "memory", "text": "The memory of an unloaded plugin is given back to the VM, not at once to macOS: the size of the process moves by several MB either way, which fails the memory check of this test, while the VM's own count of code memory stays flat over 10,000 cycles.", "source": "tested"},
+  {"topic": "memory", "text": "Each new plugin name creates an atom, and atoms are never freed: use known names, or limit how many are accepted.", "source": "https://www.erlang.org/doc/system/secure_coding.html"},
+  {"topic": "threads", "text": "A plugin can run in its own VM process, with a time limit and a heap limit, without stopping the host.", "source": "tested"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "Promised by Erlang/OTP for the .beam format: at least two subsequent releases, not previous ones. The Gleam compiler itself only accepts libraries compiled by the same version of Gleam (compile-package --lib).", "url": "https://www.erlang.org/doc/system/misc.html"},
+  "hot_code_types": {"text": "Erlang's code reloading works, but Gleam cannot type check the upgrade, and its own OTP library is not designed for state upgrades.", "url": "https://gleam.run/frequently-asked-questions/"},
+  "sandbox": {"text": "The VM has no built-in sandbox: all loaded code is assumed to be trusted.", "url": "https://www.erlang.org/doc/system/secure_coding.html"},
+  "wasm_atomvm": {"text": "AtomVM, another VM for .beam files, runs in WebAssembly under node and in browsers. Its guide speaks of Erlang and Elixir, not of Gleam; not run here.", "url": "https://doc.atomvm.org/latest/getting-started-guide.html"}
+ }
+}

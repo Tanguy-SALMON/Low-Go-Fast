@@ -1,0 +1,89 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 50.3740234375
+ },
+ "build": {
+  "build_s": 2.752,
+  "size_bytes": 206872,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "survive_fail": {
+   "status": "fails",
+   "evidence": "host killed by SIGABRT: load alpha | tick alpha=105 | ready | load fail | thread 10004522 panic: index out of bounds: index 8, len 8 | Cannot print stack trace: stack tracing is disabled"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGABRT: load alpha | tick alpha=105 | ready | load fault | Segmentation fault at address 0x0 | Cannot print stack trace: stack tracing is disabled"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child terminated with signal ABRT; value 105"
+  },
+  "memory_freed": {
+   "status": "fails",
+   "evidence": "100 load/unload cycles: +5,072 KB; 900 more: +138,656 KB; plugin files still mapped: 1010. The same 100 plugins kept loaded: +5,504 KB",
+   "held_100_footprint": 5636168,
+   "held_100_rss": 8880128,
+   "growth_100": 5193776,
+   "growth_next_900": 141984152,
+   "still_mapped": 1010
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with the plugin source built as a static library: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library linked at build time: ok a C program got 105"
+  },
+  "wasm": {
+   "status": "works",
+   "evidence": "zig build-exe -target wasm32-freestanding, nothing else installed: ok node called the 302 byte module and got 105"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "a plugin that reads /etc/shells with std.Io: not stopped, it read 189 bytes"
+  },
+  "alt_unload_single_threaded": {
+   "status": "works",
+   "evidence": "same plugin, still with safety checks, built with -fsingle-threaded: ok 100 load/unload cycles: +272 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +5,232 KB"
+  },
+  "alt_reload_without_copy": {
+   "status": "fails",
+   "evidence": "default plugin replaced by rename, loaded from its own path instead of a copy: expected 9 after the replacement, the host printed: load alpha|tick alpha=105|ready|load alpha"
+  },
+  "alt_plugin_written_in_c": {
+   "status": "works",
+   "evidence": "the C plugin of this test, built by Apple clang, in the Zig host: ok the Zig host got 105"
+  }
+ }
+}

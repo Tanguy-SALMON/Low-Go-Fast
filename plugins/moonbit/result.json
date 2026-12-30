@@ -1,0 +1,101 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 14.28857421875
+ },
+ "build": {
+  "build_s": 0.23,
+  "size_bytes": 17784,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
+  },
+  "survive_fail": {
+   "status": "fails",
+   "evidence": "host killed by SIGABRT: load alpha | tick alpha=105 | ready | load fail"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended with status -11 (Failure: host/main.mbt:208:61-208:78@test/plugins FAILED: no answer); value 105"
+  },
+  "memory_freed": {
+   "status": "works",
+   "evidence": "100 load/unload cycles: +48 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +1,744 KB",
+   "held_100_footprint": 1785856,
+   "held_100_rss": 5062656,
+   "growth_100": 49152,
+   "growth_next_900": 0,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with the static library moon builds; it calls moonbit_init, then passes an array made by MoonBit's runtime: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "the same static library turned into a shared one by the C linker (moon itself only builds the static one): ok a C program got 105"
+  },
+  "wasm": {
+   "status": "works",
+   "evidence": "moon build --target wasm, no import needed: ok node called the 1910 byte module and got 105"
+  },
+  "wasm_gc": {
+   "status": "works",
+   "evidence": "moon build --target wasm-gc, no import needed: ok node called the 324 byte module and got 105"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "a native plugin that opens /etc/shells: not stopped, it read 189 bytes"
+  },
+  "alt_sandbox_wasm": {
+   "status": "works",
+   "evidence": "a script built to WebAssembly and run by moonrun, a separate process, under an empty permission(): ok without the policy it read 189 characters, with it: Permission denied"
+  },
+  "alt_raised_error": {
+   "status": "works",
+   "evidence": "contract changed to '-> Double raise', the plugin raises instead of panicking, host and plugin from the same compiler: ok 1000 of 1000 errors caught, the host went on; the plugin raised Failure, the host saw Failure 0 times and its own LoadError 1000 times"
+  },
+  "alt_default_allocator": {
+   "status": "fails",
+   "evidence": "alpha replaced under the same name, both versions built with moon's default allocator: the old version still answers: load alpha|tick alpha=105|ready|load alpha"
+  },
+  "alt_top_level_values": {
+   "status": "fails",
+   "evidence": "a plugin that keeps a 100 KB array in a top-level value: is it given back at unload?: peak of 112 MB after 1010 load/unload cycles, against 1 MB for alpha_v1"
+  }
+ }
+}

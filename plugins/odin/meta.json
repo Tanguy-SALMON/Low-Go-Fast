@@ -1,0 +1,21 @@
+{
+ "name": "Odin",
+ "ext": ".dylib",
+ "mechanism": "shared library (-build-mode:dll), core:dynlib",
+ "kind": "native library",
+ "build_step": true,
+ "verdict": "Loading, replacing and removing work with the standard library alone, but a plugin built with the default options is never unloaded, and one that crashes takes the host with it.",
+ "needs": "The Odin compiler and a linker (clang on macOS) for the same processor. The same compiler version as the host is only needed when the two share Odin procedures instead of C ones.",
+ "constraints": [
+  {"topic": "memory", "text": "With the default options a plugin is still mapped after dynlib.unload_library: Odin's runtime puts thread-local variables in each one. Built with -no-thread-local, all 100 are unloaded.", "source": "tested"},
+  {"topic": "naming", "text": "The host must load a private copy under a new name: loaded from its own path, a replaced plugin with the default options keeps answering with the old version, without any error. Each version stays in memory until the host ends.", "source": "tested"},
+  {"topic": "threads", "text": "-no-thread-local ignores every thread-local variable, effectively treating the plugin as single-threaded.", "source": "https://github.com/odin-lang/Odin/blob/master/src/main.cpp"},
+  {"topic": "abi", "text": "The shared procedure is proc \"c\" and @(export). It receives no context: a plugin that needs an allocator or a logger must set one itself.", "source": "https://odin-lang.org/docs/overview/"},
+  {"topic": "other", "text": "Odin has no exceptions: a failed check in a proc \"c\" stops the process. With the Odin calling convention, a host can set context.assertion_failure_proc and give up the thread that called the plugin; a write to a bad address still kills the host.", "source": "tested"},
+  {"topic": "other", "text": "Nothing checks the procedure's signature: symbol_address returns an untyped address.", "source": "https://pkg.odin-lang.org/core/dynlib/"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "Not for Odin procedures: release dev-2026-12a changed the Odin calling convention, and code built with an older compiler must be rebuilt before linking. Loading a plugin built by another compiler version was not run.", "url": "https://github.com/odin-lang/Odin/releases/tag/dev-2026-12a"},
+  "hot_code": {"text": "Not for running code: dynlib.initialize_symbols loads a new version of a library and points a struct of procedures at it and unloads the old one, which is loading a plugin by hand.", "url": "https://pkg.odin-lang.org/core/dynlib/"}
+ }
+}

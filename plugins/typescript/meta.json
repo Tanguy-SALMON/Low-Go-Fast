@@ -1,0 +1,26 @@
+{
+ "name": "TypeScript (Node.js)",
+ "ext": ".mts",
+ "mechanism": "ES module, import() with a new query at each version",
+ "kind": "scripting",
+ "unique": false,
+ "build_step": false,
+ "verdict": "The source file itself is dropped in, with no build, and ordinary errors are caught; but an ES module is never unloaded, so every replacement leaves a little memory behind.",
+ "needs": "A text editor: Node strips the types when it loads the file. tsc only to check them.",
+ "constraints": [
+  {"topic": "memory", "text": "import() has no unload: about 4 KB of heap stay for each reload of a tiny plugin. CommonJS plugins (.cts) loaded with require() are freed once their cache entry is deleted.", "source": "tested"},
+  {"topic": "naming", "text": "ES modules are cached by URL and require.cache does not reach them: the host must add a new query (?v=2) to get the new code of the same file.", "source": "https://nodejs.org/api/esm.html#urls"},
+  {"topic": "naming", "text": "A .mts file is always an ES module; what a .ts file is depends on the nearest package.json.", "source": "https://nodejs.org/api/typescript.html#determining-module-system"},
+  {"topic": "compiler", "text": "Only types that can be erased: an enum is refused at load with ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX.", "source": "tested"},
+  {"topic": "compiler", "text": "Nothing checks the types at load: a plugin whose types are wrong loads and runs.", "source": "tested"},
+  {"topic": "other", "text": "A new version of the plugin does not reload the other files it imports: they keep their old code. One plugin, one file.", "source": "tested"},
+  {"topic": "other", "text": "V8 inlines a small plugin into the loop that calls it. The benchmark turns inlining off, so call_ns is the cost of a real call, more than a hot loop pays.", "source": "tested"},
+  {"topic": "threads", "text": "In a worker thread process.abort() throws instead of ending the host, but a bad address written through node:ffi there still kills the whole process.", "source": "tested"},
+  {"topic": "other", "text": "Permission flags are a seat belt against mistakes: Node states that malicious code can bypass them.", "source": "https://nodejs.org/api/permissions.html#permissions"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "No binary interface for a TypeScript plugin, which travels as source. For native addons, a Node-API version stays available in all later Node.js versions.", "url": "https://nodejs.org/en/learn/modules/abi-stability"},
+  "c_export": {"text": "Node.js can be embedded in a C++ program through the API of node.h. Not run: the official macOS download has no library to link with.", "url": "https://nodejs.org/api/embedding.html"},
+  "wasm": {"text": "AssemblyScript, a separate language close to TypeScript, compiles to WebAssembly.", "url": "https://nodejs.org/en/learn/getting-started/nodejs-with-webassembly"}
+ }
+}

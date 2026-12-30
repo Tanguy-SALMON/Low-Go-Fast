@@ -1,0 +1,22 @@
+{
+ "name": "Nim",
+ "ext": ".dylib",
+ "mechanism": "shared library, std/dynlib, runtime shared through libnimrtl",
+ "kind": "native library",
+ "build_step": true,
+ "verdict": "A one-line export and a real unload; an ordinary error is caught by the host, a write to address 0 is not, and only if plugin and host share the nimrtl library.",
+ "needs": "Nim, a C compiler, and the host's nimrtl library at run time; built with -d:useNimRtl, and with -dead_strip on macOS.",
+ "constraints": [
+  {"topic": "abi", "text": "Every Nim library is meant to use the one runtime in nimrtl: a process must hold only one instance of the garbage collector.", "source": "https://nim-lang.org/docs/nimc.html#dll-generation"},
+  {"topic": "abi", "text": "Without -d:useNimRtl the plugin still loads and computes, but its exceptions are lost: the host reads 0 as if the call had succeeded (alt_own_runtime_error).", "source": "tested"},
+  {"topic": "compiler", "text": "nimrtl has to be compiled with the same memory management mode as the program that uses it (said of hot code reloading, which relies on the same library).", "source": "https://nim-lang.org/docs/hcr.html"},
+  {"topic": "memory", "text": "On macOS a library that holds a thread-local variable is never unloaded, and the runtime leaves unused ones in every plugin. Linked without -dead_strip, all 100 files stayed mapped and a file replaced under the same name kept running the old code.", "source": "tested"},
+  {"topic": "threads", "text": "A plugin that declares its own {.threadvar.} stays loaded even with -dead_strip: replaced under the same name, the old code keeps running without a word (alt_threadvar_replace). A new name works.", "source": "tested"},
+  {"topic": "memory", "text": "A library does not destroy its global variables: the host has to call NimDestroyGlobals before it unloads. Without that call, 20 loads of a plugin with a 1.6 MB global cost 32 MB.", "source": "https://nim-lang.org/docs/backends.html"},
+  {"topic": "threads", "text": "A thread that Nim did not start must call setupForeignThreadGc before it runs Nim code, and tearDownForeignThreadGc before it ends.", "source": "https://nim-lang.org/docs/refc.html"},
+  {"topic": "compiler", "text": "An index out of bounds is a Defect. The manual allows a build to turn it into the end of the process; here it is caught, in a -d:release build of the plugin.", "source": "https://nim-lang.org/docs/manual.html#exceptions-exception-hierarchy"},
+  {"topic": "other", "text": "std/segfaults, which should turn a fault into an exception, does not help on this Mac: the host quits with status 1. The module only raises for SEGV_MAPERR, and macOS reports a write to address 0 as SEGV_ACCERR (alt_segfaults_module).", "source": "tested"},
+  {"topic": "other", "text": "Nothing checks the function's signature: symAddr returns an untyped address that the host casts.", "source": "https://nim-lang.org/docs/dynlib.html"}
+ ],
+ "documented": {}
+}

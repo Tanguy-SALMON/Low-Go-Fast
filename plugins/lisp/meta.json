@@ -1,0 +1,27 @@
+{
+ "name": "Common Lisp",
+ "ext": ".fasl",
+ "mechanism": "compiled file, LOAD",
+ "kind": "runtime loading",
+ "unique": false,
+ "build_step": true,
+ "verdict": "Drop a compiled file and it runs as machine code, is replaced and freed properly, and even a write to address 0 comes back as an error the host can catch; but author and host need the same SBCL version, and nothing keeps a plugin away from your files.",
+ "needs": "The same version of SBCL as the host; or only a text editor, when the host loads the .lisp source instead.",
+ "constraints": [
+  {"topic": "compiler", "text": "A compiled file only loads in the SBCL version that made it: 'SBCL fasl-format is binary compatible only with the exact SBCL version it was generated with'.", "source": "https://www.sbcl.org/manual/#Fasl-Format"},
+  {"topic": "compiler", "text": "The version is written in the file and checked: with 2.6.10 put there instead of 2.6.11, the host refuses it with INVALID-FASL-VERSION and goes on. Built by a second build of the same version, made from source with other options, it loads.", "source": "tested"},
+  {"topic": "naming", "text": "A compiled file names its symbols by package, so two plugins written in the same package share their helpers. The host creates the package PLUGIN before each load and deletes it once it holds the function: 100 copies of one file, or two plugins with a helper of the same name, live side by side. A plugin that looks up a symbol by name while it runs no longer finds that package.", "source": "tested"},
+  {"topic": "memory", "text": "Nothing is unloaded by hand: when the host drops the function, the garbage collector frees its code. The test asks for a full collection before each memory reading.", "source": "tested"},
+  {"topic": "threads", "text": "Compilation and loading of compiled files cannot run in parallel: one large lock around them.", "source": "https://raw.githubusercontent.com/sbcl/sbcl/sbcl-2.6.11/doc/internals/threads.texinfo"},
+  {"topic": "other", "text": "A bad memory access becomes a MEMORY-FAULT-ERROR, but SBCL warns that 'the integrity of this image is possibly compromised' and continues 'with fingers crossed'. Run with --script, SBCL ends at the first fault instead.", "source": "tested"},
+  {"topic": "other", "text": "The host must catch SERIOUS-CONDITION, not only ERROR: endless recursion signals CONTROL-STACK-EXHAUSTED, which is not an ERROR. A plugin that calls (sb-ext:exit) still ends the host.", "source": "tested"},
+  {"topic": "other", "text": "An undefined function is only a warning when the plugin is built; the mistake shows at the first call, as UNDEFINED-FUNCTION. Redefining a function of the language is refused at build time.", "source": "tested"},
+  {"topic": "other", "text": "The host is a whole Lisp image, compiler included: an executable of 38 MB, and as much for each plugin built as a separate program.", "source": "tested"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "No: a compiled file is promised to load only in the exact version that made it, and the manual says this is deliberate. The usual answer is to ship the source and recompile when INVALID-FASL is signalled.", "url": "https://www.sbcl.org/manual/#Fasl-Format"},
+  "wasm": {"text": "WebAssembly is not among the processors SBCL generates code for.", "url": "https://www.sbcl.org/platform-table.html"},
+  "sandbox": {"text": "Package locks protect against redefinition by accident; they 'are not, and should not be used as, a security measure'.", "url": "https://www.sbcl.org/manual/#Package-Locks"},
+  "c_export": {"text": "Lisp as a shared library is supported through DEFINE-ALIEN-CALLABLE, :CALLABLE-EXPORTS and initialize_lisp. There is no way to undo the initialisation of Lisp from C.", "url": "https://www.sbcl.org/manual/#Lisp-as-a-Shared-Library"}
+ }
+}

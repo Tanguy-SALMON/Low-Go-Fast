@@ -1,0 +1,27 @@
+{
+ "name": "MoonBit",
+ "ext": ".dylib",
+ "mechanism": "shared library, dlopen through extern \"C\"",
+ "kind": "native library",
+ "build_step": true,
+ "verdict": "Load, replace and unload all work, but by hand: MoonBit has no plugin loader and builds no shared library, so the host declares dlopen itself and the C linker finishes each plugin; a panic in a plugin kills the host.",
+ "needs": "The MoonBit toolchain and a C compiler for the same processor; MOONBIT_ALLOCATOR=system in the environment when the plugin is built on macOS.",
+ "constraints": [
+  {"topic": "other", "text": "The toolchain only makes a static library for native code; one more call to the C compiler (cc -dynamiclib) turns it into a plugin.", "source": "https://docs.moonbitlang.com/en/latest/language/ffi.html#native-static-libraries"},
+  {"topic": "other", "text": "Every plugin carries its own MoonBit runtime: the host must call its moonbit_init before anything else.", "source": "https://docs.moonbitlang.com/en/latest/language/ffi.html#native-static-libraries"},
+  {"topic": "memory", "text": "The default allocator, mimalloc, has a thread-local variable, and macOS never unloads a library that has one (man 3 dlclose): replaced under the same name, such a plugin keeps answering with the old version (alt_default_allocator). Built with MOONBIT_ALLOCATOR=system it is really unloaded; the documentation read for this test does not mention that variable.", "source": "tested"},
+  {"topic": "memory", "text": "What a plugin keeps in top-level values is not given back at unload: 1010 loads of a plugin with a 100 KB array cost about 110 MB (alt_top_level_values). The memory test uses alpha_v1, which has none.", "source": "tested"},
+  {"topic": "abi", "text": "Only numbers, FixedArray, Bytes, Ref and a few others have a stable C form. Structs, enums with payload, Array and closures have none and should not cross.", "source": "https://docs.moonbitlang.com/en/latest/language/ffi.html#types"},
+  {"topic": "abi", "text": "The closes are a MoonBit FixedArray, not a bare C pointer: the plugin reads the length just in front of the values, so a C host has to create the array with MoonBit's runtime (see the C program of c_export).", "source": "tested"},
+  {"topic": "other", "text": "A panic (index out of bounds, abort) ends the process and cannot be caught. A plugin may instead raise an error that the host catches (alt_raised_error), but this has no documented C form, and each program numbers its error types by itself: here the host took the plugin's Failure for its own LoadError.", "source": "tested"},
+  {"topic": "other", "text": "An exported function that may raise compiles without a warning, yet no longer returns a plain double: in the generated C it returns an undocumented struct.", "source": "tested"},
+  {"topic": "other", "text": "Nothing checks the function's signature: the address from dlsym is cast to a function type with the compiler primitive %identity.", "source": "tested"},
+  {"topic": "threads", "text": "MoonBit code runs on one thread; support for several is announced for after 1.0.", "source": "https://www.moonbitlang.com/blog/moonbit-1-0-rc"},
+  {"topic": "other", "text": "The standard library gives no inode: this host spots a changed file by its modification time, status change time and size.", "source": "tested"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "Not promised across compiler versions: only the listed FFI types have a stable form, and the runtime header that defines the array layout calls itself a very unstable API. Only one compiler version was available, so nothing was run.", "url": "https://docs.moonbitlang.com/en/latest/language/ffi.html#types"},
+  "eval": {"text": "No in-process evaluation is described. Source text is run with moon run -e or moon run -, which compile it and start a separate program.", "url": "https://docs.moonbitlang.com/en/latest/toolchain/moon/script-mode.html"},
+  "wasm_plugins": {"text": "MoonBit builds WebAssembly components, which a host written in another language can load with a runtime such as wasmtime.", "url": "https://docs.moonbitlang.com/en/latest/toolchain/wasm/component-model-tutorial.html"}
+ }
+}

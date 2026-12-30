@@ -1,0 +1,22 @@
+{
+ "name": "Sweat",
+ "ext": ".dylib",
+ "mechanism": "shared library, std.ffi.DynLib (dlopen)",
+ "kind": "native library",
+ "build_step": true,
+ "verdict": "The host side is easy and plugins are really unloaded, but on a Mac the compiler does not build shared libraries itself: the plugin has to be made as an iOS object and relabelled with Apple's tools. A plugin that crashes takes the host with it.",
+ "needs": "Sweat, plus the full Xcode with its iOS SDK, vtool and codesign.",
+ "constraints": [
+  {"topic": "compiler", "text": "Sweat 1.2.4 has no way to write a macOS library: --dylib is refused, and --shared and --emit-obj stop the compiler with a panic. The plugins here are compiled for ios-arm64, linked with the iOS SDK, then marked as macOS with vtool and signed again. Sweat does not document this route.", "source": "tested"},
+  {"topic": "abi", "text": "Only scalars and raw pointers cross the boundary; strings and lists must stay on their own side. The plugin reads the closes through a raw pointer, in unsafe code.", "source": "https://github.com/taserob/sweat-lang/blob/v1.2.4/docs/IOS.md"},
+  {"topic": "abi", "text": "Nothing checks the function's signature: DynLib.sym returns an untyped address, called with c_call_f64.", "source": "https://github.com/taserob/sweat-lang/blob/v1.2.4/compiler/src/stdlib_ffi.swt"},
+  {"topic": "memory", "text": "The library is closed when its DynLib value is dropped. A list of such values has no remove, so the host uses pop and std.mem.replace.", "source": "tested"},
+  {"topic": "threads", "text": "For objects built this way, mutable state must stay on one thread, or calls must be serialised.", "source": "https://github.com/taserob/sweat-lang/blob/v1.2.4/docs/IOS.md"},
+  {"topic": "other", "text": "Because plugins are compiled for iOS, a plugin that uses std.fs does not build (error E1401); lists, strings, println and C functions work.", "source": "tested"},
+  {"topic": "other", "text": "An index out of bounds aborts the whole program: there is nothing to catch.", "source": "tested"}
+ ],
+ "documented": {
+  "hot_reload_linux": {"text": "On Linux only, sweat build --dylib and std.hotreload replace a module inside a running program without dlopen; the host keeps the state and passes it in, and a panic in the module still ends the host. Not run here.", "url": "https://github.com/taserob/sweat-lang/blob/v1.2.4/examples/hot-reload/README.md"},
+  "eval": {"text": "The documented way to evaluate source text is sweat repl, a command of the compiler that compiles and runs what is typed, not a function a program can call.", "url": "https://github.com/taserob/sweat-lang/blob/v1.2.4/SPEC.md"}
+ }
+}

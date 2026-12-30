@@ -1,0 +1,26 @@
+{
+ "name": "V",
+ "ext": ".dylib",
+ "mechanism": "shared library, dl module",
+ "kind": "native library",
+ "build_step": true,
+ "verdict": "Plugins are short and easy to load, but macOS never unloads them: each new version stays in memory, and the host dies at the 255th load.",
+ "needs": "The V compiler and Apple's command line tools: the C compiler bundled with V does not link a shared library on macOS.",
+ "constraints": [
+  {"topic": "memory", "text": "dl.close reports success, but macOS keeps the library: the V runtime inside each plugin has thread-local variables. Built without them and without the collector, the library does leave.", "source": "tested"},
+  {"topic": "memory", "text": "The number of loads in the life of a process is limited: the host is aborted at the 255th with default options (V's collector can no longer create a thread key), and at the 509th with -gc none.", "source": "tested"},
+  {"topic": "memory", "text": "Each plugin brings its own garbage collector. 100 small plugins kept loaded cost 72 MB, against 3.5 MB with -gc none, where the author frees memory by hand.", "source": "tested"},
+  {"topic": "naming", "text": "The host copies each file under a new name before loading it: otherwise a file overwritten in place answers with the old version.", "source": "tested"},
+  {"topic": "other", "text": "A panic in a plugin ends the host. recover() in the host does not see it, because each library has its own runtime; recover() inside the plugin does.", "source": "tested"},
+  {"topic": "other", "text": "recover() stops panics, not signals such as a segmentation fault.", "source": "https://docs.vlang.io/statements-&-expressions.html#recovering-from-panics"},
+  {"topic": "compiler", "text": "The bundled TinyCC refuses the linker option -exported_symbol; V then starts again with cc.", "source": "tested"},
+  {"topic": "naming", "text": "The function needs @[export: 'evaluate']; otherwise its C name starts with the module name.", "source": "https://docs.vlang.io/v-and-c.html#export-to-shared-library"},
+  {"topic": "threads", "text": "A plugin that allocates must be called from the thread that loaded it: called from another thread of the host, its own collector ends the process with \"Collecting from unknown thread\". With -gc none it works.", "source": "tested"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "No promise found. V's own types such as interfaces, maps and channels are C structs whose implementation can still change; the plugins here only exchange C types. Only one compiler version was run.", "url": "https://github.com/vlang/v/blob/e4c91e9c227b82dda5ea5ab5d3fbeea77b68dc51/doc/c_and_v_type_interoperability.md"},
+  "interface_plugins": {"text": "A V library can return interface values, and the host can call their methods as long as the library is not closed.", "url": "https://github.com/vlang/v/blob/e4c91e9c227b82dda5ea5ab5d3fbeea77b68dc51/vlib/dl/README.md"},
+  "hot_code": {"text": "The manual says that @[live] has no effect with the default compiler; it worked in this test. Types cannot be changed while the program runs.", "url": "https://docs.vlang.io/other-v-features.html#hot-code-reloading"},
+  "wasm_sandbox": {"text": "A WebAssembly plugin run by wasm.runtime gets no file or network access through its WASI module.", "url": "https://github.com/vlang/v/blob/e4c91e9c227b82dda5ea5ab5d3fbeea77b68dc51/vlib/wasm/runtime/README.md"}
+ }
+}

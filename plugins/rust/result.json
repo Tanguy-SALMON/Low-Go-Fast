@@ -1,0 +1,93 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 53.7880859375
+ },
+ "build": {
+  "build_s": 0.192,
+  "size_bytes": 16728,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "survive_fail": {
+   "status": "fails",
+   "evidence": "host killed by SIGABRT: load fail |  | thread '<unnamed>' (9996313) panicked at plugins/fail.rs:4:5: | index out of bounds: the len is 8 but the index is 8 | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace | fatal runtime error: Rust cannot catch foreign exceptions, aborting"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended by signal 11; value 105"
+  },
+  "memory_freed": {
+   "status": "works",
+   "evidence": "100 load/unload cycles: +32 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +112 KB",
+   "held_100_footprint": 114688,
+   "held_100_rss": 3391488,
+   "growth_100": 32768,
+   "growth_next_900": 0,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with the plugin source built as a staticlib: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "cdylib linked at build time: ok a C program got 105"
+  },
+  "wasm": {
+   "status": "works",
+   "evidence": "rustc --target wasm32-unknown-unknown, after rustup target add: ok node called the 1604370 byte module and got 105"
+  },
+  "alt_unload_plugin_with_std": {
+   "status": "fails",
+   "evidence": "the plugin first, which can panic (index out of bounds) and so carries std and its thread-locals: 100 of 100 plugin files still mapped after 1000 load/unload cycles"
+  },
+  "alt_panic_caught_in_plugin": {
+   "status": "works",
+   "evidence": "the plugin itself wraps its body in catch_unwind and answers NaN: ok the host got NaN and went on"
+  },
+  "alt_rust_abi": {
+   "status": "works",
+   "evidence": "crate type dylib, Rust ABI, host and plugin sharing one libstd (-C prefer-dynamic, same compiler): ok value 105, panic caught by the host: true, unloaded: true"
+  },
+  "alt_reload_without_copy": {
+   "status": "fails",
+   "evidence": "a plugin that carries std replaced by rename, loaded from its own path instead of a private copy: expected 110 after the replacement, the host printed: load alpha|tick alpha=9|ready|load alpha"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "a plugin that calls std::fs::read on /etc/shells: not stopped, it read 189 bytes"
+  }
+ }
+}

@@ -1,0 +1,6 @@
+Package {
+    name: "plugin"
+    src: "."
+    caps: []
+    ffi: Ffi { symbols: ["evaluate"] }
+}

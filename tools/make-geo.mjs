@@ -81,7 +81,7 @@ for (const l of languages) {
 `);
 }
 
-const paths = ['', 'ranking.html', 'language.html', 'test.html', 'reproduce.html', ...languages.map((l) => `lang/${l.slug}.html`)];
+const paths = ['', 'ranking.html', 'language.html', 'test.html', 'reproduce.html', 'plugins.html', ...languages.map((l) => `lang/${l.slug}.html`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${BASE}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 const bots = ['*', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'];
 write('robots.txt', bots.map((b) => `User-agent: ${b}\nAllow: /\n`).join('\n') + `\nSitemap: ${BASE}sitemap.xml\n`);

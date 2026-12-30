@@ -172,6 +172,9 @@ def functional(lang):
         put(gamma, box / ('gamma' + e))
         got = h.wait(lambda s: s.startswith('tick') and any(x.startswith('gamma=') and abs(float(x[6:]) - SPREAD) < 1e-9 for x in s.split()))
         cell('replace_new', got, f'new version dropped as gamma, then: {got}' if got else f'{h.ending()}: {h.tail()}')
+        put(lang.plugin('beta'), box / ('beta' + e))  # the removed file comes back
+        got = h.wait(lambda s: s.startswith('tick') and 'beta=110' in s.replace('110.0', '110').split())
+        cell('put_back', got, f'removed file dropped in again, then: {got}' if got else f'{h.ending()}: {h.tail()}')
     finally:
         h.close()
 

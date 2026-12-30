@@ -1,0 +1,112 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 20.78125
+ },
+ "build": {
+  "build_s": 1.482,
+  "size_bytes": 336704,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105.0"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105.0 beta=110.0"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9.0 beta=110.0"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9.0"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
+  },
+  "survive_fail": {
+   "status": "fails",
+   "evidence": "host ended with status 1:  | print_backtrace() | Plugin.call() | watch() | main() | (build with `-g` to see the .v line of every frame)"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host ended with status 139:  | Plugin.call() | Plugin.call() | watch() | main() | (build with `-g` to see the .v line of every frame)"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9.0"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105.0; faulty child: survived child exited with code 139 ; value 105.0"
+  },
+  "memory_freed": {
+   "status": "fails",
+   "evidence": "cycles: no mark c1000: host killed by SIGABRT: mark warm | mark c100 | Failed to create key for local allocator"
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with an object file from v -is_o -gc none (with the default collector, libgc must be linked too): ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library with default options, linked at build time: ok a C program got 105"
+  },
+  "wasm": {
+   "status": "works",
+   "evidence": "v -b wasm, no other tool: ok node called the 1254 byte module and got 105"
+  },
+  "alt_wasm_plugin": {
+   "status": "works",
+   "evidence": "the same WebAssembly module run inside a V host by the wasm.runtime module of vlib: ok got 105"
+  },
+  "eval": {
+   "status": "works",
+   "evidence": "source of alpha_v1 read at run time and interpreted in-process by v.eval: ok got 105"
+  },
+  "alt_eval_panic": {
+   "status": "works",
+   "evidence": "source of the fail plugin in v.eval: ok the host is alive and saw: v.eval: array index out of bounds"
+  },
+  "hot_code": {
+   "status": "works",
+   "evidence": "v -live, function marked @[live], counter kept: ok step edited while running: 59 then 100059"
+  },
+  "alt_hot_native": {
+   "status": "works",
+   "evidence": "the same source with the native backend, v -b arm64: ok step edited while running: 48 then 100048"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "a plugin read a 22 byte file of its choice with os.read_file: value 22"
+  },
+  "alt_panic_caught_in_plugin": {
+   "status": "works",
+   "evidence": "the plugin itself calls recover() in a defer block and answers NaN: ok recovered: array.get: index out of range (i,a.len):8, 8 value nan"
+  },
+  "alt_host_threads": {
+   "status": "fails",
+   "evidence": "four threads the V runtime did not start call a plugin that allocates 640 MB in all: Collecting from unknown thread"
+  },
+  "alt_600_loads": {
+   "status": "fails",
+   "evidence": "default options, 600 versions loaded and closed in turn: host dead after 255 loads"
+  },
+  "alt_600_loads_no_gc": {
+   "status": "fails",
+   "evidence": "the same with -gc none: host dead after 510 loads"
+  },
+  "alt_600_loads_no_tls": {
+   "status": "works",
+   "evidence": "the same with -gc none and thread-local storage compiled out (-cflags -D_Thread_local=, not a V option): ok 600 loads, last one gone after dlclose"
+  }
+ }
+}

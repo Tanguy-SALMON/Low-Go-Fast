@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Design: advanced. Metric switch, linear or log scale, and a detail panel per language with its rank on every metric. Data copied from index.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.svg?v=1.8.0">
+<title>Go Low Go Fast · Plugins and reload</title>
+<link rel="alternate" type="application/json" href="api/v1/languages.json" title="Benchmark data (JSON)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<meta name="description" content="Which language gives an application drag-and-drop plugins, reload without restart, crash safety or a sandbox: tested for 19 languages, pick what you need.">
+<link rel="canonical" href="https://tanguy-salmon.github.io/Low-Go-Fast/plugins.html">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#FF6700">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Go Low Go Fast">
+<meta property="og:title" content="Plugins and reload · Go Low Go Fast"><meta property="og:description" content="Which language gives an application drag-and-drop plugins, reload without restart, crash safety or a sandbox: tested for 19 languages, pick what you need.">
+<meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/plugins.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Plugins and reload \u00b7 Go Low Go Fast", "description": "Which language gives an application drag-and-drop plugins, reload without restart, crash safety or a sandbox: tested for 19 languages, pick what you need.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/plugins.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
+<link rel="stylesheet" href="shell.css?v=1.12.0">
+<style>
+:root { --hot: #FF6700; --hot-ink: #C2410C; }
+.matrix { overflow-x: auto; }
+.matrix table { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: 12px; }
+.matrix th, .matrix td { padding: 0; text-align: center; }
+.matrix thead th { vertical-align: bottom; font-weight: 500; }
+.matrix thead a { display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.matrix thead a b { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 500; white-space: nowrap; }
+.matrix thead a:hover b { text-decoration: underline; }
+.matrix tbody th, .matrix thead td { position: sticky; left: 0; z-index: 1; background: var(--card); text-align: left; min-width: 190px; }
+:root[data-theme='dark'] .matrix tbody th, :root[data-theme='dark'] .matrix thead td { background: var(--panel); }
+.matrix tbody th button { width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--inset); border: 2px solid transparent; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
+.matrix tbody th button[aria-pressed='true'] { border-color: var(--hot); background: color-mix(in srgb, var(--hot) 18%, var(--inset)); }
+.matrix tr.group th { padding: 14px 8px 4px; font-weight: 700; background: transparent; }
+.matrix td button { width: 100%; min-width: 30px; height: 28px; font: inherit; border: 0; cursor: pointer; color: var(--muted); background: var(--inset); }
+.matrix td button.works { background: #1E6B3A; color: #fff; }
+.matrix td button.fails { background: color-mix(in srgb, #8E1B27 38%, var(--inset)); color: var(--ink); }
+.matrix td button[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: -2px; }
+.matrix .no { opacity: .3; }
+.ico { display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--c); color: #fff; font-size: 12px; font-weight: 700; flex: none; }
+.ico img { width: 14px; height: 14px; filter: brightness(0) invert(1); }
+#why { min-height: 4.5em; position: sticky; left: 0; }
+</style>
+<link rel="stylesheet" href="fx.css?v=1.12.0">
+</head>
+<body>
+<div class="top">
+  <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>Go Low Go Fast</h1><p class="tagline">Bench for agentic programming</p></div></a>
+  <nav class="nav" aria-label="Pages"><a href="index.html">Home</a><a href="ranking.html">Full ranking</a><a href="language.html">Languages</a><a href="plugins.html" aria-current="page">Plugins</a><a href="test.html">The test</a></nav>
+  <span class="pill"><i></i>Tested on macOS</span>
+</div>
+<main>
+  <section class="card">
+    <header><div><h2>Which language can load plugins while the application runs?</h2><p>Every language builds the same small application, which watches a folder, and the same plugins. ✓ worked in a run. ✕ failed in a run. d: documented, not run. ·: not tested. …: test not finished.</p></div></header>
+    <p>Click a feature name to keep only the languages that do it. Click a cell to see the proof.</p>
+    <p class="answer" id="count" aria-live="polite"></p>
+    <p class="muted" id="why" aria-live="polite"></p>
+    <div class="matrix"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <section class="card">
+    <header><div><h2>What your application does itself, in any language</h2><p>These are rules of the program that loads the plugins, so no language gives or prevents them.</p></div></header>
+    <ul>
+      <li>Wait until a file stops changing before loading it.</li>
+      <li>Refuse a changed content under the same name, if a plugin's settings must stay frozen.</li>
+      <li>Finish or close the work in progress before removing a plugin, and keep its history.</li>
+      <li>Decide what happens to the files already in the folder at the first start.</li>
+    </ul>
+    <p class="muted">A yes means this test passed, not that every plugin will. Tested on macOS. Code and results: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/plugins">plugins/</a>.</p>
+  </section>
+</main>
+<script src="plugins-data.js?v=1.12.0"></script>
+<script>
+'use strict';
+const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
+  Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'],
+  Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'] };
+const slugOf = (n) => PLUGINS[n]?.dir || n.toLowerCase();
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const tile = (n) => {
+  const [color, icon] = LOOK[n], t = el('span', 'ico', icon ? null : n[0]);
+  t.style.setProperty('--c', color);
+  if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; t.append(img); }
+  return t;
+};
+const names = Object.keys(PLUGINS).sort((a, b) => a.localeCompare(b));
+const asked = new Set((new URLSearchParams(location.search).get('need') || '').split(',').filter((k) => NEEDS.some((x) => x[0].at(-1) === k)));
+const fits = (n) => PLUGINS[n] != null && NEEDS.every((x) => !asked.has(x[0].at(-1)) || need(n, x[0])[0] === 'works');
+function draw() {
+  const top = el('tr'); top.append(el('td'));
+  for (const n of names) { const th = el('th', asked.size && !fits(n) ? 'no' : null), a = el('a'); th.scope = 'col'; a.href = 'language.html?l=' + n.toLowerCase(); a.append(el('b', null, n), tile(n)); th.append(a); top.append(th); }
+  document.getElementById('head').replaceChildren(top);
+  const rows = [];
+  for (const [group, list] of GROUPS) {
+    const head = el('tr', 'group'), title = el('th', null, group); title.scope = 'rowgroup'; head.append(title); rows.push(head);
+    for (const [keys, label, question] of list) {
+      const k = keys.at(-1), tr = el('tr'), th = el('th'), pickIt = el('button', null, label); th.scope = 'row'; pickIt.type = 'button'; pickIt.title = question; pickIt.setAttribute('aria-pressed', String(asked.has(k)));
+      pickIt.addEventListener('click', () => { asked.has(k) ? asked.delete(k) : asked.add(k); draw(); [...document.querySelectorAll('#rows th button')].find((b) => b.textContent === label).focus(); });
+      th.append(pickIt); tr.append(th);
+      for (const n of names) {
+        const [status, proof, url] = need(n, keys), td = el('td', asked.size && !fits(n) ? 'no' : null), b = el('button', status, MARK[status][0]); b.type = 'button'; b.title = n + ': ' + label + ', ' + MARK[status][1];
+        b.setAttribute('aria-label', b.title);
+        b.addEventListener('click', () => {
+          for (const x of document.querySelectorAll('#rows td button')) x.setAttribute('aria-pressed', String(x === b));
+          const why = document.getElementById('why'); why.replaceChildren(el('b', null, n + ' · ' + question + ': ' + MARK[status][1] + '. '), proof);
+          if (url) { const l = el('a', null, ' Source'); l.href = url; l.target = '_blank'; l.rel = 'noopener'; why.append(l); }
+        });
+        td.append(b); tr.append(td);
+      }
+      rows.push(tr);
+    }
+  }
+  document.getElementById('rows').replaceChildren(...rows);
+  const fit = names.filter(fits);
+  document.getElementById('count').textContent = !asked.size ? '' : fit.length ? fit.length + (fit.length > 1 ? ' languages do' : ' language does') + ' all you selected: ' + fit.join(', ') + '.' : 'No tested language does all you selected.';
+  history.replaceState(null, '', asked.size ? '?need=' + [...asked].join(',') : location.pathname);
+}
+draw();
+</script>
+<script src="fx.js?v=1.12.0"></script>
+</body>
+</html>

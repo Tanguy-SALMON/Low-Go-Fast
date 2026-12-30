@@ -1,0 +1,5 @@
+export func evaluate(closes) {
+    mut high := closes[0]
+    for c in closes { if c > high { high = c } }
+    return high
+}

@@ -1,0 +1,105 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 14.88671875
+ },
+ "build": {
+  "build_s": 0.011,
+  "size_bytes": 148,
+  "build_step": false
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail RangeError: no close at index 8; then tick alpha=105 beta=110"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGABRT: ----- JavaScript stack trace ----- |  | 1: evaluate (file://~/CompilePlayGround/BenchLanguages/plugins/out/typescript/watched/fault.mts?v=2:2:67) | 2: watch (file://~/CompilePlayGround/BenchLanguages/plugins/out/typescript/host.mts:56:35) |  | "
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended by signal SIGABRT; value 105"
+  },
+  "memory_freed": {
+   "status": "fails",
+   "evidence": "100 load/unload cycles: +4,608 KB; 900 more: +15,602 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +6,496 KB",
+   "held_100_footprint": 6652264,
+   "held_100_rss": 11599872,
+   "growth_100": 4719024,
+   "growth_next_900": 15976008,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "hot_code": {
+   "status": "fails",
+   "evidence": "V8 live edit, Debugger.setScriptSource through node:inspector, on a module that keeps a counter: Inspector error -32000: setScriptSource functionality no longer available still v1 call 2"
+  },
+  "eval": {
+   "status": "works",
+   "evidence": "TypeScript text stripped by node:module then imported as a data: URL: ok text run in-process gave 105"
+  },
+  "sandbox": {
+   "status": "works",
+   "evidence": "plugin in a worker thread started with its own --permission flags, in a host without them: ok without the flags the plugin read 2880 bytes, with them it gets ERR_ACCESS_DENIED"
+  },
+  "c_export": {
+   "status": "fails",
+   "evidence": "a C++ program embedding Node, linked against the official macOS distribution: ld: library 'node' not found clang++: error: linker command failed with exit code 1 (use -v to see invocation)"
+  },
+  "alt_c_callback": {
+   "status": "works",
+   "evidence": "experimental node:ffi: a C library loaded by Node calls evaluate through a function pointer: ok C code got 105"
+  },
+  "library": {
+   "status": "fails",
+   "evidence": "the only native file Node makes is an executable (node --build-sea); a C program linked against it: Mach-O 64-bit executable arm64 ld: unsupported mach-o filetype (only MH_OBJECT and MH_DYLIB can be linked) in '~/CompilePlayGround/BenchLanguages/plugins/out/typescript/cousins/app' clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "tsc 7.1.2 asked for WebAssembly: error TS6046: Argument for '--target' option must be: 'es6', 'es2015', 'es2016', 'es2017', 'es2018', 'es2019', 'es2020', 'es2021', 'es2022', 'es2023', 'es2024', 'es2025', 'es2026', 'esnext'."
+  },
+  "alt_require": {
+   "status": "works",
+   "evidence": "CommonJS plugins (.cts) through require(), cache entry deleted: heap kept by 1000 reloads: ok 37 KB, a changed file gives the new code"
+  },
+  "alt_import_memory": {
+   "status": "fails",
+   "evidence": "the same measure for the main mechanism, import() with a new query: 4272 KB, a changed file gives the new code"
+  },
+  "alt_worker": {
+   "status": "works",
+   "evidence": "each plugin in its own worker thread, the fault plugin included: ok alpha 105; fail: RangeError: no close at index 8; fault: TypeError: process.abort() is not supported in workers; the host is still here"
+  }
+ }
+}

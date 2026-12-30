@@ -1,0 +1,6 @@
+Package {
+    name: "host"
+    src: "."
+    entry: "host.main"
+    ffi: Ffi { symbols: ["dlopen", "dlsym", "dlclose", "dlerror", "@indirect"] }
+}

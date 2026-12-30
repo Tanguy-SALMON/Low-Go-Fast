@@ -1,0 +1,9 @@
+// the hot code: one generation adds 1, the next adds 10, to a state that belongs to the host
+namespace app
+
+pub struct State { n: u64 }
+
+@export("tick")
+pub fn tick(state: u64) -> u64 {
+    std.hot.with_box_mut<State, u64>(state, { mut s => s.n += 1; s.n })
+}

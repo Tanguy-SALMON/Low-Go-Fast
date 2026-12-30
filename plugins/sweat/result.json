@@ -1,0 +1,89 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 13.0341796875
+ },
+ "build": {
+  "build_s": 0.094,
+  "size_bytes": 49744,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
+  },
+  "survive_fail": {
+   "status": "fails",
+   "evidence": "host killed by SIGABRT: load alpha | tick alpha=105 | ready | load fail"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived no answer: child ended by signal 11, code -1; value 105"
+  },
+  "memory_freed": {
+   "status": "works",
+   "evidence": "100 load/unload cycles: +48 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +1,760 KB",
+   "held_100_footprint": 1802240,
+   "held_100_rss": 6733824,
+   "growth_100": 49152,
+   "growth_next_900": 0,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "hot_code": {
+   "status": "fails",
+   "evidence": "sweat build --dylib, the module format of std.hotreload, for this Mac: sweat: `--dylib` is a `sweat build` mode for x86_64-linux / aarch64-linux only and cannot be combined with --shared, --emit-obj, --link-c, link inputs or --freestanding"
+  },
+  "wasm": {
+   "status": "works",
+   "evidence": "sweat build --target wasm32: ok node called the 166 byte module and got 105, with a 64-bit pointer as Sweat wants"
+  },
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with the plugin made by make.sh: ok a C program got 105"
+  },
+  "library": {
+   "status": "fails",
+   "evidence": "sweat build --shared for this Mac: panic: sweatc: aarch64 codegen called without entry_main at compiler/src/codegen_a64.swt:22916 in a64_emit_layout   #0 a64_emit_layout (compiler/src/codegen_a64.swt:22916)   #1 codegen_emit_darwin (compiler/src/codegen_a64.swt:22414)   #2 emit_desktop_binary (compiler/src/ws_ai.swt:2711)   #3 run_compiler (compiler/src/main.swt:2636)   #4 main (compiler/src/main."
+  },
+  "library_ios": {
+   "status": "works",
+   "evidence": "iOS object file, linked by Apple's tools, then marked as macOS: ok Mach-O 64-bit dynamically linked shared library arm64"
+  },
+  "sandbox": {
+   "status": "works",
+   "evidence": "std.sandbox (Seatbelt) applied to the whole process once the plugin is loaded: ok the plugin could read /etc/hosts, then no more; the host cannot either"
+  }
+ }
+}

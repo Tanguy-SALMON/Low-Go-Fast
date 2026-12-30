@@ -1,0 +1,113 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 8.94482421875
+ },
+ "build": {
+  "build_s": 0.297,
+  "size_bytes": 1216,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105.0"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105.0 beta=110.0"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9.0 beta=110.0"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9.0"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
+  },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9.0 beta=110.0 gamma=9.0"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail error #{function => <<\"evaluate\">>,line => 2,message => <<\"no value today\">>,module => <<\"plugin/fail\">>,file => <<\"src/plugin/fail.gleam\">>,gleam_error => panic}; then tick alpha=105.0 beta=110.0"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host ended with status 1: load alpha | tick alpha=105.0 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9.0"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105.0; faulty child: survived child ended with status 1; value 105.0"
+  },
+  "memory_freed": {
+   "status": "fails",
+   "evidence": "100 load/unload cycles: +4,224 KB; 900 more: +13,584 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +752 KB",
+   "held_100_footprint": 770048,
+   "held_100_rss": 770048,
+   "growth_100": 4325376,
+   "growth_next_900": 13910016,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "hot_code": {
+   "status": "works",
+   "evidence": "module of a running gen_server process replaced, state kept: ok one process counted 1, 2, then 12 with the new code, its state converted on the way"
+  },
+  "c_export": {
+   "status": "fails",
+   "evidence": "a C program opens what gleam build makes: dlopen(~/CompilePlayGround/BenchLanguages/plugins/out/gleam/cousins/alpha.beam, 0x0002): tried: '~/CompilePlayGround/BenchLanguages/plugins/out/gleam/cousins/alpha.beam' (slice is not valid mach-o file), '/System/Volumes/Preboot/Cryptexes/OS~/CompilePlayGround/BenchLanguages/plugins/out/gleam/cousins/alpha.beam' (no such fi"
+  },
+  "library": {
+   "status": "fails",
+   "evidence": "what gleam build makes, given to the linker as part of a shared library: ld: unknown file type in '~/CompilePlayGround/BenchLanguages/plugins/out/gleam/cousins/alpha.beam' clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "WebAssembly asked from the compiler: error: invalid value 'wasm' for '--target <TARGET>'   [possible values: erlang, javascript]  For more information, try '--help'."
+  },
+  "eval": {
+   "status": "fails",
+   "evidence": "Gleam text given to the evaluator of the VM, which only knows Erlang: not understood: {1,erl_parse,[\"syntax error before: \",\"'.'\"]}"
+  },
+  "alt_eval_erlang": {
+   "status": "works",
+   "evidence": "Erlang text evaluated by a Gleam program (erl_eval): ok an expression received as text gave 105.0"
+  },
+  "alt_source": {
+   "status": "works",
+   "evidence": "the .gleam file itself, compiled by the gleam program started from the host: ok v1 gave 105, v2 gave 9; 317 ms to compile, load, call and free v1"
+  },
+  "alt_limits": {
+   "status": "works",
+   "evidence": "plugin run in its own VM process: ok endless loop stopped after 200 ms, and a plugin over 8 MB of heap stopped by the VM; the host goes on"
+  },
+  "alt_nif": {
+   "status": "works",
+   "evidence": "native library loaded by the VM (NIF): ok the C plugin gave 105 inside the VM; library mapped 1 time(s), 0 after purge"
+  },
+  "alt_javascript": {
+   "status": "works",
+   "evidence": "the same source built with --target javascript, imported by node: ok node got 105"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "plugin that reads a file, loaded by the host: nothing stopped it, the plugin read the 1001 bytes of make.sh"
+  },
+  "alt_memory_long": {
+   "status": "works",
+   "evidence": "same plugin files, counted by the VM (erlang:memory): ok 10000 load/unload cycles changed the VM's code memory by -80 bytes (100 plugins kept: 271872 bytes) and the resident memory by 3952 KB"
+  }
+ }
+}

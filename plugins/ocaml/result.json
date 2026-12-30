@@ -1,0 +1,89 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 6.70458984375
+ },
+ "build": {
+  "build_s": 0.142,
+  "size_bytes": 51480,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail Invalid_argument(\"index out of bounds\"); then tick alpha=105 beta=110"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended by SIGSEGV; value 105"
+  },
+  "memory_freed": {
+   "status": "fails",
+   "evidence": "100 load/unload cycles: +5,088 KB; 900 more: +142,272 KB; plugin files still mapped: 1010. The same 100 plugins kept loaded: +6,352 KB",
+   "held_100_footprint": 6504496,
+   "held_100_rss": 9863168,
+   "growth_100": 5210160,
+   "growth_next_900": 145686648,
+   "still_mapped": 1010
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "plugin and OCaml runtime in one object file (-output-complete-obj), linked by cc: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library holding the plugin and the OCaml runtime, linked at build time: ok a C program got 105"
+  },
+  "eval": {
+   "status": "works",
+   "evidence": "bytecode program linked with the toplevel library; a native program has no equivalent in this installation: ok evaluated 105"
+  },
+  "hot_code": {
+   "status": "fails",
+   "evidence": "a loaded module Alpha, called by another one, is loaded again in its second version: first version gives 104.5; second version refused: The module `Alpha' is already loaded (either by the main program or a previously-dynlinked library)"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "native, Dynlink.allow_only [Contract; Stdlib__Array]; reads uses In_channel, external declares the runtime C function itself (1 = file opened): alpha_v1=105 reads refused (no implementation available for Stdlib__In_channel) external=1 "
+  },
+  "alt_sandbox_bytecode": {
+   "status": "works",
+   "evidence": "the same three plugins and host in bytecode: ok alpha_v1=105 reads refused (no implementation available for Stdlib__In_channel) external refused (this object file uses unsafe features) "
+  },
+  "alt_contract_check": {
+   "status": "works",
+   "evidence": "a plugin compiled against a changed contract (int array) is given to the real host: ok refused: loadfail old interface mismatch on Contract"
+  }
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 57.71728515625
+ },
+ "build": {
+  "build_s": 1.434,
+  "size_bytes": 101640,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105.0"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105.0 beta=110.0"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9.0 beta=110.0"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9.0"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail trap: bounds_check in plugin:plugin.evaluate at fail.blood:5: index 8 out of bounds for len 8; then tick alpha=105.0 beta=110.0"
+  },
+  "survive_fault": {
+   "status": "works",
+   "evidence": "error fault trap: requires_violation in std.ffi.ffi_ptr_nonnull at std/ffi/ptr.blood:86; then tick alpha=105.0 beta=110.0"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9.0"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105.0; faulty child: survived child ended: code(101); value 105.0"
+  },
+  "memory_freed": {
+   "status": "fails",
+   "evidence": "100 load/unload cycles: +3,632 KB; 900 more: +0 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +3,728 KB",
+   "held_100_footprint": 3817520,
+   "held_100_rss": 8716288,
+   "growth_100": 3719192,
+   "growth_next_900": 0,
+   "still_mapped": 100
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with the plugin source built as a static library, header written by blood: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library linked at build time: ok a C program got 105"
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "blood build --target wasm32-unknown-unknown, on its own: error: native link failed for plugin -> ../a.wasm link ../.b2-link-56090-829238979824156586/out/a.wasm: could not start wasm-ld hint: `wasm-ld` (`wasm-ld`) was not found. Install lld via `brew install lld`, or set `BLOOD_WASM_LD=/path/to/wasm-ld`."
+  },
+  "wasm_zigcc": {
+   "status": "works",
+   "evidence": "the same build with the wasm-ld that zig brings, named in BLOOD_WASM_LD: ok node called the 3701 byte module and got 105"
+  },
+  "hot_code": {
+   "status": "fails",
+   "evidence": "a program built again while it runs: version() was changed and built again, the running program still answers 1"
+  },
+  "alt_hot_reload": {
+   "status": "works",
+   "evidence": "blood's hot-reload images (--emit dylib --state-type, host built with --export-rt), loaded by the host itself: +1 replaced by +10, state in std.hot: ok the counter went 1 2 3 13 23 33 "
+  },
+  "alt_sandbox_build": {
+   "status": "works",
+   "evidence": "a plugin that reads /etc/shells, built under the host's manifest with caps: []: ok refused: [access] rejected service_wiring: cannot provide `std.sys.SystemFs`: package does not declare capability `.Fs` (plugin:plugin.evaluate) at reader.blood:5:5 (expr 0)"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "the same plugin, built by an author who grants himself caps: [.Fs], then dropped in: the host loaded it and it read the file: tick reader=189.0"
+  },
+  "alt_fault_wild": {
+   "status": "fails",
+   "evidence": "a plugin that writes to address 8 instead of 0 (std.ffi only checks for null): host ended with status 139: load wild blood crash: SIGSEGV (signal 11) addr=0x8"
+  }
+ }
+}

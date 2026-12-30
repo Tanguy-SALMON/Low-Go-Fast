@@ -1,0 +1,25 @@
+{
+ "name": "Swift",
+ "ext": ".dylib",
+ "mechanism": "shared library, dlopen, one @c function",
+ "kind": "native library",
+ "build_step": true,
+ "verdict": "Loading, replacing and removing work through one C function, but a plugin is never unloaded, so each new version stays in memory, and a runtime error in a plugin takes the host with it.",
+ "needs": "Apple's command line tools, for the same processor; Swift 6.3 or later for @c.",
+ "constraints": [
+  {"topic": "memory", "text": "dlclose never unloads a Swift library built with the default options, not even one that only adds numbers: swiftc writes an __objc_imageinfo section in it. A C library given the same section stayed too.", "source": "tested"},
+  {"topic": "memory", "text": "Renaming that section with the linker lets simple plugins leave, but a plugin with a generic class and a protocol then crashed the program after repeated loading and unloading. Not a safe cure.", "source": "tested"},
+  {"topic": "memory", "text": "The cost climbs after some 400 versions: 1,010 loads took 75 MB in a plain C host, nearly all of it private memory of the macOS loader. A C library carrying the same section cost as much, so the price is the loader's, not Swift's.", "source": "tested"},
+  {"topic": "naming", "text": "The host must load a private copy: with cp onto a plugin that is still mapped, macOS killed the host (SIGKILL). Replacing by rename did not need the copy.", "source": "tested"},
+  {"topic": "naming", "text": "Class names include the module name, which swiftc takes from the output file. Two plugins, or two versions, with the same module and class name both answered, with a warning of the Objective-C runtime about spurious casting failures.", "source": "tested"},
+  {"topic": "abi", "text": "@c only accepts types that C can represent: no Swift struct, no String, no Array. Swift's guide advises against looking up Swift symbols with dlsym, and names Bundle or C entry points for plugins.", "source": "https://github.com/swiftlang/swift/blob/main/docs/ReferenceGuides/UnderscoredAttributes.md"},
+  {"topic": "abi", "text": "To share Swift types instead, host and plugins link one contract library, built with -enable-library-evolution if it will change without rebuilding them.", "source": "https://www.swift.org/blog/library-evolution/"},
+  {"topic": "other", "text": "Thrown errors can be caught by the host only through such a shared Swift protocol. An index out of range is not an error but a trap: it ends the process.", "source": "tested"},
+  {"topic": "other", "text": "macOS checks each new file at its first load, about 44 ms on the M5 for every fresh copy. Load times with a private copy are mostly that.", "source": "tested"},
+  {"topic": "other", "text": "Under the hardened runtime, plugins signed by other developers need the Disable Library Validation entitlement.", "source": "https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.cs.disable-library-validation"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "Yes on Apple platforms, since Swift 5: programs and libraries built by different compiler versions work together. Not promised on Linux and other platforms. A plugin built by another version was not run.", "url": "https://www.swift.org/blog/library-evolution/"},
+  "wasm": {"text": "Supported since Swift 6.2, but not by Xcode's compiler alone: it takes the swift.org toolchain and the matching Swift SDK for WebAssembly, which are not installed here.", "url": "https://www.swift.org/documentation/articles/wasm-getting-started.html"}
+ }
+}

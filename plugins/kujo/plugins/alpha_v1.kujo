@@ -1,0 +1,5 @@
+export func evaluate(closes) {
+    mut sum := 0.0
+    for c in closes { sum += c }
+    return sum / len(closes)
+}

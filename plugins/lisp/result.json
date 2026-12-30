@@ -1,0 +1,101 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 15.99365234375
+ },
+ "build": {
+  "build_s": 0.029,
+  "size_bytes": 1180,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105.0"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105.0 beta=110.0"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9.0 beta=110.0"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9.0"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
+  },
+  "survive_fail": {
+   "status": "works",
+   "evidence": "error fail SIMPLE-ERROR: this plugin has no value to give; then tick alpha=105.0 beta=110.0"
+  },
+  "survive_fault": {
+   "status": "works",
+   "evidence": "error fault MEMORY-FAULT-ERROR: Unhandled memory fault at #x0.; then tick alpha=105.0 beta=110.0"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9.0"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105.0; faulty child: survived child exited with 1; value 105.0"
+  },
+  "memory_freed": {
+   "status": "works",
+   "evidence": "100 load/unload cycles: +240 KB; 900 more: +480 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +624 KB",
+   "held_100_footprint": 639024,
+   "held_100_rss": 606208,
+   "growth_100": 245784,
+   "growth_next_900": 491544,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "hot_code": {
+   "status": "works",
+   "evidence": "LOAD of a new definition while a thread is inside its caller: ok the running loop went from 105 to 9 after 52 calls and its count went on to 103; a function object taken before still gives 105"
+  },
+  "eval": {
+   "status": "works",
+   "evidence": "READ then EVAL: ok text received at run time gave 105; compiled to machine code: T"
+  },
+  "sandbox": {
+   "status": "fails",
+   "evidence": "plugin that reads a file: nothing stopped it, the plugin read: content of secret.txt"
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "SBCL has no WebAssembly target; what COMPILE-FILE builds, given to node: [CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 23 21 2f 55 @+0]"
+  },
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with libsbcl, which the installed SBCL does not ship (built here from its sources), and a saved image: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library of 10 lines of C over the same libsbcl, its Lisp code in a separate 37 MB image: ok a C program got 105"
+  },
+  "alt_source": {
+   "status": "works",
+   "evidence": "the .lisp file itself, compiled in the host by LOAD: ok the source gave 105; 0.39 ms to compile, load and call"
+  },
+  "alt_limits": {
+   "status": "works",
+   "evidence": "plugin that never returns, in the host: ok endless recursion: CONTROL-STACK-EXHAUSTED; endless loop: TIMEOUT after 0.2 s; then alpha gave 105"
+  },
+  "alt_c_plugin": {
+   "status": "works",
+   "evidence": "native library loaded by Lisp (LOAD-SHARED-OBJECT): ok loaded, called and unloaded, it gave 105"
+  },
+  "alt_c_plugin_fault": {
+   "status": "works",
+   "evidence": "a C plugin that writes to address 0: ok MEMORY-FAULT-ERROR caught, then the good C plugin gave 105"
+  }
+ }
+}

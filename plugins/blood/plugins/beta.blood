@@ -1,0 +1,8 @@
+namespace plugin
+
+@export("evaluate")
+pub fn evaluate(closes: [f64]) -> f64 {
+    let high = closes[0]
+    for x in closes { if x > high { high = x } }
+    high
+}

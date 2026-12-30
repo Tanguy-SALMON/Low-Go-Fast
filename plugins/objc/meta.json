@@ -1,0 +1,22 @@
+{
+ "name": "Objective-C",
+ "ext": ".bundle",
+ "mechanism": "loadable bundle, dlopen, class found by its protocol",
+ "kind": "native library",
+ "unique": true,
+ "build_step": true,
+ "verdict": "A plugin is a class that the runtime finds by itself; its exceptions are caught by the host and its bundle is really unloaded, but a bad memory access still takes the host with it.",
+ "needs": "Apple's command line tools, for the same processor, and the header with the protocol.",
+ "constraints": [
+  {"topic": "memory", "text": "Link with -bundle. The same class linked with -dynamiclib stays in the process after dlclose; the dlclose manual says so of every library with classes, yet the bundles above do leave.", "source": "tested"},
+  {"topic": "memory", "text": "The host must release every object of the plugin before it unloads the bundle: releasing one afterwards crashes the host.", "source": "https://developer.apple.com/documentation/foundation/bundle/unload()"},
+  {"topic": "naming", "text": "Class names are shared by the whole process, so each plugin needs its own. Two plugins with the same class name did both answer, with a warning of the runtime.", "source": "https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/LoadingCode/Tasks/NameConflicts.html"},
+  {"topic": "compiler", "text": "No common compiler version needed: a plugin compiled by clang 22 worked in a host built by Apple clang 21.", "source": "tested"},
+  {"topic": "other", "text": "Finding the class by its protocol uses objc_enumerateClasses, which needs macOS 13.", "source": "https://developer.apple.com/documentation/objectivec/objc_enumerateclasses"},
+  {"topic": "other", "text": "Under the hardened runtime, plugins signed by other developers need the Disable Library Validation entitlement.", "source": "https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.cs.disable-library-validation"}
+ ],
+ "documented": {
+  "stable_abi": {"text": "The modern runtime lets a base class change its instance variables without recompiling the classes that inherit from it. No page read promises more about compiler versions.", "url": "https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ObjCRuntimeGuide/Articles/ocrtVersionsPlatforms.html"},
+  "eval": {"text": "Clang-Repl, the interpreter of the LLVM project, is documented for C++; its page does not mention running Objective-C.", "url": "https://clang.llvm.org/docs/ClangRepl.html"}
+ }
+}

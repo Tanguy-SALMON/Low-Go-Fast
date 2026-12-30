@@ -202,7 +202,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.11.4';
+const SITE_VERSION = '1.12.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -219,7 +219,7 @@ const SITE_VERSION = '1.11.4';
 (() => {
   const top = document.querySelector('.top'); if (!top) return;
   const file = location.pathname.split('/').pop() || 'index.html';
-  const PAGES = { h: ['index.html', 'Home'], r: ['ranking.html', 'Full ranking'], l: ['language.html', 'Languages'], t: ['test.html', 'The test'], p: ['reproduce.html', 'Reproduce'] };
+  const PAGES = { h: ['index.html', 'Home'], r: ['ranking.html', 'Full ranking'], l: ['language.html', 'Languages'], t: ['test.html', 'The test'], p: ['reproduce.html', 'Reproduce'], g: ['plugins.html', 'Plugins'] };
   const ITEMS = '.col[data-n], button.bar, #strip a'; // what j and k walk through
   const groups = () => [...document.querySelectorAll('main .seg[role=group]')].filter((g) => g.querySelector('button'));
   const typing = (e) => e.target.closest?.('input, textarea, select, [contenteditable]');

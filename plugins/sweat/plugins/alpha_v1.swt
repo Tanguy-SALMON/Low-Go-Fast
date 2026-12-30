@@ -1,0 +1,7 @@
+use std.rt (f64_from_bits, load_u64, to_f64, to_usize)
+
+export "C" fn evaluate(closes: RawPtr, count: Int) unsafe -> F64 {
+  var total = 0.0
+  for i in count { total += f64_from_bits(load_u64(closes, to_usize(i * 8))) }
+  total / to_f64(count)
+}
