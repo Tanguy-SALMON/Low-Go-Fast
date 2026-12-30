@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.11.1 (30 December 2026)
+
+- Softer hover: the other bars barely fade, no outline or dots on the hovered column, the card stays.
+
 ## 1.11.0 (30 December 2026)
 
 - No theme button: dither only, day or night follows the system.

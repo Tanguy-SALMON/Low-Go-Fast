@@ -139,8 +139,9 @@ html body .hero :focus-visible { outline-color: #fff; }
 
 /* chart hover: crisp, nothing bounces */
 .has-hl > * { transition: opacity .15s, filter .15s; }
-.has-hl > .col:not(.hl, .cref), .has-hl > .bar:not(.hl, .ref) { opacity: .32; filter: saturate(.35); }
-.has-hl > .col.hl .stick { filter: saturate(1.25) brightness(1.08) !important; outline: 2px solid var(--ink); outline-offset: 2px; background-image: radial-gradient(rgba(255,255,255,.45) 1px, transparent 1.3px), linear-gradient(to bottom, var(--hi), var(--c) 52%, var(--lo)) !important; background-size: 4px 4px, auto !important; }
+.has-hl > .col, .has-hl > .bar { transition: opacity .25s; }
+.has-hl > .col:not(.hl, .cref), .has-hl > .bar:not(.hl, .ref) { opacity: .82; }
+.has-hl > .col.hl .stick { filter: brightness(1.06) !important; }
 .has-hl > .col.hl .val, .has-hl > .col.hl .name { color: var(--ink); }
 .bar:not(.na) { cursor: pointer; }
 .has-hl > .bar.hl { outline: 2px solid var(--ink); outline-offset: -2px; background: var(--inset); }
@@ -157,10 +158,10 @@ html body .goo label { z-index: 2; }
 :root[data-theme='dark'] body .goo input { background-color: transparent; }
 
 /* hover, readable at a glance; the :hover rules work even without the script */
-html body .bars .bar:hover, html body button.bar:hover { outline: 2px solid var(--hc, var(--ink)); outline-offset: -2px; background: color-mix(in srgb, var(--hc, #FF6700) 18%, var(--inset)); }
-html body .has-hl > .bar.hl { outline-color: var(--hc, var(--ink)); background: color-mix(in srgb, var(--hc, #FF6700) 18%, var(--inset)); }
+html body .bars .bar:hover, html body button.bar:hover { outline: 1px solid var(--hc, var(--ink)); outline-offset: -1px; background: color-mix(in srgb, var(--hc, #FF6700) 8%, var(--inset)); }
+html body .has-hl > .bar.hl { outline-color: var(--hc, var(--ink)); background: color-mix(in srgb, var(--hc, #FF6700) 8%, var(--inset)); }
 html body .has-hl > .bar.hl .fill, html body .bars .bar:hover .fill { background: var(--hc, var(--c, #FF6700)) !important; }
-html body .has-hl > .bar:not(.hl, .ref) { opacity: .45; }
+html body .has-hl > .bar:not(.hl, .ref) { opacity: .82; }
 html body .strip a:hover, html body .strip a.hl { border-color: var(--hc, var(--ink)); background: color-mix(in srgb, var(--hc, #FF6700) 16%, var(--inset)); }
 .tip { width: 250px; white-space: normal; gap: 6px; padding: 11px 12px; border: 2px solid var(--hc, var(--ink)); }
 .tip .head { display: flex; align-items: center; gap: 9px; }
