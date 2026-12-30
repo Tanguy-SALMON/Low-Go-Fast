@@ -28,7 +28,7 @@ li + li { margin-top: 4px; }
 a.btn { text-decoration: none; }
 .get, .jump { display: flex; flex-wrap: wrap; gap: 8px; }
 .block { position: relative; }
-.block pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding-right: 72px; }
+.block pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding-right: 72px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .block .btn { position: absolute; top: 6px; right: 6px; height: 26px; padding: 0 10px; font-size: 12px; }
 </style>
 <link rel="stylesheet" href="fx.css">
@@ -53,7 +53,7 @@ a.btn { text-decoration: none; }
       <li><b>Machine of the ranked times:</b> MacBook Pro M1 (MacBookPro17,1), 4 fast and 4 slow cores, 8 GB, macOS 27.2, on mains, low power mode off.</li>
       <li><b>Builds</b> were made on an Apple M5 (10 cores, 16 GB) and copied to the M1.</li>
       <li><b>The figure</b> is <code>compute_s</code>, printed on the last line: median of 3 runs (Kujo: one) at step 16, with 1 and 8 threads. Absolute times depend on your machine; compare with C built the same way.</li>
-      <li>You need macOS on Apple silicon (<code>curl</code>, <code>unzip</code>, <code>shasum</code> and <code>cmp</code> come with it) and the compiler at the version given. How each compiler was installed is not recorded here.</li>
+      <li>You need macOS on Apple silicon (<code>curl</code>, <code>unzip</code>, <code>shasum</code> and <code>cmp</code> come with it) and the compiler at the version given. How each compiler was installed is recorded for the six languages added on 30 December 2026 only.</li>
       <li>The ZIPs are made by <code>tools/make-sources.sh</code> from the repository. Every figure: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a>.</li>
     </ul>
     <div class="jump" id="jump"></div>
@@ -76,6 +76,8 @@ const LANGS = [
     'ReleaseSafe. -Dcpu=apple_m1 is not in zig/README.md: by default Zig builds for the processor of the build Mac, which was newer than the M1.'],
   ['c', 'C', 'c', 'Apple clang 21.0.0', ['make light'], 'build/light/langbench', '-O1 -std=c17 -ffp-contract=off -pthread, plus the warning flags of the Makefile.'],
   ['rust', 'Rust', 'rust', 'Rust 1.101.0', ['cargo build --profile light'], 'target/light/langbench', 'Profile light: release with opt-level 1 (Cargo.toml). No dependencies.'],
+  ['moonbit', 'MoonBit', 'moonbit', 'MoonBit moonc v1.0.0-rc3, moon 0.1.20261218 (installed with the official script from moonbitlang.com)', ['moon build --target native --release cmd/light'], '_build/native/release/build/cmd/light/light.exe',
+    'Native backend: moon writes C and calls cc -O2 with -ffp-contract=off. Set MOON_HOME to the toolchain folder. The core library has no threads, so the program starts them from its own C file, app/threads.c.'],
   ['blood', 'Blood', 'blood', 'Blood 0.0.22', ['mkdir -p bin', 'blood build langbench.light.main --opt 1 -o bin/langbench-light'], 'bin/langbench-light', 'The first version (blood/), not the blood-v2/ redo.'],
   ['lisp', 'Lisp', 'lisp', 'SBCL 2.6.11', ['sbcl --dynamic-space-size 16GB --script build.lisp light'], '../out/lisp-light/langbench',
     '(speed 1) (safety 1). The program is written to ../out/lisp-light/. Its runtime needs libzstd.1.dylib, which is not part of macOS (bench.sh copied it from Homebrew\'s zstd).'],
@@ -84,8 +86,18 @@ const LANGS = [
   ['nim', 'Nim', 'nim', 'Nim 2.4.4', ['nim c -d:release --nimcache:build/cache/light -o:build/light/langbench src/langbench.nim'], 'build/light/langbench',
     'nim.cfg sets clang -O1 for -d:release and -ffp-contract=off for every build.'],
   ['go', 'Go', 'go', 'Go 1.23.6', ['go build -o bin/langbench-light ./cmd/langbench'], 'bin/langbench-light', 'The default build. Go 1.26.11 gave the same time.'],
+  ['ocaml', 'OCaml', 'ocaml', 'OCaml 5.5.2 with dune 3.25.0 (opam 2.6.1 binary from GitHub, then opam switch create 5.5.2)', ['dune build --profile release ./bin/main.exe'], '_build/default/bin/main.exe',
+    'Native code (ocamlopt), no flambda. dune\'s release profile; -O3 exists only in flambda builds of the compiler.'],
+  ['typescript', 'TypeScript', 'typescript', 'TypeScript 7.1.2 on Node.js 26.15.1 (official nodejs.org tarball)', ['npm ci', 'npx tsc -p tsconfig.json --outDir dist/light'], 'node dist/light/main.js',
+    'npm ci installs the compiler and Node\'s type declarations only. TypeScript has no optimisation levels; node runs with no flags.'],
   ['sweat', 'Sweat', 'sweat', 'Sweat 1.2.4 (macOS arm64 SDK)', ['sweat build . --release -o bin/backtest-light'], 'bin/backtest-light',
     'Keep the program name: the build label printed comes from it. The faster patched compiler (sweat-lang 4a638fa) is not an official release and is not ranked.'],
+  ['elixir', 'Elixir', 'elixir', 'Elixir 1.20.5 (official precompiled zip for OTP 29) on Erlang/OTP 29.2.1 (built from the official source)', ['MIX_ENV=prod mix release'], '_build/prod/rel/backtest/bin/backtest eval "Backtest.CLI.main(System.argv())"',
+    'Elixir has no optimisation levels; a prod release is its documented production build. The release bundles the Erlang runtime it was built with.'],
+  ['gleam', 'Gleam', 'gleam', 'Gleam 1.19.2 (official binary from GitHub) on Erlang/OTP 29.2.1 (built from the official source)', ['gleam export erlang-shipment'], 'build/erlang-shipment/entrypoint.sh run',
+    'Gleam has no optimisation levels; the Erlang shipment is its documented deployment build. erl must be on PATH. The build fetches gleam_stdlib from Hex.'],
+  ['python', 'Python', 'python', 'CPython 3.15.3 (built from the python.org source with --enable-optimizations --with-lto)', [], 'python3 -m backtest',
+    'No build step, no flags: the default build, with the GIL, so 8 threads are no faster than 1. Slow: about 3 min per run on the M1.'],
   ['kujo', 'Kujo', 'kujo', 'Kujo 1.11.0', [], 'kujo run main.kujo --',
     'No build step: kujo run is a bytecode VM, run with no flags, the code in two files as delivered. Slow: about 57 min at 1 thread and 15 min at 8.'],
 ];

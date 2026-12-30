@@ -67,15 +67,18 @@ const SPEED = [
   ['Swift', 3.585, 0.69, 539.20], ['Objective-C', 3.645, 0.68, 17.45], ['Zig', 3.645, 0.69, 20.12], ['C', 3.790, 0.72, 17.60],
   ['Odin', 3.534, 0.66, null], ['Rust', 4.012, 0.77, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Blood', 4.463, 0.86, 27.57], ['Lisp', 4.539, 0.86, 6.48], ['V', 4.691, 0.88, 61.59], ['V · default', 61.586, 11.315, null, true],
   ['Nim', 6.233, 1.18, 43.70], ['Go', 7.927, 1.36, 19.05], ['Sweat', 24.71, 4.67, null], ['Kujo', 3399.06, 899.39, null],
+  ['MoonBit', 4.089, 0.803, null], ['OCaml', 10.001, 1.796, null], ['TypeScript', 10.549, 2.06, null], ['Elixir', 66.734, 16.586, null], ['Gleam', 86.94, 19.953, null], ['Python', 185.942, 186.568, null],
 ];
 // name, source lines, binary KB, memory MB (1 thread), build s
 const SIZE = [
   ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.33], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 37, 26, 0.32],
   ['Rust', 1112, 585, 29, 0.53], ['Blood', 871, 470, 33, 0.58], ['Lisp', 863, 40966, 137, 0.32], ['V', 901, 1148, 37, 4.68],
   ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21],
+  ['MoonBit', 995, 704, 25, 3.80], ['OCaml', 545, 1476, 47, 0.54], ['TypeScript', 676, null, 153, 0.15], ['Elixir', 735, null, 715, 0.85], ['Gleam', 1249, null, 683, 0.48], ['Python', 482, null, 113, null],
 ];
 const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
-  Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'] };
+  Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'],
+  Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'] };
 const METRICS = [
   { k: 't1', label: 'Speed', unit: 's', title: 'Compute time, 1 thread', sub: 'Seconds for 1,008 strategy tests.' },
   { k: 't8', label: '8 threads', unit: 's', title: 'Compute time, 8 threads', sub: 'Seconds for the same tests on 8 threads.' },

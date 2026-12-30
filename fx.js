@@ -26,7 +26,8 @@
   // notch: one glass bar, bottom centre, on every page: the language search, then the page's own chart switches
   const LANGS = [['Swift', 'swift', '#F05138', 'swift'], ['Objective-C', 'objc', '#0071E3', 'apple'], ['Zig', 'zig', '#E8920C', 'zig'], ['C', 'c', '#8A9099', 'c'],
     ['Odin', 'odin', '#3882D2', 'odin'], ['Rust', 'rust', '#B7410E', 'rust'], ['Blood', 'blood', '#A3142B'], ['Lisp', 'lisp', '#7B4FA3', 'commonlisp'], ['V', 'v', '#4F7DB8', 'v'],
-    ['Nim', 'nim', '#B89500', 'nim'], ['Go', 'go', '#0095BB', 'go'], ['Sweat', 'sweat', '#569A2A'], ['Kujo', 'kujo', '#55606A']];
+    ['Nim', 'nim', '#B89500', 'nim'], ['Go', 'go', '#0095BB', 'go'], ['Sweat', 'sweat', '#569A2A'], ['Kujo', 'kujo', '#55606A'],
+    ['Gleam', 'gleam', '#E0479E', 'gleam'], ['Elixir', 'elixir', '#9B51E0', 'elixir'], ['OCaml', 'ocaml', '#A0621C', 'ocaml'], ['MoonBit', 'moonbit', '#5B4BDB'], ['TypeScript', 'typescript', '#234A85', 'typescript'], ['Python', 'python', '#12A57F', 'python']];
   const bar = make('nav', 'notch glass'), tray = make('div', 'tray glass'); bar.setAttribute('aria-label', 'Quick controls'); tray.id = 'fx-tray'; tray.hidden = true;
   let open = null;
   const close = () => {

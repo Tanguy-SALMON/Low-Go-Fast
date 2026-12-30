@@ -92,6 +92,12 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 .strip a { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; border: 1px solid transparent; border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 12.5px; font-weight: 550; background: var(--inset); }
 .strip a:hover { background: var(--hover); }
 .strip a[aria-current] { background: var(--ink); color: #fff; }
+/* 19 languages: compact so the row fits at 1440px; icons only when narrower (the name stays for screen readers), two rows on phones */
+.strip { gap: 2px; }
+.strip a { padding: 5px 7px; gap: 5px; font-size: 12px; }
+.strip .ico { width: 18px; height: 18px; }
+@media (max-width: 1380px) { .strip a > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 640px) { .strip { flex-wrap: wrap; justify-content: center; } }
 .ico img { display: block; }
 </style>
 <link rel="stylesheet" href="fx.css">
@@ -142,16 +148,19 @@ const SPEED = [
   ['Swift', 3.585, 0.69, 539.20], ['Objective-C', 3.645, 0.68, 17.45], ['Zig', 3.645, 0.69, 20.12], ['C', 3.790, 0.72, 17.60],
   ['Odin', 3.534, 0.66, null], ['Rust', 4.012, 0.77, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Blood', 4.463, 0.86, 27.57], ['Lisp', 4.539, 0.86, 6.48], ['V', 4.691, 0.88, 61.59], ['V · default', 61.586, 11.315, null, true],
   ['Nim', 6.233, 1.18, 43.70], ['Go', 7.927, 1.36, 19.05], ['Sweat', 24.71, 4.67, null], ['Kujo', 3399.06, 899.39, null],
+  ['MoonBit', 4.089, 0.803, null], ['OCaml', 10.001, 1.796, null], ['TypeScript', 10.549, 2.06, null], ['Elixir', 66.734, 16.586, null], ['Gleam', 86.94, 19.953, null], ['Python', 185.942, 186.568, null],
 ];
 // name, source lines, binary KB, memory MB (1 thread), build s
 const SIZE = [
   ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.33], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 37, 26, 0.32],
   ['Rust', 1112, 585, 29, 0.53], ['Blood', 871, 470, 33, 0.58], ['Lisp', 863, 40966, 137, 0.32], ['V', 901, 1148, 37, 4.68],
   ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21],
+  ['MoonBit', 995, 704, 25, 3.80], ['OCaml', 545, 1476, 47, 0.54], ['TypeScript', 676, null, 153, 0.15], ['Elixir', 735, null, 715, 0.85], ['Gleam', 1249, null, 683, 0.48], ['Python', 482, null, 113, null],
 ];
 // colour and icon per language; a letter tile where no icon exists
 const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
-  Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'] };
+  Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'],
+  Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'] };
 const REPO = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
 // official links, checked 2026-12-30: [what, url]; a missing X account is left out
 const GH = 'https://github.com/', X = 'https://x.com/';
@@ -170,9 +179,15 @@ const LINKS = {
   Go: [['GitHub', GH + 'golang/go'], ['Documentation', 'https://go.dev/doc/'], ['@golang', X + 'golang']],
   Sweat: [['GitHub', GH + 'taserob/sweat-lang'], ['Documentation', 'https://sweat.sh/docs/']],
   Kujo: [['GitHub', GH + 'kujolang/kujo'], ['Documentation', 'https://docs.kujolang.ai/'], ['@kujolang', X + 'kujolang'], ['@deviorobert (creator)', X + 'deviorobert']],
+  Gleam: [['GitHub', GH + 'gleam-lang/gleam'], ['Documentation', 'https://gleam.run/documentation/']],
+  Elixir: [['GitHub', GH + 'elixir-lang/elixir'], ['Documentation', 'https://hexdocs.pm/elixir/'], ['@elixirlang', X + 'elixirlang']],
+  OCaml: [['GitHub', GH + 'ocaml/ocaml'], ['Documentation', 'https://ocaml.org/docs'], ['@ocaml_org', X + 'ocaml_org']],
+  MoonBit: [['GitHub (compiler)', GH + 'moonbitlang/moonbit-compiler'], ['Documentation', 'https://docs.moonbitlang.com/'], ['@moonbitlang', X + 'moonbitlang']],
+  TypeScript: [['GitHub', GH + 'microsoft/TypeScript'], ['Documentation', 'https://www.typescriptlang.org/docs/'], ['@TypeScript', X + 'TypeScript']],
+  Python: [['GitHub (CPython)', GH + 'python/cpython'], ['Documentation', 'https://docs.python.org/3/'], ['@ThePSF (Python Software Foundation)', X + 'ThePSF']],
 };
 // slug for ?l=, source folders [path, what it is], build command of the ranked figure, where it comes from
-const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0' };
+const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0', Gleam: 'Gleam 1.19.2 on Erlang/OTP 29.2.1', Elixir: 'Elixir 1.20.5 on Erlang/OTP 29.2.1', OCaml: 'OCaml 5.5.2', MoonBit: 'MoonBit moonc v1.0.0-rc3', TypeScript: 'TypeScript 7.1.2 on Node.js 26.15.1', Python: 'CPython 3.15.3' };
 const INFO = {
   C: ['c', [['c', '']], 'make light', 'Apple clang 21.0.0: -O1 -std=c17 -ffp-contract=off -pthread, plus warning flags (see the Makefile).'],
   'Objective-C': ['objc', [['objc', '']], 'make light', 'Apple clang 21.0.0: -O1 -std=c17 -fobjc-arc -fmodules -ffp-contract=off.'],
@@ -187,6 +202,12 @@ const INFO = {
   Go: ['go', [['go', '']], 'go build -o bin/langbench-light ./cmd/langbench', 'Go 1.23.6, default optimisation.'],
   Sweat: ['sweat', [['sweat', '']], 'sweat build . --release -o bin/backtest-light', 'Sweat 1.2.4. The line is from sweat/README.md.'],
   Kujo: ['kujo', [['kujo', '']], '../bin/kujo run main.kujo -- ../../data ../step16.out 8 16', 'Kujo 1.11.0: no build step, a bytecode VM run with kujo run and no flags. The line is from kujo/README.md.'],
+  Gleam: ['gleam', [['gleam', '']], 'gleam export erlang-shipment', 'Gleam 1.19.2 on Erlang/OTP 29.2.1 (JIT). Gleam has no optimisation levels; the shipment is its documented deployment build. Run: build/erlang-shipment/entrypoint.sh run, with erl on PATH.'],
+  Elixir: ['elixir', [['elixir', '']], 'MIX_ENV=prod mix release', 'Elixir 1.20.5 on Erlang/OTP 29.2.1 (JIT). Elixir has no optimisation levels; a prod release is its documented production build. Run: _build/prod/rel/backtest/bin/backtest eval "Backtest.CLI.main(System.argv())" followed by the arguments.'],
+  OCaml: ['ocaml', [['ocaml', '']], 'dune build --profile release ./bin/main.exe', 'OCaml 5.5.2, native code (ocamlopt), no flambda; the release profile documented by dune. The -O3 option exists only in flambda builds of the compiler.'],
+  MoonBit: ['moonbit', [['moonbit', '']], 'moon build --target native --release cmd/light', 'MoonBit moonc v1.0.0-rc3, native backend: moon writes C and calls cc -O2 with -ffp-contract=off. The core library has no threads: the program starts them from its own small C file (app/threads.c).'],
+  TypeScript: ['typescript', [['typescript', '']], 'npx tsc -p tsconfig.json --outDir dist/light', 'TypeScript 7.1.2, run with Node.js 26.15.1 and no flags: node dist/light/main.js. TypeScript has no optimisation levels; V8 compiles at run time.'],
+  Python: ['python', [['python', '']], 'python3 -m backtest', 'CPython 3.15.3, the default build with the GIL, built from the python.org source with --enable-optimizations --with-lto. No build step and no flags.'],
 };
 // one question per chart; speed rows from SPEED, the rest from SIZE (column c); tpl says the ratio in words, {a} is the larger value
 const METRICS = [
@@ -211,7 +232,7 @@ function tile(n, cls) {
   if (LOOK[n][1]) { const i = el('img'); i.src = 'icons/' + LOOK[n][1] + '.svg'; i.alt = ''; t.append(i); }
   return t;
 }
-const nth = (k) => k + (['th', 'st', 'nd', 'rd'][k] || 'th'); // k is at most 13, so 11th to 13th fall through to 'th'
+const nth = (k) => k + (['th', 'st', 'nd', 'rd'][k] || 'th'); // k is at most 19, so 4th to 19th fall through to 'th'
 // rank among measured languages: 1 + how many are strictly lower (ties share a rank)
 function rank(m, n) { const v = val(m, n), all = NAMES.map((x) => val(m, x)).filter((x) => x != null); return v == null ? null : [1 + all.filter((x) => x < v).length, all.length]; }
 function ratio(m, a, b) {
@@ -223,7 +244,7 @@ function ratio(m, a, b) {
 }
 
 const params = new URLSearchParams(location.search);
-let me = bySlug(params.get('l')) || 'V', vs = bySlug(params.get('vs')) || null;
+let me = bySlug(params.get('l')) || [...NAMES].sort((a, b) => a.localeCompare(b))[0], vs = bySlug(params.get('vs')) || null;
 if (vs === me) vs = null;
 
 function chart(m) {
