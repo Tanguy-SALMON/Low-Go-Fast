@@ -170,7 +170,7 @@ td.r, th.r { text-align: right; }
   </section>
 
   <section class="card" id="size">
-    <header><div><h2>Size, memory and build time</h2><p>Optimised build. Click a column to sort. Build time is a clean build on a busy Mac: a rough guide only.</p></div></header>
+    <header><div><h2>Versions, size, memory and build time</h2><p>Optimised build. Click a column to sort. Build time is a clean build on a busy Mac: a rough guide only.</p></div></header>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Size, memory and build time"><table class="num" id="tbl"><thead></thead><tbody></tbody></table></div>
     <p class="muted">V's figures come from its first, custom build (<code>-cc clang -O1</code>), not from <code>-prod</code>. Sweat was not measured here. Kujo has no binary and no build step: it runs as a bytecode interpreter (n/a).</p>
   </section>
@@ -209,7 +209,7 @@ const SPEED = [
 const SIZE = [
   ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.33], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 37, 26, 0.32],
   ['Rust', 1112, 585, 29, 0.53], ['Blood', 871, 470, 33, 0.58], ['Lisp', 863, 40966, 137, 0.32], ['V', 901, 1148, 37, 4.68],
-  ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21],
+  ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21], ['Sweat', null, null, null, null],
 ];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const state = { m: 't1', ext: true }; // everything is shown by default; the race bars are not squashed by slow languages
@@ -257,19 +257,21 @@ for (const b of document.querySelectorAll('#ext button')) b.addEventListener('cl
   state.ext = b.dataset.x === 'show'; for (const x of document.querySelectorAll('#ext button')) x.setAttribute('aria-pressed', String(x === b)); drawBars();
 });
 
-const HEAD = ['Language', 'Source lines', 'Binary KB', 'Memory MB', 'Build s'];
-let sortCol = 4, sortDir = 1;
+// compiler or runtime used for the published figures
+const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0' };
+const HEAD = ['Language', 'Version', 'Source lines', 'Binary KB', 'Memory MB', 'Build s'];
+let sortCol = 5, sortDir = 1;
 function drawTable() {
   const t = document.getElementById('tbl'), tr = el('tr');
   HEAD.forEach((h, i) => {
-    const th = el('th', i ? 'r' : 'l', h + (i === sortCol ? (sortDir > 0 ? ' ▲' : ' ▼') : '')); th.dataset.c = i;
+    const th = el('th', i > 1 ? 'r' : 'l', h + (i === sortCol ? (sortDir > 0 ? ' ▲' : ' ▼') : '')); th.dataset.c = i;
     th.addEventListener('click', () => { sortDir = sortCol === i ? -sortDir : 1; sortCol = i; drawTable(); }); tr.append(th);
   });
   t.tHead.replaceChildren(tr);
-  const rows = SIZE.slice().sort((a, b) => ((a[sortCol] == null) - (b[sortCol] == null) || (typeof a[sortCol] === 'string' ? a[sortCol].localeCompare(b[sortCol]) : a[sortCol] - b[sortCol]) * sortDir) || a[0].localeCompare(b[0])); // n/a rows go last
+  const rows = SIZE.map((r) => [r[0], VERSION[r[0]], ...r.slice(1)]).sort((a, b) => ((a[sortCol] == null) - (b[sortCol] == null) || (typeof a[sortCol] === 'string' ? a[sortCol].localeCompare(b[sortCol]) : a[sortCol] - b[sortCol]) * sortDir) || a[0].localeCompare(b[0])); // n/a rows go last
   t.tBodies[0].replaceChildren(...rows.map((r) => {
     const x = el('tr', r[0] === 'V' ? 'dec' : '');
-    r.forEach((c, i) => x.append(el('td', i ? 'r' : 'l', c == null ? 'n/a' : i === 1 || i === 2 ? c.toLocaleString('en') : String(c))));
+    r.forEach((c, i) => x.append(el('td', i > 1 ? 'r' : 'l', c == null ? 'n/a' : i === 2 || i === 3 ? c.toLocaleString('en') : String(c))));
     return x;
   }));
 }

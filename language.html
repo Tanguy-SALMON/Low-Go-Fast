@@ -69,6 +69,7 @@ main { gap: 20px; }
 pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .who h2 { font-size: 28px; } .bar { grid-template-columns: 20px 78px minmax(0, 1fr) 64px; } }
+.verdict .ver { font-size: 12.5px; color: rgba(255,255,255,.75); }
 </style>
 <link rel="stylesheet" href="fx.css">
 </head>
@@ -128,6 +129,7 @@ const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'],
   Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'] };
 const REPO = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
 // slug for ?l=, source folders [path, what it is], build command of the ranked figure, where it comes from
+const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0' };
 const INFO = {
   C: ['c', [['c', '']], 'make light', 'Apple clang 21.0.0: -O1 -std=c17 -ffp-contract=off -pthread, plus warning flags (see the Makefile).'],
   'Objective-C': ['objc', [['objc', '']], 'make light', 'Apple clang 21.0.0: -O1 -std=c17 -fobjc-arc -fmodules -ffp-contract=off.'],
@@ -218,7 +220,7 @@ function draw() {
   const sp = METRICS[0], [k, of] = rank(sp, me), x = val(sp, me), c = val(sp, 'C');
   const verdict = document.getElementById('verdict');
   const big = (s) => el('b', null, s);
-  verdict.replaceChildren(me + ' ranks ', big(nth(k) + ' of ' + of), ' on one thread (' + fmt(x) + ' s). ');
+  verdict.replaceChildren(el('span', 'ver', 'Measured with ' + VERSION[me] + '.'), el('br'), me + ' ranks ', big(nth(k) + ' of ' + of), ' on one thread (' + fmt(x) + ' s). ');
   if (me === 'C') verdict.append('It is the reference every other language is measured against.');
   else if (Math.abs(x / c - 1) < 0.02) verdict.append('It is level with C.');
   else verdict.append('It ', big(x < c ? 'is ' + fmt(c / x) + ' times faster than C' : 'takes ' + fmt(x / c) + ' times as long as C'), '.');
