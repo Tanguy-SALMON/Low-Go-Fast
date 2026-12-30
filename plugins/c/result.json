@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 49.5029296875
+  "load_before": 7.328125
  },
  "build": {
-  "build_s": 0.103,
+  "build_s": 0.048,
   "size_bytes": 16776,
   "build_step": true
  },
@@ -30,6 +30,10 @@
    "status": "works",
    "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
   },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
+  },
   "survive_fail": {
    "status": "fails",
    "evidence": "host killed by SIGABRT: load alpha | tick alpha=105 | ready | load fail"
@@ -48,10 +52,10 @@
   },
   "memory_freed": {
    "status": "works",
-   "evidence": "100 load/unload cycles: +16 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +128 KB",
+   "evidence": "100 load/unload cycles: +32 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +128 KB",
    "held_100_footprint": 131072,
    "held_100_rss": 3407872,
-   "growth_100": 16384,
+   "growth_100": 32768,
    "growth_next_900": 0,
    "still_mapped": 0
   }

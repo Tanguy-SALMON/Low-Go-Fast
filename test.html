@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/test.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "The test \u00b7 Go Low Go Fast", "description": "What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/test.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.19.0">
+<link rel="stylesheet" href="shell.css?v=1.20.0">
 <style>
 /* same orange accent as index.html */
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
@@ -29,7 +29,7 @@ ul, ol { margin: 0; padding-left: 20px; }
 li + li { margin-top: 4px; }
 .tablewrap { max-height: none; box-shadow: inset 0 0 0 1px var(--line); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.19.0">
+<link rel="stylesheet" href="fx.css?v=1.20.0">
 </head>
 <body>
 <div class="top">
@@ -130,21 +130,20 @@ li + li { margin-top: 4px; }
   </section>
 
   <section class="card" id="languages">
-    <header><div><h2>What makes each language fast or slow here</h2><p>All programs do the same work. "Light" and "full" are optimisation levels, so this is not a pure comparison of languages. "Bounds checks" test that each array access stays inside the array. Differences listed here were not all measured one by one.</p></div></header>
+    <header><div><h2>What makes each language fast or slow here</h2><p>All programs do the same work. Each program is built with the strongest optimisation that keeps its safety checks. "Bounds checks" test that each array access stays inside the array. Differences listed here were not all measured one by one.</p></div></header>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Languages"><table>
       <thead><tr><th>Language</th><th>1 thread</th><th>What we know</th></tr></thead>
       <tbody>
+        <tr><td class="t">Objective-C</td><td class="t num">3.37 s</td><td><code>-O3</code>. The heavy loops are plain C, with no bounds checks. Objective-C messages happen once per unit, not per candle.</td></tr>
         <tr><td class="t">Odin</td><td class="t num">3.53 s</td><td>Full optimisation (<code>-o:speed</code>), bounds checks on. Allocates nothing while computing a unit. Its default build is 9 times slower. Measured in a later session, so first place is not a real lead.</td></tr>
+        <tr><td class="t">Rust</td><td class="t num">3.54 s</td><td>Release profile (opt-level 3), bounds checks on. Allocates one small list per unit.</td></tr>
         <tr><td class="t">Swift</td><td class="t num">3.59 s</td><td>Full optimisation, safety checks on. Of the first ten programs, the only one where a search found instructions that multiply and compare several numbers at once. Depends fully on the optimiser: 539 s without it.</td></tr>
-        <tr><td class="t">Objective-C</td><td class="t num">3.65 s</td><td>Light optimisation. The heavy loops are plain C, with no bounds checks. Objective-C messages happen once per unit, not per candle.</td></tr>
+        <tr><td class="t">C</td><td class="t num">3.62 s</td><td><code>-O3</code>, no bounds checks. Recomputes the slope weights inside the loop, where others use a small table.</td></tr>
         <tr><td class="t">Zig</td><td class="t num">3.65 s</td><td>Full optimisation with safety checks kept. No memory allocation inside a unit. Long build (40.6 s from an empty cache).</td></tr>
-        <tr><td class="t">C</td><td class="t num">3.79 s</td><td>Light optimisation, no bounds checks. Recomputes the slope weights inside the loop, where others use a small table.</td></tr>
-        <tr><td class="t">Rust</td><td class="t num">4.01 s</td><td>Light optimisation (level 1), bounds checks on. Level 3 gives 3.48 s (not ranked). Allocates one small list per unit.</td></tr>
         <tr><td class="t">MoonBit</td><td class="t num">4.09 s</td><td>Release build: MoonBit writes C and compiles it with <code>cc -O2</code>. Its library has no threads, so the program starts them from a small C file of its own and copies the candles for each worker (163 MB at 8 threads). Added on 30 December 2026, in a session of its own.</td></tr>
-        <tr><td class="t">Blood</td><td class="t num">4.46 s</td><td>Light optimisation, safety checks on. Scans highs and lows in two loops instead of one. A second version using vector instructions takes 1.19 s; not ranked, since no other language used them by hand.</td></tr>
-        <tr><td class="t">Lisp</td><td class="t num">4.54 s</td><td>Compiles to typed machine code even unoptimised (6.48 s). Types are declared in the hot loops. Bounds checks on. The fastest speed setting was not tried.</td></tr>
-<td class="t num">4.69 s</td><td>Full optimisation (<code>-prod</code>) on V master, bounds checks on. Released V 0.5.3 takes 17.40 s because small built-in functions are not inlined. Default build: 61.59 s. Why it trails the leaders was not investigated.</td></tr>
-        <tr><td class="t">Nim</td><td class="t num">6.23 s</td><td>Light optimisation, bounds checks on. Higher levels were not tried. Why it is slower was not investigated.</td></tr>
+        <tr><td class="t">Blood</td><td class="t num">4.11 s</td><td><code>--opt 3</code>, safety checks on. Scans highs and lows in two loops instead of one. A second version using vector instructions takes 1.19 s; not ranked, since no other language used them by hand.</td></tr>
+        <tr><td class="t">Nim</td><td class="t num">4.42 s</td><td><code>-O3</code>, bounds checks on. A light level took 6.23 s.</td></tr>
+        <tr><td class="t">Lisp</td><td class="t num">4.54 s</td><td><code>(speed 3)</code>, bounds checks on: the same time as speed 1. Types are declared in the hot loops; even unoptimised it takes 6.48 s.</td></tr>
         <tr><td class="t">Go</td><td class="t num">7.93 s</td><td>Normal <code>go build</code>, bounds checks on. Removing the checks changes almost nothing (under 1%). Why it is slower was not investigated.</td></tr>
         <tr><td class="t">OCaml</td><td class="t num">10.00 s</td><td>Native code, release profile, no flambda (the compiler variant with stronger optimisation). Why it is slower was not investigated.</td></tr>
         <tr><td class="t">TypeScript</td><td class="t num">10.55 s</td><td>Compiled to JavaScript and run by Node.js with no flags: V8 compiles it while it runs. Threads are worker threads on shared memory.</td></tr>
@@ -153,6 +152,7 @@ li + li { margin-top: 4px; }
         <tr><td class="t">Gleam</td><td class="t num">86.94 s</td><td>Also on the Erlang virtual machine, with the same limits as Elixir. Gleam has no optimisation levels.</td></tr>
         <tr><td class="t">Python</td><td class="t num">185.94 s</td><td>CPython, the default build: an interpreter, about 48 times C. Its global lock lets one thread run Python code at a time, so 8 threads take as long as 1.</td></tr>
         <tr><td class="t">Kujo</td><td class="t num">3399 s</td><td>Not compiled to machine code: a bytecode virtual machine reads the program as it runs. New arrays are built one element at a time for every unit. Merging its two source files made it 3.7 times faster, for a reason not established.</td></tr>
+<td class="t num">4.69 s</td><td>Full optimisation (<code>-prod</code>) on V master, bounds checks on. Released V 0.5.3 takes 17.40 s because small built-in functions are not inlined. Default build: 61.59 s. Why it trails the leaders was not investigated.</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -172,6 +172,6 @@ li + li { margin-top: 4px; }
     <p>Sources: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/SPEC.md">SPEC.md</a> (exact rules), <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a> (every measurement and caveat).</p>
   </div>
 </main>
-<script src="fx.js?v=1.19.0"></script>
+<script src="fx.js?v=1.20.0"></script>
 </body>
 </html>

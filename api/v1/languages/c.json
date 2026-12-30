@@ -5,17 +5,17 @@
     "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
     "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
     "Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.",
-    "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
+    "Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time of C, Objective-C, Rust, Nim, Blood and Lisp are from their first, lighter optimised build. Differences of about 3% are ties."
   ],
   "name": "C",
   "slug": "c",
   "version": "Apple clang 21.0.0",
-  "tagline": "The reference everyone is measured against: 3.79 s, a 37 KB binary and zero compiler errors from its agent.",
+  "tagline": "The reference everyone is measured against: 3.62 s, a 51 KB binary and zero compiler errors from its agent.",
   "speed": {
     "rank_1_thread": 5,
     "of": 19,
-    "compute_s_1_thread": 3.79,
-    "compute_s_8_threads": 0.72,
+    "compute_s_1_thread": 3.617,
+    "compute_s_8_threads": 0.678,
     "compute_s_debug_1_thread": 17.6
   },
   "size": {
@@ -42,8 +42,8 @@
     "cache_read_tokens": 398867
   },
   "notes": [],
-  "build_command": "make light",
-  "build_note": "Apple clang 21.0.0: -O1 -std=c17 -ffp-contract=off -pthread, plus warning flags (see the Makefile).",
+  "build_command": "make light OPT_light=-O3",
+  "build_note": "Apple clang 21.0.0: -O3 -std=c17 -ffp-contract=off -pthread, plus warning flags (see the Makefile).",
   "links": [
     {
       "label": "Compiler source (Clang)",

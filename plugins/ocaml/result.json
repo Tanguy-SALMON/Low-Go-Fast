@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 6.70458984375
+  "load_before": 7.2060546875
  },
  "build": {
-  "build_s": 0.142,
+  "build_s": 0.119,
   "size_bytes": 51480,
   "build_step": true
  },
@@ -30,6 +30,10 @@
    "status": "works",
    "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
   },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
+  },
   "survive_fail": {
    "status": "works",
    "evidence": "error fail Invalid_argument(\"index out of bounds\"); then tick alpha=105 beta=110"
@@ -48,11 +52,11 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +5,088 KB; 900 more: +142,272 KB; plugin files still mapped: 1010. The same 100 plugins kept loaded: +6,352 KB",
-   "held_100_footprint": 6504496,
-   "held_100_rss": 9863168,
-   "growth_100": 5210160,
-   "growth_next_900": 145686648,
+   "evidence": "100 load/unload cycles: +5,056 KB; 900 more: +142,656 KB; plugin files still mapped: 1010. The same 100 plugins kept loaded: +6,208 KB",
+   "held_100_footprint": 6357040,
+   "held_100_rss": 9715712,
+   "growth_100": 5177368,
+   "growth_next_900": 146079864,
    "still_mapped": 1010
   }
  },

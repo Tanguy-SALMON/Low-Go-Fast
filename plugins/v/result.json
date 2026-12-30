@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 20.78125
+  "load_before": 7.61865234375
  },
  "build": {
-  "build_s": 1.482,
+  "build_s": 0.917,
   "size_bytes": 336704,
   "build_step": true
  },
@@ -29,6 +29,10 @@
   "replace_new": {
    "status": "works",
    "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
+  },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9.0 beta=110.0 gamma=9.0"
   },
   "survive_fail": {
    "status": "fails",
@@ -78,11 +82,11 @@
   },
   "hot_code": {
    "status": "works",
-   "evidence": "v -live, function marked @[live], counter kept: ok step edited while running: 59 then 100059"
+   "evidence": "v -live, function marked @[live], counter kept: ok step edited while running: 46 then 100046"
   },
   "alt_hot_native": {
    "status": "works",
-   "evidence": "the same source with the native backend, v -b arm64: ok step edited while running: 48 then 100048"
+   "evidence": "the same source with the native backend, v -b arm64: ok step edited while running: 46 then 100046"
   },
   "sandbox": {
    "status": "fails",
@@ -95,6 +99,10 @@
   "alt_host_threads": {
    "status": "fails",
    "evidence": "four threads the V runtime did not start call a plugin that allocates 640 MB in all: Collecting from unknown thread"
+  },
+  "alt_host_threads_no_gc": {
+   "status": "works",
+   "evidence": "the same with -gc none: ok all four answered"
   },
   "alt_600_loads": {
    "status": "fails",

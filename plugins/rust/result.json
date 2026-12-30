@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 53.7880859375
+  "load_before": 6.15234375
  },
  "build": {
-  "build_s": 0.192,
+  "build_s": 0.104,
   "size_bytes": 16728,
   "build_step": true
  },
@@ -30,9 +30,13 @@
    "status": "works",
    "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
   },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
+  },
   "survive_fail": {
    "status": "fails",
-   "evidence": "host killed by SIGABRT: load fail |  | thread '<unnamed>' (9996313) panicked at plugins/fail.rs:4:5: | index out of bounds: the len is 8 but the index is 8 | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace | fatal runtime error: Rust cannot catch foreign exceptions, aborting"
+   "evidence": "host killed by SIGABRT: load fail |  | thread '<unnamed>' (10203689) panicked at plugins/fail.rs:4:5: | index out of bounds: the len is 8 but the index is 8 | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace | fatal runtime error: Rust cannot catch foreign exceptions, aborting"
   },
   "survive_fault": {
    "status": "fails",

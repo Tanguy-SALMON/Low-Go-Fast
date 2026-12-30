@@ -52,6 +52,24 @@ Seconds to compute 1,008 strategy tests, with the normal optimised build of each
 ¹ The same Rust code built with the blog's settings (opt-level 3, incremental profile), from another session, so not ranked. Plain Rust stays at rank 6.
 ² Added on 30 December 2026, in a session of their own with a C control (C: 3.84 s and 0.72 s there, 3.79 s and 0.72 s in the first run). See "Six languages added" below.
 
+## Production and debug builds (30 December 2026)
+
+The site ranks the production build of every language: the strongest optimisation that keeps its safety checks. The table above is the first ranking, with light levels for some languages.
+Measured again on the M1, 3 rounds, output identical, with a C control at 3.79 s as in the first run. Median compute seconds, 1 and 8 threads:
+
+| Build | 1 thread | 8 threads |
+|---|---|---|
+| Objective-C `-O3` | 3.37 | 0.62 |
+| Rust release (opt-level 3) | 3.54 | 0.67 |
+| C `-O3` | 3.62 | 0.68 |
+| Blood `--opt 3` | 4.11 | 0.77 |
+| Nim `-d:release`, clang `-O3` | 4.42 | 0.82 |
+| Lisp `(speed 3) (safety 1)` | 4.54 | 0.86 |
+| OCaml dune dev (debug view) | 9.93 | 1.79 |
+| MoonBit `--debug` (debug view) | 17.06 | 3.10 |
+
+Size, memory and build time were not measured again for these builds.
+
 ## What to take away
 
 - **Places 1 to 4 are a tie.** Odin, Swift, Objective-C and Zig are within 3% of each other; Odin was measured in a later session, so its first place is not a real lead.

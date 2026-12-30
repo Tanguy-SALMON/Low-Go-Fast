@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.20.0 (30 December 2026)
+
+- Speed: every language has a production build (strongest optimisation, safety checks kept) and a debug build. C, Objective-C, Rust, Nim, Blood and Lisp were measured again at their strongest level; Objective-C is now first.
+- Plugins: all 19 languages tested.
+
 ## 1.19.0 (30 December 2026)
 
 - First chart: frozen brushed-metal columns.

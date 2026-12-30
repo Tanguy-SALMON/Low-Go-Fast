@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/reproduce.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Reproduce \u00b7 Go Low Go Fast", "description": "Download ready-to-build sources and candles, with the exact compiler versions and commands, and check the output yourself.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/reproduce.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.19.0">
+<link rel="stylesheet" href="shell.css?v=1.20.0">
 <style>
 /* same orange accent as index.html */
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
@@ -33,7 +33,7 @@ a.btn { text-decoration: none; }
 .block pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding-right: 72px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .block .btn { position: absolute; top: 6px; right: 6px; height: 26px; padding: 0 10px; font-size: 12px; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.19.0">
+<link rel="stylesheet" href="fx.css?v=1.20.0">
 </head>
 <body>
 <div class="top">
@@ -74,19 +74,19 @@ const LANGS = [
   ['odin', 'Odin', 'odin', 'Odin dev-2026-12a (odin version prints dev-2026-12-nightly:0cb00f8)', ['mkdir -p build/speed', 'odin build src -o:speed -define:BUILD=speed -out:build/speed/langbench'], 'build/speed/langbench',
     'Ranked build: -o:speed, Odin\'s release level. Odin\'s default (-o:minimal, called "light" in odin/README.md) is 9x slower. bench.sh does not build Odin.'],
   ['swift', 'Swift', 'swift', 'Apple Swift 6.4.2', ['swift build -c release'], '.build/release/langbench', '-O, whole module.'],
-  ['objc', 'Objective-C', 'objc', 'Apple clang 21.0.0', ['make light'], 'build/light/langbench', '-O1 -std=c17 -fobjc-arc -fmodules -ffp-contract=off, plus the warning flags of the Makefile.'],
+  ['objc', 'Objective-C', 'objc', 'Apple clang 21.0.0', ['make light OPT_light=-O3'], 'build/light/langbench', '-O3 -std=c17 -fobjc-arc -fmodules -ffp-contract=off, plus the warning flags of the Makefile.'],
   ['zig', 'Zig', 'zig', 'Zig 0.17.1', ['zig build -Dcpu=apple_m1 -Doptimize=safe --prefix zig-out/light'], 'zig-out/light/bin/langbench',
     'ReleaseSafe. -Dcpu=apple_m1 is not in zig/README.md: by default Zig builds for the processor of the build Mac, which was newer than the M1.'],
-  ['c', 'C', 'c', 'Apple clang 21.0.0', ['make light'], 'build/light/langbench', '-O1 -std=c17 -ffp-contract=off -pthread, plus the warning flags of the Makefile.'],
-  ['rust', 'Rust', 'rust', 'Rust 1.101.0', ['cargo build --profile light'], 'target/light/langbench', 'Profile light: release with opt-level 1 (Cargo.toml). No dependencies.'],
+  ['c', 'C', 'c', 'Apple clang 21.0.0', ['make light OPT_light=-O3'], 'build/light/langbench', '-O3 -std=c17 -ffp-contract=off -pthread, plus the warning flags of the Makefile.'],
+  ['rust', 'Rust', 'rust', 'Rust 1.101.0', ['cargo build --release'], 'target/release/langbench', 'The release profile: opt-level 3. No dependencies.'],
   ['moonbit', 'MoonBit', 'moonbit', 'MoonBit moonc v1.0.0-rc3, moon 0.1.20261218 (installed with the official script from moonbitlang.com)', ['moon build --target native --release cmd/light'], '_build/native/release/build/cmd/light/light.exe',
     'Native backend: moon writes C and calls cc -O2 with -ffp-contract=off. Set MOON_HOME to the toolchain folder. The core library has no threads, so the program starts them from its own C file, app/threads.c.'],
-  ['blood', 'Blood', 'blood', 'Blood 0.0.22', ['mkdir -p bin', 'blood build langbench.light.main --opt 1 -o bin/langbench-light'], 'bin/langbench-light', 'The first version (blood/), not the blood-v2/ redo.'],
-  ['lisp', 'Lisp', 'lisp', 'SBCL 2.6.11', ['sbcl --dynamic-space-size 16GB --script build.lisp light'], '../out/lisp-light/langbench',
-    '(speed 1) (safety 1). The program is written to ../out/lisp-light/. Its runtime needs libzstd.1.dylib, which is not part of macOS (bench.sh copied it from Homebrew\'s zstd).'],
+  ['blood', 'Blood', 'blood', 'Blood 0.0.22', ['mkdir -p bin', 'blood build langbench.light.main --opt 3 -o bin/langbench-max'], 'bin/langbench-max', 'The first version (blood/), not the blood-v2/ redo.'],
+  ['lisp', 'Lisp', 'lisp', 'SBCL 2.6.11', ['sbcl --dynamic-space-size 16GB --script build.lisp max'], '../out/lisp-max/langbench',
+    '(speed 3) (safety 1). The program is written to ../out/lisp-max/. Its runtime needs libzstd.1.dylib, which is not part of macOS (bench.sh copied it from Homebrew\'s zstd).'],
   ['v', 'V', 'v2', 'V master, commit e4c91e9', ['v -prod -o bin/langbench-prod .'], 'bin/langbench-prod',
     'The ranked code is the v2/ folder. Use V master at commit e4c91e9: the release V 0.5.3 builds the same code 3.7x slower with -prod (17.40 s), a compiler bug fixed on master.'],
-  ['nim', 'Nim', 'nim', 'Nim 2.4.4', ['nim c -d:release --nimcache:build/cache/light -o:build/light/langbench src/langbench.nim'], 'build/light/langbench',
+  ['nim', 'Nim', 'nim', 'Nim 2.4.4', ['nim c -d:release --clang.options.speed:-O3 -o:build/max/langbench src/langbench.nim'], 'build/max/langbench',
     'nim.cfg sets clang -O1 for -d:release and -ffp-contract=off for every build.'],
   ['go', 'Go', 'go', 'Go 1.23.6', ['go build -o bin/langbench-light ./cmd/langbench'], 'bin/langbench-light', 'The default build. Go 1.26.11 gave the same time.'],
   ['ocaml', 'OCaml', 'ocaml', 'OCaml 5.5.2 with dune 3.25.0 (opam 2.6.1 binary from GitHub, then opam switch create 5.5.2)', ['dune build --profile release ./bin/main.exe'], '_build/default/bin/main.exe',
@@ -130,6 +130,6 @@ for (const [slug, name, dir, version, build, bin, note] of LANGS) {
   jump.append(link('#' + slug, name));
 }
 </script>
-<script src="fx.js?v=1.19.0"></script>
+<script src="fx.js?v=1.20.0"></script>
 </body>
 </html>

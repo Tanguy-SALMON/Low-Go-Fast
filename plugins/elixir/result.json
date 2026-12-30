@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 6.033203125
+  "load_before": 7.96728515625
  },
  "build": {
-  "build_s": 0.446,
+  "build_s": 0.317,
   "size_bytes": 1916,
   "build_step": true
  },
@@ -30,6 +30,10 @@
    "status": "works",
    "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
   },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9.0 beta=110.0 gamma=9.0"
+  },
   "survive_fail": {
    "status": "works",
    "evidence": "error fail ** (RuntimeError) no value today; then tick alpha=105.0 beta=110.0"
@@ -48,11 +52,11 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +3,568 KB; 900 more: +6,688 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +800 KB",
-   "held_100_footprint": 819200,
-   "held_100_rss": 819200,
-   "growth_100": 3653632,
-   "growth_next_900": 6848536,
+   "evidence": "100 load/unload cycles: +4,208 KB; 900 more: +10,992 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +720 KB",
+   "held_100_footprint": 737304,
+   "held_100_rss": 720896,
+   "growth_100": 4308992,
+   "growth_next_900": 11255832,
    "still_mapped": 0
   }
  },
@@ -79,7 +83,7 @@
   },
   "alt_source": {
    "status": "works",
-   "evidence": "the .ex file itself, compiled in the host: ok v1 gave 105, v2 gave 9, module gone after; 4.206 ms to compile, call and free"
+   "evidence": "the .ex file itself, compiled in the host: ok v1 gave 105, v2 gave 9, module gone after; 3.09 ms to compile, call and free"
   },
   "alt_purge": {
    "status": "works",

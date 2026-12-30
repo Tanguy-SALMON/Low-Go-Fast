@@ -19,6 +19,7 @@
 (defun policy-for (build)
   "The optimisation qualities of BUILD, a string; NIL when the build is unknown."
   (cond ((equal build "none") '((speed 0) (safety 1) (debug 1)))
+        ((equal build "max") '((speed 3) (safety 1)))
         ((member build '("light" "test") :test #'equal) '((speed 1) (safety 1)))))
 
 (defun output-folder (build)

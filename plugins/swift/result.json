@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 61.2509765625
+  "load_before": 7.76318359375
  },
  "build": {
-  "build_s": 0.633,
+  "build_s": 0.292,
   "size_bytes": 33336,
   "build_step": true
  },
@@ -30,6 +30,10 @@
    "status": "works",
    "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
   },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9.0 beta=110.0 gamma=9.0"
+  },
   "survive_fail": {
    "status": "fails",
    "evidence": "host killed by SIGTRAP: load alpha | tick alpha=105.0 | ready | load fail"
@@ -50,7 +54,7 @@
    "status": "fails",
    "evidence": "100 load/unload cycles: +256 KB; 900 more: +109,424 KB; plugin files still mapped: 1010. The same 100 plugins kept loaded: +448 KB",
    "held_100_footprint": 458776,
-   "held_100_rss": 5357568,
+   "held_100_rss": 4243456,
    "growth_100": 262144,
    "growth_next_900": 112050296,
    "still_mapped": 1010

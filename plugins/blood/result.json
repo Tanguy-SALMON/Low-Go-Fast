@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 57.71728515625
+  "load_before": 10.583984375
  },
  "build": {
-  "build_s": 1.434,
+  "build_s": 0.608,
   "size_bytes": 101640,
   "build_step": true
  },
@@ -30,6 +30,10 @@
    "status": "works",
    "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
   },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9.0 beta=110.0 gamma=9.0"
+  },
   "survive_fail": {
    "status": "works",
    "evidence": "error fail trap: bounds_check in plugin:plugin.evaluate at fail.blood:5: index 8 out of bounds for len 8; then tick alpha=105.0 beta=110.0"
@@ -48,10 +52,10 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +3,632 KB; 900 more: +0 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +3,728 KB",
-   "held_100_footprint": 3817520,
-   "held_100_rss": 8716288,
-   "growth_100": 3719192,
+   "evidence": "100 load/unload cycles: +3,616 KB; 900 more: +0 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +3,712 KB",
+   "held_100_footprint": 3801136,
+   "held_100_rss": 8699904,
+   "growth_100": 3702784,
    "growth_next_900": 0,
    "still_mapped": 100
   }
@@ -67,7 +71,7 @@
   },
   "wasm": {
    "status": "fails",
-   "evidence": "blood build --target wasm32-unknown-unknown, on its own: error: native link failed for plugin -> ../a.wasm link ../.b2-link-56090-829238979824156586/out/a.wasm: could not start wasm-ld hint: `wasm-ld` (`wasm-ld`) was not found. Install lld via `brew install lld`, or set `BLOOD_WASM_LD=/path/to/wasm-ld`."
+   "evidence": "blood build --target wasm32-unknown-unknown, on its own: error: native link failed for plugin -> ../a.wasm link ../.b2-link-95183-14088505363572293139/out/a.wasm: could not start wasm-ld hint: `wasm-ld` (`wasm-ld`) was not found. Install lld via `brew install lld`, or set `BLOOD_WASM_LD=/path/to/wasm-ld`."
   },
   "wasm_zigcc": {
    "status": "works",

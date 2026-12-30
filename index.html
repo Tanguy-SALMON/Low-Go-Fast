@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "Go Low Go Fast \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "Go Low Go Fast benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
-<link rel="stylesheet" href="shell.css?v=1.19.0">
+<link rel="stylesheet" href="shell.css?v=1.20.0">
 <style>
 /* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows).
    Muted rule: orange only for V, the key numbers and one soft glow (V's lane); everything else is calm grays. */
@@ -126,7 +126,7 @@ td.r, th.r { text-align: right; }
 .langpop dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .langpop p { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.19.0">
+<link rel="stylesheet" href="fx.css?v=1.20.0">
 </head>
 <body>
 <div class="top">
@@ -168,12 +168,12 @@ td.r, th.r { text-align: right; }
   </section>
 
   <section class="card" id="ranking">
-    <header><div><h2>Speed ranking</h2><p>Compute seconds for 1,008 strategy tests. A taller column is faster; the number is the time in seconds. Orange dotted line = C, the reference. Dashed outline: shown but not ranked. The first four are a tie.</p></div></header>
+    <header><div><h2>Speed ranking</h2><p>Compute seconds for 1,008 strategy tests. A taller column is faster; the number is the time in seconds. Orange dotted line = C, the reference. Two builds of each language: production (strongest optimisation, safety checks kept) and debug (optimisation off).</p></div></header>
     <div class="filters">
       <div class="seg" role="group" aria-label="Build" id="mode">
-        <button type="button" data-m="t1" aria-pressed="true">1 thread</button>
-        <button type="button" data-m="t8" aria-pressed="false">8 threads</button>
-        <button type="button" data-m="none" aria-pressed="false">No optimisation</button>
+        <button type="button" data-m="t1" aria-pressed="true">Production · 1 thread</button>
+        <button type="button" data-m="t8" aria-pressed="false">Production · 8 threads</button>
+        <button type="button" data-m="none" aria-pressed="false">Debug · 1 thread</button>
       </div>
       <div class="seg" role="group" aria-label="Extremes" id="ext">
         <button type="button" data-x="hide" aria-pressed="false" title="Hide results above 3 times the median">Without extremes</button>
@@ -195,15 +195,14 @@ td.r, th.r { text-align: right; }
     <div class="tablewrap" tabindex="0" role="region" aria-label="Other build settings"><table class="num">
       <thead><tr><th class="l">Language</th><th class="l">Setting</th><th class="r">1 thread</th><th class="l">Change</th><th class="l">Worth it?</th></tr></thead>
       <tbody>
-        <tr><td>Rust</td><td>opt-level 3 instead of 1</td><td class="r">3.48 s</td><td>12% faster</td><td><span class="tag fill">yes</span></td></tr>
-        <tr><td>Swift</td><td><code>-Ounchecked</code></td><td class="r">3.37 s</td><td>4% faster</td><td><span class="tag issue">no, removes safety checks</span></td></tr>
+                <tr><td>Swift</td><td><code>-Ounchecked</code></td><td class="r">3.37 s</td><td>4% faster</td><td><span class="tag issue">no, removes safety checks</span></td></tr>
         <tr><td>Swift</td><td>exclusivity off, cross-module, LTO</td><td class="r">3.52 to 3.58 s</td><td>none or slower</td><td><span class="tag issue">no</span></td></tr>
         <tr><td>Go</td><td>no bounds checks, Go 1.26, PGO</td><td class="r">7.74 to 7.79 s</td><td>under 1%</td><td><span class="tag issue">no</span></td></tr>
         <tr><td>Sweat</td><td><code>--fast-math</code></td><td class="r">24.38 s</td><td>about 1%</td><td><span class="tag issue">no</span></td></tr>
         <tr><td>Kujo</td><td>code merged into one file</td><td class="r">922 s</td><td>3.7x faster</td><td><span class="tag fill">yes, still last</span></td></tr>
       </tbody>
     </table></div>
-    <p class="muted">Not tried yet: Lisp <code>(speed 3)</code>, and opt-level 3 for C, Objective-C, Nim and Blood.</p>
+    <p class="muted">The strongest optimisation level of each language is in the speed ranking above.</p>
   </section>
 
   <div class="foot">
@@ -214,12 +213,9 @@ td.r, th.r { text-align: right; }
 
 <script>
 'use strict';
-// name, 1 thread, 8 threads, debug build 1 thread (null = none), true = shown but not ranked (another session)
+// name, production build 1 thread, 8 threads, debug build 1 thread (null = not measured); languages with one build repeat it
 const SPEED = [
-  ['Swift', 3.585, 0.69, 539.20], ['Objective-C', 3.645, 0.68, 17.45], ['Zig', 3.645, 0.69, 20.12], ['C', 3.790, 0.72, 17.60],
-  ['Odin', 3.534, 0.66, null], ['Rust', 4.012, 0.77, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Blood', 4.463, 0.86, 27.57], ['Lisp', 4.539, 0.86, 6.48], ['V', 4.691, 0.88, 61.59], ['V · default', 61.586, 11.315, null, true],
-  ['Nim', 6.233, 1.18, 43.70], ['Go', 7.927, 1.36, 19.05], ['Sweat', 24.71, 4.67, null], ['Kujo', 3399.06, 899.39, null],
-  ['MoonBit', 4.089, 0.803, null], ['OCaml', 10.001, 1.796, null], ['TypeScript', 10.549, 2.06, null], ['Elixir', 66.734, 16.586, null], ['Gleam', 86.94, 19.953, null], ['Python', 185.942, 186.568, null],
+  ['Objective-C', 3.371, 0.623, 17.45], ['Odin', 3.534, 0.66, 32.16], ['Rust', 3.544, 0.671, 39.11], ['Swift', 3.585, 0.69, 539.2], ['C', 3.617, 0.678, 17.6], ['Zig', 3.645, 0.69, 20.12], ['MoonBit', 4.089, 0.803, 17.06], ['Blood', 4.11, 0.773, 27.57], ['Nim', 4.423, 0.823, 43.7], ['Lisp', 4.542, 0.862, 6.48], ['V', 4.691, 0.88, 61.59], ['Go', 7.927, 1.36, 19.05], ['OCaml', 10.001, 1.796, 9.925], ['TypeScript', 10.549, 2.06, 10.549], ['Sweat', 24.71, 4.67, null], ['Elixir', 66.734, 16.586, 66.734], ['Gleam', 86.94, 19.953, 86.94], ['Python', 185.942, 186.568, 185.942], ['Kujo', 3399.06, 899.39, 3399.06],
 ];
 // name, source lines, binary KB, memory MB (1 thread), build s
 const SIZE = [
@@ -274,7 +270,7 @@ function drawBars() {
   const tag = el('div', 'col cref'), tagPlot = el('div', 'plot'); tagPlot.append(el('span', null, 'C ref.\n' + fmt(ref) + ' s')); tag.append(tagPlot);
   box.replaceChildren(...rows.map((r) => {
     const [base] = r[0].split(' · '), [color, icon] = LOOK[base];
-    const name = r[0] === 'V' && state.m !== 'none' ? 'V · -prod' : r[0];
+    const name = r[0];
     const c = el('div', 'col' + (base === 'V' ? ' v' : '') + (r[4] ? ' alt' : ''));
     c.style.setProperty('--c', color);
     const plot = el('div', 'plot'), stick = el('div', 'stick'), tile = el('div', 'ico', icon ? null : base[0]);
@@ -286,8 +282,8 @@ function drawBars() {
   }), tag);
   const hidden = !state.ext && cut.length ? cut.map((r) => r[0]).join(', ') + ' hidden: more than 3 times the median (' + fmt(med) + ' s). ' : '';
   document.getElementById('barnote').textContent = hidden + (state.m === 'none'
-    ? 'Without optimisation the order changes completely. Sweat has one build only, Kujo has no compile step, and the six languages added last were timed in their release build only.'
-    : 'Odin (-o:speed), Swift, Zig, Go and V (-prod) are fully optimised; C, Objective-C, Rust, Nim, Blood and Lisp use a light level. Rust · tuned is the same code with the blog settings (opt-level 3, incremental profile), measured in another session, so it is shown but not ranked. V · default is plain v with no option (bundled TinyCC), shown but not ranked. MoonBit, OCaml, TypeScript, Elixir, Gleam and Python use their documented release build, measured in a later session with a C control.');
+    ? 'Debug builds: optimisation off. Python, TypeScript, Elixir, Gleam and Kujo have a single build, shown again here. Sweat\'s debug build was not timed.'
+    : 'Production builds: the strongest optimisation that keeps the safety checks (C, Objective-C, Nim: -O3; Rust: release; Blood: --opt 3; Lisp: speed 3; V: -prod; Odin: -o:speed). Python, TypeScript, Elixir, Gleam and Kujo have a single build. Differences of about 3% are ties.');
 }
 for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => {
   state.m = b.dataset.m; for (const x of document.querySelectorAll('#mode button')) x.setAttribute('aria-pressed', String(x === b)); drawBars();
@@ -399,6 +395,6 @@ if (!still) {
   }
 }
 </script>
-<script src="fx.js?v=1.19.0"></script>
+<script src="fx.js?v=1.20.0"></script>
 </body>
 </html>

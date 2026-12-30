@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 15.99365234375
+  "load_before": 10.9833984375
  },
  "build": {
-  "build_s": 0.029,
+  "build_s": 0.02,
   "size_bytes": 1180,
   "build_step": true
  },
@@ -30,6 +30,10 @@
    "status": "works",
    "evidence": "new version dropped as gamma, then: tick alpha=9.0 gamma=9.0"
   },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9.0 beta=110.0 gamma=9.0"
+  },
   "survive_fail": {
    "status": "works",
    "evidence": "error fail SIMPLE-ERROR: this plugin has no value to give; then tick alpha=105.0 beta=110.0"
@@ -48,11 +52,11 @@
   },
   "memory_freed": {
    "status": "works",
-   "evidence": "100 load/unload cycles: +240 KB; 900 more: +480 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +624 KB",
-   "held_100_footprint": 639024,
-   "held_100_rss": 606208,
-   "growth_100": 245784,
-   "growth_next_900": 491544,
+   "evidence": "100 load/unload cycles: +64 KB; 900 more: +400 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +2,128 KB",
+   "held_100_footprint": 2179096,
+   "held_100_rss": 2162688,
+   "growth_100": 65560,
+   "growth_next_900": 409624,
    "still_mapped": 0
   }
  },
@@ -83,7 +87,7 @@
   },
   "alt_source": {
    "status": "works",
-   "evidence": "the .lisp file itself, compiled in the host by LOAD: ok the source gave 105; 0.39 ms to compile, load and call"
+   "evidence": "the .lisp file itself, compiled in the host by LOAD: ok the source gave 105; 0.20 ms to compile, load and call"
   },
   "alt_limits": {
    "status": "works",

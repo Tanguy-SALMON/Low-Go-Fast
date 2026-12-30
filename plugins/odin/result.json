@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 11.0380859375
+  "load_before": 5.85400390625
  },
  "build": {
-  "build_s": 0.168,
+  "build_s": 0.21,
   "size_bytes": 52616,
   "build_step": true
  },
@@ -29,6 +29,10 @@
   "replace_new": {
    "status": "works",
    "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "put_back": {
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
   },
   "survive_fail": {
    "status": "fails",

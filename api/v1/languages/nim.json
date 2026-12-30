@@ -5,17 +5,17 @@
     "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
     "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
     "Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.",
-    "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
+    "Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time of C, Objective-C, Rust, Nim, Blood and Lisp are from their first, lighter optimised build. Differences of about 3% are ties."
   ],
   "name": "Nim",
   "slug": "nim",
   "version": "Nim 2.4.4",
   "tagline": "742 lines, the shortest program of the first run.",
   "speed": {
-    "rank_1_thread": 11,
+    "rank_1_thread": 9,
     "of": 19,
-    "compute_s_1_thread": 6.233,
-    "compute_s_8_threads": 1.18,
+    "compute_s_1_thread": 4.423,
+    "compute_s_8_threads": 0.823,
     "compute_s_debug_1_thread": 43.7
   },
   "size": {
@@ -42,8 +42,8 @@
     "cache_read_tokens": 559624
   },
   "notes": [],
-  "build_command": "nim c -d:release --nimcache:build/cache/light -o:build/light/langbench src/langbench.nim",
-  "build_note": "Nim 2.4.4, the ranked light build.",
+  "build_command": "nim c -d:release --clang.options.speed:-O3 -o:build/max/langbench src/langbench.nim",
+  "build_note": "Nim 2.4.4 at -O3, bounds checks on.",
   "links": [
     {
       "label": "GitHub",
