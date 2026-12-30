@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.7.0 (30 December 2026)
+
+- The home banner is a true ordered dither in its three colours.
+- Style and script links carry the version, so a new release shows at once.
+
 ## 1.6.0 (30 December 2026)
 
 - The dither style is the only style; the classic one is gone.

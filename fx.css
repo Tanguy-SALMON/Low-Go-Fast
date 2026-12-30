@@ -126,7 +126,7 @@ html body .goo:not(.open) input { width: 156px; }
 html body *:not(input[type=radio]), html body *::before, html body *::after { border-radius: 0 !important; }
 
 /* language banner: dither instead of grain, in both themes */
-html body .hero[data-lang] { background-image: none; isolation: isolate; }
+html body .hero { background-image: none; isolation: isolate; }
 html .hero .dither.lang { display: block; }
 
 /* keyboard help, bottom right; touch screens have no keyboard */

@@ -176,25 +176,27 @@
     const one = hex('--c1') || [255, 103, 0], two = hex('--c2') || one;
     const ramp = (c) => [[.14, 0], [.3, 0], [.5, 0], [.74, 0], [1, 0], [1, .28], [1, .55]].map(([k, white]) => c.map((v) => v * k + (255 - v * k) * white));
     const a = ramp(one), b = ramp(two), last = a.length - 1;
+    const trio = hero.dataset.lang ? null : ['#FF6700', '#E8336D', '#4F6BFF'].map((c) => ramp([1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)))); // home: one colour per light
     const lights = [1, 2, 3].map((i) => [num('--x' + i), num('--y' + i), num('--r' + i) || .55]);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const img = g.createImageData(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let v = .1;
-      for (const [lx, ly, r] of lights) { const dx = (x / w - lx) / r, dy = (y / h - ly) / .95; v += Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)) * .62; }
+      let v = .1; const part = lights.map(([lx, ly, r]) => { const dx = (x / w - lx) / r, dy = (y / h - ly) / .95, q = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)); v += q * .62; return q * q + .02; });
       const threshold = (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
       const p = Math.min(1, v * (.3 + .7 * x / w)) * last, i = Math.min(last - 1, Math.floor(p)); // calmer on the left, where the text is
-      const stops = x / w > threshold ? b : a, c = stops[p - i > threshold ? i + 1 : i], o = (y * w + x) * 4;
+      let stops = x / w > threshold ? b : a;
+      if (trio) { let pickAt = (BAYER[(x & 3) * 4 + (y & 3)] + .5) / 16 * (part[0] + part[1] + part[2]), n = 0; while (n < 2 && pickAt > part[n]) pickAt -= part[n++]; stops = trio[n]; }
+      const c = stops[p - i > threshold ? i + 1 : i], o = (y * w + x) * 4;
       img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
     }
     g.putImageData(img, 0, 0);
   };
   layer(document.body, () => state.theme === 'dark' ? [255, 255, 255, 22] : [29, 29, 31, 24], 'page');
   const hero = document.querySelector('.hero'), isLang = !!hero?.dataset.lang;
-  if (hero) layer(hero, isLang ? null : () => [255, 255, 255, 34], isLang ? 'in lang' : 'in');
-  if (isLang) new MutationObserver(() => draw(performance.now())).observe(hero, { attributes: true, attributeFilter: ['data-lang', 'data-vs'] });
+  if (hero) layer(hero, null, 'in lang');
+  if (hero) new MutationObserver(() => draw(performance.now())).observe(hero, { attributes: true, attributeFilter: ['data-lang', 'data-vs'] });
   let last = 0;
-  const tick = (t) => { if ((state.style === 'dither' || isLang) && t - last > 110) { last = t; draw(t); } requestAnimationFrame(tick); };
+  const tick = (t) => { if ((state.style === 'dither' || hero) && t - last > 110) { last = t; draw(t); } requestAnimationFrame(tick); };
 
   const bar = document.createElement('div'); bar.className = 'themes';
   const button = (key, a, b, labelA, labelB) => {
@@ -211,7 +213,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.6.0';
+const SITE_VERSION = '1.7.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -270,26 +272,28 @@ const SITE_VERSION = '1.6.0';
     const g = groups(); ['m', 's'].forEach((key, i) => { if (g[i]) list.push([key, 'change ' + (g[i].getAttribute('aria-label') || 'view').toLowerCase()]); });
     return list;
   };
+  let awake = true, idle; // like a notification: folds away after 10 s without a key
+  const wake = () => { clearTimeout(idle); awake = true; idle = setTimeout(() => { awake = false; show(); }, 10000); };
   const show = () => {
-    const rows = open ? [...here(), ['/', 'find a language'], ...Object.entries(PAGES).filter(([, [u]]) => u !== file).map(([k, [, name]]) => [k, name]), ['n', 'day / night'], ['?', 'hide this help']] : [['?', 'keyboard help']];
+    const full = open && awake, rows = full ? [...here(), ['/', 'find a language'], ...Object.entries(PAGES).filter(([, [u]]) => u !== file).map(([k, [, name]]) => [k, name]), ['n', 'day / night'], ['?', 'hide this help']] : [['?', 'keyboard help']];
     panel.replaceChildren(...rows.map(([k, what]) => { const row = document.createElement('div'), kbd = document.createElement('kbd'); kbd.textContent = k; row.append(kbd, what); return row; }));
-    panel.classList.toggle('closed', !open);
+    panel.classList.toggle('closed', !full);
   };
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && e.target.matches?.('select')) e.target.blur();
     if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
-    const k = e.key;
-    if (k === '?') { open = !open; try { localStorage.setItem('keys', open ? 'open' : 'closed'); } catch { /* this page only */ } show(); }
+    const k = e.key, folded = !awake; wake();
+    if (k === '?') { open = folded ? true : !open; try { localStorage.setItem('keys', open ? 'open' : 'closed'); } catch { /* this page only */ } show(); }
     else if (k === 'j' || k === 'k') step(k === 'j' ? 1 : -1);
     else if (PAGES[k] && PAGES[k][0] !== file) location.href = PAGES[k][0];
     else if (k === 'm' || k === 's') { cycle(k === 'm' ? 0 : 1); show(); }
     else if (k === 'n') document.querySelector('.themes button')?.click();
     else if (k === 'c' && document.getElementById('vs')) { e.preventDefault(); document.getElementById('vs').focus(); }
     else if (k === 'Escape') document.activeElement?.blur?.();
-    else return;
+    show();
   });
   addEventListener('focusin', show); addEventListener('focusout', () => setTimeout(show));
-  document.body.append(panel); show();
+  document.body.append(panel); wake(); show();
 })();
 
 // hover on the charts: the pointed language stands out in every chart of the page, the others fade, and a card follows the pointer
