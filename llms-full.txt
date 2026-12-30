@@ -1,0 +1,412 @@
+# Go Low Go Fast
+
+> One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1. Lower is better. Updated 2026-12-30.
+
+## Ranking (compute seconds, 1 thread / 8 threads)
+
+1. [Odin](https://tanguy-salmon.github.io/Low-Go-Fast/lang/odin.html): 3.534 s / 0.66 s. Fastest of 19 here (3.53 s), inside a 3% tie at the top.
+2. [Swift](https://tanguy-salmon.github.io/Low-Go-Fast/lang/swift.html): 3.585 s / 0.69 s. Second fastest of 19 (3.59 s) with safety checks on, in 799 lines.
+3. [Objective-C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/objc.html): 3.645 s / 0.68 s. C speed (3.65 s) with a 77 KB binary.
+4. [Zig](https://tanguy-salmon.github.io/Low-Go-Fast/lang/zig.html): 3.645 s / 0.69 s. Tied at the top (3.65 s) with safety checks kept on.
+5. [C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/c.html): 3.79 s / 0.72 s. The reference everyone is measured against: 3.79 s, a 37 KB binary and zero compiler errors from its agent.
+6. [Rust](https://tanguy-salmon.github.io/Low-Go-Fast/lang/rust.html): 4.012 s / 0.77 s. Five tool calls, the fewest of any agent, and zero compiler errors.
+7. [MoonBit](https://tanguy-salmon.github.io/Low-Go-Fast/lang/moonbit.html): 4.089 s / 0.803 s. Native speed from a young language: 4.09 s, 1.07x the C control of its session.
+8. [Blood](https://tanguy-salmon.github.io/Low-Go-Fast/lang/blood.html): 4.463 s / 0.86 s. A checker that argues before the code runs: 12+ errors stopped at compile time, and the output was right as soon as it built.
+9. [Lisp](https://tanguy-salmon.github.io/Low-Go-Fast/lang/lisp.html): 4.539 s / 0.86 s. Fast even without optimisation: 6.48 s, the best unoptimised build by far.
+10. [V](https://tanguy-salmon.github.io/Low-Go-Fast/lang/v.html): 4.691 s / 0.88 s. C-like speed (4.69 s on V master) in 901 lines, with zero compiler errors from its agent.
+11. [Nim](https://tanguy-salmon.github.io/Low-Go-Fast/lang/nim.html): 6.233 s / 1.18 s. 742 lines, the shortest program of the first run.
+12. [Go](https://tanguy-salmon.github.io/Low-Go-Fast/lang/go.html): 7.927 s / 1.36 s. Fewest output tokens of the first run (26,748) and zero compiler errors.
+13. [OCaml](https://tanguy-salmon.github.io/Low-Go-Fast/lang/ocaml.html): 10.001 s / 1.796 s. 545 lines, the second shortest of 19, and the right output on the 3rd try.
+14. [TypeScript](https://tanguy-salmon.github.io/Low-Go-Fast/lang/typescript.html): 10.549 s / 2.06 s. The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.
+15. [Sweat](https://tanguy-salmon.github.io/Low-Go-Fast/lang/sweat.html): 24.71 s / 4.67 s. Its agent finished in 6.6 minutes with a single compiler error.
+16. [Elixir](https://tanguy-salmon.github.io/Low-Go-Fast/lang/elixir.html): 66.734 s / 16.586 s. Zero failed attempts: its agent built, tested and matched the output without a single error.
+17. [Gleam](https://tanguy-salmon.github.io/Low-Go-Fast/lang/gleam.html): 86.94 s / 19.953 s. Its type checker flagged 4 mistakes, and no run ever produced a wrong result.
+18. [Python](https://tanguy-salmon.github.io/Low-Go-Fast/lang/python.html): 185.942 s / 186.568 s. The shortest program of 19 (482 lines) and the fewest output tokens of any agent measured (16,988).
+19. [Kujo](https://tanguy-salmon.github.io/Low-Go-Fast/lang/kujo.html): 3399.06 s / 899.39 s. No build step at all: the agent writes, then runs.
+
+## Read with care
+
+- One agent and one run per language: agent figures describe this run, not a law.
+- Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.
+- Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.
+- Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties.
+
+## Odin
+
+- Version: Odin dev-2026-12a
+- Speed rank, 1 thread: 1 of 19
+- Compute time, 1 thread: 3.534 s
+- Compute time, 8 threads: 0.66 s
+- Peak memory: 28 MB
+- Binary size: 406 KB
+- Source lines: 598
+- Clean build: 2.21 s
+- Agent figures: not recorded
+- Build command: odin build src -o:speed -define:BUILD=speed -out:build/speed/langbench
+- GitHub: https://github.com/odin-lang/Odin
+- Documentation: https://odin-lang.org/docs/
+- @odinlang: https://x.com/odinlang
+
+## Swift
+
+- Version: Apple Swift 6.4.2
+- Speed rank, 1 thread: 2 of 19
+- Compute time, 1 thread: 3.585 s
+- Compute time, 8 threads: 0.69 s
+- Peak memory: 45 MB
+- Binary size: 180 KB
+- Source lines: 799
+- Clean build: 4.54 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 28,514
+- Agent tool calls: 13
+- Agent wall time: 28.2 min
+- Compiler errors: 0
+- Build command: swift build -c release
+- GitHub: https://github.com/swiftlang/swift
+- Documentation: https://docs.swift.org/latest/documentation/
+- @SwiftLang: https://x.com/SwiftLang
+
+## Objective-C
+
+- Version: Apple clang 21.0.0
+- Speed rank, 1 thread: 3 of 19
+- Compute time, 1 thread: 3.645 s
+- Compute time, 8 threads: 0.68 s
+- Peak memory: 46 MB
+- Binary size: 77 KB
+- Source lines: 1,081
+- Clean build: 0.33 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 34,664
+- Agent tool calls: 6
+- Agent wall time: 9.4 min
+- Compiler errors: 18+
+- Build command: make light
+- Compiler source (Clang): https://github.com/llvm/llvm-project/tree/main/clang
+- Docs (Apple archive): https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html
+
+## Zig
+
+- Version: Zig 0.17.1
+- Speed rank, 1 thread: 4 of 19
+- Compute time, 1 thread: 3.645 s
+- Compute time, 8 threads: 0.69 s
+- Peak memory: 26 MB
+- Binary size: 583 KB
+- Source lines: 1,118
+- Clean build: 40.63 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 35,813
+- Agent tool calls: 13
+- Agent wall time: 12.2 min
+- Compiler errors: 0
+- Build command: zig build -Dcpu=apple_m1 -Doptimize=safe --prefix zig-out/light
+- Source (Codeberg): https://codeberg.org/ziglang/zig
+- Documentation: https://ziglang.org/learn/
+
+## C
+
+- Version: Apple clang 21.0.0
+- Speed rank, 1 thread: 5 of 19
+- Compute time, 1 thread: 3.79 s
+- Compute time, 8 threads: 0.72 s
+- Peak memory: 26 MB
+- Binary size: 37 KB
+- Source lines: 1,391
+- Clean build: 0.32 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 37,082
+- Agent tool calls: 8
+- Agent wall time: 7.1 min
+- Compiler errors: 0
+- Build command: make light
+- Compiler source (Clang): https://github.com/llvm/llvm-project/tree/main/clang
+- Docs (cppreference): https://en.cppreference.com/c
+- @LLVMFoundation: https://x.com/LLVMFoundation
+
+## Rust
+
+- Version: Rust 1.101.0
+- Speed rank, 1 thread: 6 of 19
+- Compute time, 1 thread: 4.012 s
+- Compute time, 8 threads: 0.77 s
+- Peak memory: 29 MB
+- Binary size: 585 KB
+- Source lines: 1,112
+- Clean build: 0.53 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 28,166
+- Agent tool calls: 5
+- Agent wall time: 8.3 min
+- Compiler errors: 0
+- Build command: cargo build --profile light
+- GitHub: https://github.com/rust-lang/rust
+- Documentation: https://doc.rust-lang.org/stable/
+- @rustlang: https://x.com/rustlang
+
+## MoonBit
+
+- Version: MoonBit moonc v1.0.0-rc3
+- Speed rank, 1 thread: 7 of 19
+- Compute time, 1 thread: 4.089 s
+- Compute time, 8 threads: 0.803 s
+- Peak memory: 25 MB
+- Binary size: 704 KB
+- Source lines: 995
+- Clean build: 3.8 s
+- Agent model: claude-opus-5-5, medium
+- Agent output tokens: 54,048
+- Agent tool calls: 65
+- Agent wall time: 11.5 min
+- Compiler errors: 26
+- Build command: moon build --target native --release cmd/light
+- GitHub (compiler): https://github.com/moonbitlang/moonbit-compiler
+- Documentation: https://docs.moonbitlang.com/
+- @moonbitlang: https://x.com/moonbitlang
+
+## Blood
+
+- Version: Blood 0.0.22
+- Speed rank, 1 thread: 8 of 19
+- Compute time, 1 thread: 4.463 s
+- Compute time, 8 threads: 0.86 s
+- Peak memory: 33 MB
+- Binary size: 470 KB
+- Source lines: 871
+- Clean build: 0.58 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 32,954
+- Agent tool calls: 27
+- Agent wall time: 9.6 min
+- Compiler errors: 12+
+- Build command: blood build langbench.light.main --opt 1 -o bin/langbench-light
+- GitHub: https://github.com/anomalyco/blood
+- Documentation: https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md
+- @anomalyco (creator): https://x.com/anomalyco
+
+## Lisp
+
+- Version: SBCL 2.6.11
+- Speed rank, 1 thread: 9 of 19
+- Compute time, 1 thread: 4.539 s
+- Compute time, 8 threads: 0.86 s
+- Peak memory: 137 MB
+- Binary size: 40,966 KB
+- Source lines: 863
+- Clean build: 0.32 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 53,816
+- Agent tool calls: 33
+- Agent wall time: 20.9 min
+- Compiler errors: 3
+- Build command: sbcl --dynamic-space-size 16GB --script build.lisp light
+- GitHub (SBCL mirror): https://github.com/sbcl/sbcl
+- Documentation: https://www.sbcl.org/manual/
+
+## V
+
+- Version: V master e4c91e9
+- Speed rank, 1 thread: 10 of 19
+- Compute time, 1 thread: 4.691 s
+- Compute time, 8 threads: 0.88 s
+- Peak memory: 37 MB
+- Binary size: 1,148 KB
+- Source lines: 901
+- Clean build: 4.68 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 29,595
+- Agent tool calls: 13
+- Agent wall time: 13 min
+- Compiler errors: 0
+- Build command: v -prod -o bin/langbench-prod .
+- GitHub: https://github.com/vlang/v
+- Documentation: https://docs.vlang.io
+- @v_language: https://x.com/v_language
+
+## Nim
+
+- Version: Nim 2.4.4
+- Speed rank, 1 thread: 11 of 19
+- Compute time, 1 thread: 6.233 s
+- Compute time, 8 threads: 1.18 s
+- Peak memory: 46 MB
+- Binary size: 178 KB
+- Source lines: 742
+- Clean build: 0.72 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 29,762
+- Agent tool calls: 10
+- Agent wall time: 12.5 min
+- Compiler errors: 3
+- Build command: nim c -d:release --nimcache:build/cache/light -o:build/light/langbench src/langbench.nim
+- GitHub: https://github.com/nim-lang/Nim
+- Documentation: https://nim-lang.org/documentation.html
+- @nim_lang: https://x.com/nim_lang
+
+## Go
+
+- Version: Go 1.23.6
+- Speed rank, 1 thread: 12 of 19
+- Compute time, 1 thread: 7.927 s
+- Compute time, 8 threads: 1.36 s
+- Peak memory: 28 MB
+- Binary size: 2,439 KB
+- Source lines: 896
+- Clean build: 1.47 s
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 26,748
+- Agent tool calls: 7
+- Agent wall time: 8.3 min
+- Compiler errors: 0
+- Build command: go build -o bin/langbench-light ./cmd/langbench
+- GitHub: https://github.com/golang/go
+- Documentation: https://go.dev/doc/
+- @golang: https://x.com/golang
+
+## OCaml
+
+- Version: OCaml 5.5.2
+- Speed rank, 1 thread: 13 of 19
+- Compute time, 1 thread: 10.001 s
+- Compute time, 8 threads: 1.796 s
+- Peak memory: 47 MB
+- Binary size: 1,476 KB
+- Source lines: 545
+- Clean build: 0.54 s
+- Agent model: claude-opus-5-5, medium
+- Agent output tokens: 27,822
+- Agent tool calls: 15
+- Agent wall time: 6.4 min
+- Compiler errors: 2
+- Build command: dune build --profile release ./bin/main.exe
+- GitHub: https://github.com/ocaml/ocaml
+- Documentation: https://ocaml.org/docs
+- @ocaml_org: https://x.com/ocaml_org
+
+## TypeScript
+
+- Version: TypeScript 7.1.2 on Node.js 26.15.1
+- Speed rank, 1 thread: 14 of 19
+- Compute time, 1 thread: 10.549 s
+- Compute time, 8 threads: 2.06 s
+- Peak memory: 153 MB
+- Binary size: n/a
+- Source lines: 676
+- Clean build: 0.15 s
+- Agent model: claude-opus-5-5, medium
+- Agent output tokens: 22,444
+- Agent tool calls: 13
+- Agent wall time: 4 min
+- Compiler errors: 0
+- Build command: npx tsc -p tsconfig.json --outDir dist/light
+- GitHub: https://github.com/microsoft/TypeScript
+- Documentation: https://www.typescriptlang.org/docs/
+- @TypeScript: https://x.com/TypeScript
+
+## Sweat
+
+- Version: Sweat 1.2.4
+- Speed rank, 1 thread: 15 of 19
+- Compute time, 1 thread: 24.71 s
+- Compute time, 8 threads: 4.67 s
+- Peak memory: n/a
+- Binary size: n/a
+- Source lines: n/a
+- Clean build: n/a
+- Agent model: claude-opus-5-6, medium
+- Agent output tokens: 32,596
+- Agent tool calls: 29
+- Agent wall time: 6.6 min
+- Compiler errors: 1
+- Build command: sweat build . --release -o bin/backtest-light
+- GitHub: https://github.com/taserob/sweat-lang
+- Documentation: https://sweat.sh/docs/
+
+## Elixir
+
+- Version: Elixir 1.20.5 on Erlang/OTP 29.2.1
+- Speed rank, 1 thread: 16 of 19
+- Compute time, 1 thread: 66.734 s
+- Compute time, 8 threads: 16.586 s
+- Peak memory: 715 MB
+- Binary size: n/a
+- Source lines: 735
+- Clean build: 0.85 s
+- Agent model: claude-opus-5-5, medium
+- Agent output tokens: 32,312
+- Agent tool calls: 25
+- Agent wall time: 13.8 min
+- Compiler errors: 0
+- Build command: MIX_ENV=prod mix release
+- GitHub: https://github.com/elixir-lang/elixir
+- Documentation: https://hexdocs.pm/elixir/
+- @elixirlang: https://x.com/elixirlang
+
+## Gleam
+
+- Version: Gleam 1.19.2 on Erlang/OTP 29.2.1
+- Speed rank, 1 thread: 17 of 19
+- Compute time, 1 thread: 86.94 s
+- Compute time, 8 threads: 19.953 s
+- Peak memory: 683 MB
+- Binary size: n/a
+- Source lines: 1,249
+- Clean build: 0.48 s
+- Agent model: claude-opus-5-5, medium
+- Agent output tokens: 47,187
+- Agent tool calls: 30
+- Agent wall time: 22.1 min
+- Compiler errors: 4
+- Build command: gleam export erlang-shipment
+- GitHub: https://github.com/gleam-lang/gleam
+- Documentation: https://gleam.run/documentation/
+
+## Python
+
+- Version: CPython 3.15.3
+- Speed rank, 1 thread: 18 of 19
+- Compute time, 1 thread: 185.942 s
+- Compute time, 8 threads: 186.568 s
+- Peak memory: 113 MB
+- Binary size: n/a
+- Source lines: 482
+- Clean build: n/a
+- Agent model: claude-opus-5-5, medium
+- Agent output tokens: 16,988
+- Agent tool calls: 12
+- Agent wall time: 14 min
+- Compiler errors: 0
+- Build command: python3 -m backtest
+- GitHub (CPython): https://github.com/python/cpython
+- Documentation: https://docs.python.org/3/
+- @ThePSF (Python Software Foundation): https://x.com/ThePSF
+
+## Kujo
+
+- Version: Kujo 1.11.0
+- Speed rank, 1 thread: 19 of 19
+- Compute time, 1 thread: 3,399.06 s
+- Compute time, 8 threads: 899.39 s
+- Peak memory: 886 MB
+- Binary size: n/a
+- Source lines: 691
+- Clean build: n/a
+- Agent figures: not recorded
+- Build command: ../bin/kujo run main.kujo -- ../../data ../step16.out 8 16
+- GitHub: https://github.com/kujolang/kujo
+- Documentation: https://docs.kujolang.ai/
+- @kujolang: https://x.com/kujolang
+- @deviorobert (creator): https://x.com/deviorobert
+
+## Data
+
+- [API index](https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/index.json)
+- [All languages, JSON](https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages.json)
+- [OpenAPI](https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/openapi.json)
+- [Raw measurements](https://tanguy-salmon.github.io/Low-Go-Fast/results.json)
+- [Test specification](https://tanguy-salmon.github.io/Low-Go-Fast/SPEC.md)
+- [Build details](https://tanguy-salmon.github.io/Low-Go-Fast/RESULTS-DETAILS.md)
+- [Candles](https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip)
+- [Source repository](https://github.com/Tanguy-SALMON/Low-Go-Fast)
+- [Full text](https://tanguy-salmon.github.io/Low-Go-Fast/llms-full.txt)
