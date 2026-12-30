@@ -211,7 +211,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.3.0';
+const SITE_VERSION = '1.4.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -222,4 +222,73 @@ const SITE_VERSION = '1.3.0';
     + col('Data', [['JSON API', 'api/v1/index.json'], ['llms.txt', 'llms.txt'], ['Sitemap', 'sitemap.xml'], ['Candles', 'candles.zip']])
     + col('Project', [['Source on GitHub', repo], ['Report', repo + '/blob/main/REPORT.md'], ['Changelog', repo + '/blob/main/CHANGELOG.md']]);
   main.after(foot);
+})();
+
+// keyboard: every page works without a mouse; a panel at the bottom right shows the keys that apply right now
+(() => {
+  const top = document.querySelector('.top'); if (!top) return;
+  const file = location.pathname.split('/').pop() || 'index.html';
+  const PAGES = { h: ['index.html', 'Home'], r: ['ranking.html', 'Full ranking'], l: ['language.html', 'Languages'], t: ['test.html', 'The test'], p: ['reproduce.html', 'Reproduce'] };
+  const ITEMS = '.col[data-n], button.bar, #strip a'; // what j and k walk through
+  const groups = () => [...document.querySelectorAll('main .seg[role=group]')].filter((g) => g.querySelector('button'));
+  const typing = (e) => e.target.closest?.('input, textarea, select, [contenteditable]');
+
+  // sortable headers that only had a click
+  const reach = () => { for (const th of document.querySelectorAll('#tbl th')) th.tabIndex = 0; };
+  reach(); const tbl = document.getElementById('tbl'); if (tbl) new MutationObserver(reach).observe(tbl, { subtree: true, childList: true });
+  addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('button.bar')) { // the ranking redraws its rows: keep the focus on the same one
+      const i = [...document.querySelectorAll('button.bar')].indexOf(e.target);
+      setTimeout(() => document.querySelectorAll('button.bar')[i]?.focus(), 0);
+    }
+    if (e.key === 'Enter' && e.target.matches?.('#tbl th')) { const i = e.target.dataset.c; e.target.click(); document.querySelector('#tbl th[data-c="' + i + '"]')?.focus(); }
+  });
+
+  const step = (dir) => {
+    const all = [...document.querySelectorAll(ITEMS)].filter((x) => x.offsetParent); if (!all.length) return;
+    const at = all.indexOf(document.activeElement);
+    const marked = all.findIndex((x) => x.matches('[aria-current], [aria-pressed=true]')); // start where the page already is
+    const next = all[at < 0 ? Math.max(0, marked) : (at + dir + all.length) % all.length];
+    next.focus(); next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  const cycle = (n) => {
+    const g = groups()[n]; if (!g) return;
+    const all = [...g.querySelectorAll('button')], at = all.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+    all[(at + 1) % all.length].click();
+  };
+
+  const panel = document.createElement('aside'); panel.className = 'keyhelp'; panel.setAttribute('aria-label', 'Keyboard shortcuts');
+  let open; try { open = localStorage.getItem('keys') !== 'closed'; } catch { open = true; }
+  const here = () => {
+    const f = document.activeElement, list = [];
+    if (f?.matches?.('.col[data-n]')) list.push(['Enter', 'open the ' + f.dataset.n + ' page'], ['j k', 'next / previous column']);
+    else if (f?.matches?.('button.bar')) list.push(['Enter', 'show its details'], ['j k', 'next / previous row']);
+    else if (f?.matches?.('#tbl th, #atbl th button')) list.push(['Enter', 'sort by this column'], ['Tab', 'next column']);
+    else if (f?.closest?.('.pin')) list.push(['Enter', 'open the link in a new tab'], ['Tab', 'next link']);
+    else if (document.querySelector(ITEMS)) list.push(['j k', file === 'language.html' ? 'move along the languages' : 'walk through the chart']);
+    if (file === 'language.html') list.push(['← →', 'previous / next language'], ['c', 'compare with']);
+    const g = groups(); ['m', 's'].forEach((key, i) => { if (g[i]) list.push([key, 'change ' + (g[i].getAttribute('aria-label') || 'view').toLowerCase()]); });
+    return list;
+  };
+  const show = () => {
+    const rows = open ? [...here(), ['/', 'find a language'], ...Object.entries(PAGES).filter(([, [u]]) => u !== file).map(([k, [, name]]) => [k, name]), ['d', 'dither style'], ['n', 'day / night'], ['?', 'hide this help']] : [['?', 'keyboard help']];
+    panel.replaceChildren(...rows.map(([k, what]) => { const row = document.createElement('div'), kbd = document.createElement('kbd'); kbd.textContent = k; row.append(kbd, what); return row; }));
+    panel.classList.toggle('closed', !open);
+  };
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && e.target.matches?.('select')) e.target.blur();
+    if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
+    const k = e.key;
+    if (k === '?') { open = !open; try { localStorage.setItem('keys', open ? 'open' : 'closed'); } catch { /* this page only */ } show(); }
+    else if (k === 'j' || k === 'k') step(k === 'j' ? 1 : -1);
+    else if (PAGES[k] && PAGES[k][0] !== file) location.href = PAGES[k][0];
+    else if (k === 'm' || k === 's') { cycle(k === 'm' ? 0 : 1); show(); }
+    else if (k === 'd') document.querySelectorAll('.themes button')[0]?.click();
+    else if (k === 'n') document.querySelectorAll('.themes button')[1]?.click();
+    else if (k === 'c' && document.getElementById('vs')) { e.preventDefault(); document.getElementById('vs').focus(); }
+    else if (k === 'Escape') document.activeElement?.blur?.();
+    else return;
+  });
+  addEventListener('focusin', show); addEventListener('focusout', () => setTimeout(show));
+  document.body.append(panel); show();
 })();

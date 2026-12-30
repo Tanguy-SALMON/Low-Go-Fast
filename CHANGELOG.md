@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.4.0 (30 December 2026)
+
+- The whole site works from the keyboard, with contextual help at the bottom right (`?` hides it).
+
 ## 1.3.0 (30 December 2026)
 
 - Language banners: an ordered dither in the colour of the language replaces the grain.

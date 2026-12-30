@@ -128,3 +128,14 @@ html body *:not(input[type=radio]), html body *::before, html body *::after { bo
 /* language banner: dither instead of grain, in both themes */
 html body .hero[data-lang] { background-image: none; isolation: isolate; }
 html .hero .dither.lang { display: block; }
+
+/* keyboard help, bottom right; touch screens have no keyboard */
+.keyhelp { position: fixed; right: 14px; bottom: 74px; z-index: 29; display: grid; gap: 4px; max-width: 250px; padding: 10px 12px; background: var(--inset); color: var(--muted); border: 1px solid var(--line); font-size: 11px; pointer-events: none; }
+.keyhelp.closed { padding: 6px 10px; }
+.keyhelp div { display: flex; align-items: center; gap: 8px; }
+.keyhelp kbd { flex: none; min-width: 34px; padding: 1px 4px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: center; font: inherit; }
+html body :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+html body .hero :focus-visible { outline-color: #fff; }
+@media (pointer: coarse), (max-width: 900px) { .keyhelp { display: none; } }
+@media (max-width: 1500px) { .keyhelp:not(.closed) { max-height: calc(100vh - 200px); overflow: hidden; } }
+@media print { .keyhelp { display: none; } }
