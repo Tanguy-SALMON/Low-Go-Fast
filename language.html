@@ -69,22 +69,17 @@ main { gap: 20px; }
 pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .who h2 { font-size: 28px; } .bar { grid-template-columns: 20px 78px minmax(0, 1fr) 64px; } }
-/* official links: a crisp slab in the language's colour glides to the pointed link, the arrow takes off */
+/* official links: quiet and crisp; the pointed link gets a flat fill and a thin rim, nothing moves */
 .pin { position: absolute; right: 32px; top: 50%; translate: 0 -50%; width: 268px; }
-.pin-card { position: relative; isolation: isolate; display: grid; gap: 2px; padding: 8px; border-radius: 16px; background: rgba(8,8,12,.38); border: 1px solid rgba(255,255,255,.16); }
-.pin-card::before { content: ''; position: absolute; z-index: -1; left: 8px; right: 8px; top: 0; height: var(--h, 46px); border-radius: 10px; translate: 0 var(--y, 8px); opacity: 0; scale: .96;
-  border: 1px solid transparent; background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 75%, #fff), var(--c1) 55%, color-mix(in srgb, var(--c1) 75%, #000)) padding-box, linear-gradient(135deg, var(--c1), color-mix(in srgb, var(--c1) 55%, #000)) border-box;
-  transition: translate .38s cubic-bezier(.3,1.5,.5,1), height .25s, opacity .2s, scale .25s; }
-.pin-card:hover::before, .pin-card:focus-within::before { opacity: 1; scale: 1; }
-.pin-card a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 5px 12px; border-radius: 10px; text-decoration: none; color: #fff; font-size: 13px; }
-.pin-card a b, .pin-card a span { grid-column: 1; transition: translate .3s cubic-bezier(.3,1.5,.5,1); }
-.pin-card a span { font-size: 11px; color: rgba(255,255,255,.7); }
-.pin-card a i { grid-area: 1 / 2 / span 2; font-style: normal; font-size: 16px; opacity: .45; transition: translate .3s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
-.pin-card a:is(:hover, :focus-visible) :is(b, span) { translate: 3px 0; color: #fff; }
-.pin-card a:is(:hover, :focus-visible) i { translate: 3px -3px; opacity: 1; }
+.pin-card { display: grid; gap: 2px; padding: 8px; border-radius: 16px; background: rgba(8,8,12,.38); border: 1px solid rgba(255,255,255,.16); }
+.pin-card a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 5px 12px; border: 1px solid transparent; border-radius: 10px; text-decoration: none; color: #fff; font-size: 13px; transition: background-color .12s, border-color .12s; }
+.pin-card a b, .pin-card a span { grid-column: 1; }
+.pin-card a span { font-size: 11px; color: rgba(255,255,255,.65); }
+.pin-card a i { grid-area: 1 / 2 / span 2; font-style: normal; font-size: 15px; opacity: .4; transition: opacity .12s; }
+.pin-card a:is(:hover, :focus-visible) { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.28); }
+.pin-card a:is(:hover, :focus-visible) i { opacity: 1; }
 .hero .verdict { max-width: min(760px, calc(100% - 300px)); }
 @media (max-width: 900px) { .pin { position: static; translate: none; width: auto; } .hero .verdict { max-width: none; } }
-@media (prefers-reduced-motion: reduce) { .pin-card::before, .pin-card a * { transition: none !important; } }
 ::selection { background: color-mix(in srgb, var(--sel, #FF6700) 40%, #fff); color: #111; }
 .pitch { margin: 0; max-width: min(760px, calc(100% - 300px)); font-size: 17px; line-height: 1.45; font-weight: 560; color: #fff; }
 @media (max-width: 900px) { .pitch { max-width: none; } }
@@ -318,8 +313,7 @@ function draw() {
 
   document.getElementById('links').replaceChildren(...LINKS[me].map(([what, url]) => {
     const a = el('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; const arrow = el('i', null, '↗'); arrow.setAttribute('aria-hidden', 'true'); a.append(el('b', null, what), el('span', null, new URL(url).hostname), arrow);
-    const glide = () => { a.parentNode.style.setProperty('--y', a.offsetTop + 'px'); a.parentNode.style.setProperty('--h', a.offsetHeight + 'px'); };
-    a.addEventListener('pointerenter', glide); a.addEventListener('focus', glide); return a;
+    return a;
   }));
   document.documentElement.style.setProperty('--sel', LOOK[me][0]); // text selection takes the language's colour
   const banner = document.querySelector('.hero'); banner.dataset.lang = me; banner.style.setProperty('--c1', LOOK[me][0]); if (vs) { banner.dataset.vs = vs; banner.style.setProperty('--c2', LOOK[vs][0]); } else { delete banner.dataset.vs; banner.style.removeProperty('--c2'); } // the banner takes the language's colour
