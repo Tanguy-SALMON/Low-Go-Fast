@@ -30,3 +30,7 @@
 - A benchmark whose input never changes can be computed once by the compiler (Sweat dot product kernel).
 - Output cut or filtered by `grep` makes error counts lower bounds.
 - Loaded-machine results can invent effects: a 13 to 14% incremental slowdown on the M5 did not show on the idle M1.
+
+## C with TCC (30 December 2026)
+- V's bundled TCC 0.9.28rc (arm64 macOS) does not build the C version: `src/report.c` uses a 128-bit integer type, which TCC lacks. The source was not changed, so there is no TCC figure.
+- TCC also needs its own headers passed by hand: `-B<tcc>/lib -I<tcc>/lib/include -I<SDK>/usr/include`.
