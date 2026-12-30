@@ -1,0 +1,85 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Go Low Go Fast API",
+    "version": "1",
+    "description": "Static, read-only JSON files. No key, no rate limit of its own."
+  },
+  "servers": [
+    {
+      "url": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1"
+    }
+  ],
+  "paths": {
+    "/index.json": {
+      "get": {
+        "summary": "Endpoints, slugs and caveats",
+        "responses": {
+          "200": {
+            "description": "JSON",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/languages.json": {
+      "get": {
+        "summary": "Every language, fastest first",
+        "responses": {
+          "200": {
+            "description": "JSON",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/languages/{slug}.json": {
+      "get": {
+        "summary": "One language",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "odin",
+                "swift",
+                "objc",
+                "zig",
+                "c",
+                "rust",
+                "moonbit",
+                "blood",
+                "lisp",
+                "v",
+                "nim",
+                "go",
+                "ocaml",
+                "typescript",
+                "sweat",
+                "elixir",
+                "gleam",
+                "python",
+                "kujo"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "updated": "2026-12-30",
+  "caveats": [
+    "One agent and one run per language: agent figures describe this run, not a law.",
+    "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
+    "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
+  ],
+  "name": "Kujo",
+  "slug": "kujo",
+  "version": "Kujo 1.11.0",
+  "tagline": "No build step at all: the agent writes, then runs.",
+  "speed": {
+    "rank_1_thread": 19,
+    "of": 19,
+    "compute_s_1_thread": 3399.06,
+    "compute_s_8_threads": 899.39,
+    "compute_s_debug_1_thread": null
+  },
+  "size": {
+    "source_lines": 691,
+    "binary_kb": null,
+    "memory_mb": 886,
+    "clean_build_s": null
+  },
+  "agent": null,
+  "build_command": "../bin/kujo run main.kujo -- ../../data ../step16.out 8 16",
+  "build_note": "Kujo 1.11.0: no build step, a bytecode VM run with kujo run and no flags. The line is from kujo/README.md.",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/kujolang/kujo"
+    },
+    {
+      "label": "Documentation",
+      "url": "https://docs.kujolang.ai/"
+    },
+    {
+      "label": "@kujolang",
+      "url": "https://x.com/kujolang"
+    },
+    {
+      "label": "@deviorobert (creator)",
+      "url": "https://x.com/deviorobert"
+    }
+  ],
+  "urls": {
+    "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/kujo.html",
+    "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=kujo",
+    "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/kujo.json",
+    "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/kujo",
+    "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/kujo.zip"
+  }
+}

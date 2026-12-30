@@ -1,0 +1,66 @@
+{
+  "updated": "2026-12-30",
+  "caveats": [
+    "One agent and one run per language: agent figures describe this run, not a law.",
+    "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
+    "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
+  ],
+  "name": "Blood",
+  "slug": "blood",
+  "version": "Blood 0.0.22",
+  "tagline": "A checker that argues before the code runs: 12+ errors stopped at compile time, and the output was right as soon as it built.",
+  "speed": {
+    "rank_1_thread": 8,
+    "of": 19,
+    "compute_s_1_thread": 4.463,
+    "compute_s_8_threads": 0.86,
+    "compute_s_debug_1_thread": 27.57
+  },
+  "size": {
+    "source_lines": 871,
+    "binary_kb": 470,
+    "memory_mb": 33,
+    "clean_build_s": 0.58
+  },
+  "agent": {
+    "model": "claude-opus-5-6",
+    "effort": "medium",
+    "output_tokens": 32954,
+    "thinking_tokens": 4336,
+    "tool_calls": 27,
+    "wall_min": 9.6,
+    "model_min": 4.1,
+    "requests": 18,
+    "tries": 11,
+    "attempts": 30,
+    "failed": 9,
+    "compiler_errors": 12,
+    "compiler_errors_is_lower_bound": true,
+    "first_identical_output_try": 8,
+    "cache_read_tokens": 2640263
+  },
+  "build_command": "blood build langbench.light.main --opt 1 -o bin/langbench-light",
+  "build_note": "Blood 0.0.22.",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/anomalyco/blood"
+    },
+    {
+      "label": "Documentation",
+      "url": "https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md"
+    },
+    {
+      "label": "@anomalyco (creator)",
+      "url": "https://x.com/anomalyco"
+    }
+  ],
+  "urls": {
+    "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/blood.html",
+    "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=blood",
+    "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/blood.json",
+    "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/blood",
+    "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/blood.zip"
+  }
+}

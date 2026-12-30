@@ -1,0 +1,1087 @@
+{
+  "name": "Go Low Go Fast",
+  "description": "One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1.",
+  "updated": "2026-12-30",
+  "lower_is_better": true,
+  "caveats": [
+    "One agent and one run per language: agent figures describe this run, not a law.",
+    "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
+    "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
+  ],
+  "languages": [
+    {
+      "name": "Odin",
+      "slug": "odin",
+      "version": "Odin dev-2026-12a",
+      "tagline": "Fastest of 19 here (3.53 s), inside a 3% tie at the top.",
+      "speed": {
+        "rank_1_thread": 1,
+        "of": 19,
+        "compute_s_1_thread": 3.534,
+        "compute_s_8_threads": 0.66,
+        "compute_s_debug_1_thread": null
+      },
+      "size": {
+        "source_lines": 598,
+        "binary_kb": 406,
+        "memory_mb": 28,
+        "clean_build_s": 2.21
+      },
+      "agent": null,
+      "build_command": "odin build src -o:speed -define:BUILD=speed -out:build/speed/langbench",
+      "build_note": "Odin dev-2026-12a. RESULTS-DETAILS.md names the ranked build -o:speed; the full line is from odin/README.md.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/odin-lang/Odin"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://odin-lang.org/docs/"
+        },
+        {
+          "label": "@odinlang",
+          "url": "https://x.com/odinlang"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/odin.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=odin",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/odin.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/odin",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/odin.zip"
+      }
+    },
+    {
+      "name": "Swift",
+      "slug": "swift",
+      "version": "Apple Swift 6.4.2",
+      "tagline": "Second fastest of 19 (3.59 s) with safety checks on, in 799 lines.",
+      "speed": {
+        "rank_1_thread": 2,
+        "of": 19,
+        "compute_s_1_thread": 3.585,
+        "compute_s_8_threads": 0.69,
+        "compute_s_debug_1_thread": 539.2
+      },
+      "size": {
+        "source_lines": 799,
+        "binary_kb": 180,
+        "memory_mb": 45,
+        "clean_build_s": 4.54
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 28514,
+        "thinking_tokens": 4262,
+        "tool_calls": 13,
+        "wall_min": 28.2,
+        "model_min": 3.4,
+        "requests": 11,
+        "tries": 5,
+        "attempts": 19,
+        "failed": 1,
+        "compiler_errors": 0,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 2,
+        "cache_read_tokens": 594437
+      },
+      "build_command": "swift build -c release",
+      "build_note": "Apple Swift 6.4.2: -O, whole module.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/swiftlang/swift"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://docs.swift.org/latest/documentation/"
+        },
+        {
+          "label": "@SwiftLang",
+          "url": "https://x.com/SwiftLang"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/swift.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=swift",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/swift.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/swift",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/swift.zip"
+      }
+    },
+    {
+      "name": "Objective-C",
+      "slug": "objc",
+      "version": "Apple clang 21.0.0",
+      "tagline": "C speed (3.65 s) with a 77 KB binary.",
+      "speed": {
+        "rank_1_thread": 3,
+        "of": 19,
+        "compute_s_1_thread": 3.645,
+        "compute_s_8_threads": 0.68,
+        "compute_s_debug_1_thread": 17.45
+      },
+      "size": {
+        "source_lines": 1081,
+        "binary_kb": 77,
+        "memory_mb": 46,
+        "clean_build_s": 0.33
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 34664,
+        "thinking_tokens": 3451,
+        "tool_calls": 6,
+        "wall_min": 9.4,
+        "model_min": 4,
+        "requests": 6,
+        "tries": 4,
+        "attempts": 20,
+        "failed": 3,
+        "compiler_errors": 18,
+        "compiler_errors_is_lower_bound": true,
+        "first_identical_output_try": 2,
+        "cache_read_tokens": 320743
+      },
+      "build_command": "make light",
+      "build_note": "Apple clang 21.0.0: -O1 -std=c17 -fobjc-arc -fmodules -ffp-contract=off.",
+      "links": [
+        {
+          "label": "Compiler source (Clang)",
+          "url": "https://github.com/llvm/llvm-project/tree/main/clang"
+        },
+        {
+          "label": "Docs (Apple archive)",
+          "url": "https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/objc.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=objc",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/objc.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/objc",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/objc.zip"
+      }
+    },
+    {
+      "name": "Zig",
+      "slug": "zig",
+      "version": "Zig 0.17.1",
+      "tagline": "Tied at the top (3.65 s) with safety checks kept on.",
+      "speed": {
+        "rank_1_thread": 4,
+        "of": 19,
+        "compute_s_1_thread": 3.645,
+        "compute_s_8_threads": 0.69,
+        "compute_s_debug_1_thread": 20.12
+      },
+      "size": {
+        "source_lines": 1118,
+        "binary_kb": 583,
+        "memory_mb": 26,
+        "clean_build_s": 40.63
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 35813,
+        "thinking_tokens": 4369,
+        "tool_calls": 13,
+        "wall_min": 12.2,
+        "model_min": 4.1,
+        "requests": 11,
+        "tries": 5,
+        "attempts": 19,
+        "failed": 4,
+        "compiler_errors": 0,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 3,
+        "cache_read_tokens": 834402
+      },
+      "build_command": "zig build -Dcpu=apple_m1 -Doptimize=safe --prefix zig-out/light",
+      "build_note": "Zig 0.17.1, ReleaseSafe.",
+      "links": [
+        {
+          "label": "Source (Codeberg)",
+          "url": "https://codeberg.org/ziglang/zig"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://ziglang.org/learn/"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/zig.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=zig",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/zig.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/zig",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/zig.zip"
+      }
+    },
+    {
+      "name": "C",
+      "slug": "c",
+      "version": "Apple clang 21.0.0",
+      "tagline": "The reference everyone is measured against: 3.79 s, a 37 KB binary and zero compiler errors from its agent.",
+      "speed": {
+        "rank_1_thread": 5,
+        "of": 19,
+        "compute_s_1_thread": 3.79,
+        "compute_s_8_threads": 0.72,
+        "compute_s_debug_1_thread": 17.6
+      },
+      "size": {
+        "source_lines": 1391,
+        "binary_kb": 37,
+        "memory_mb": 26,
+        "clean_build_s": 0.32
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 37082,
+        "thinking_tokens": 3250,
+        "tool_calls": 8,
+        "wall_min": 7.1,
+        "model_min": 4.2,
+        "requests": 7,
+        "tries": 5,
+        "attempts": 18,
+        "failed": 0,
+        "compiler_errors": 0,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 2,
+        "cache_read_tokens": 398867
+      },
+      "build_command": "make light",
+      "build_note": "Apple clang 21.0.0: -O1 -std=c17 -ffp-contract=off -pthread, plus warning flags (see the Makefile).",
+      "links": [
+        {
+          "label": "Compiler source (Clang)",
+          "url": "https://github.com/llvm/llvm-project/tree/main/clang"
+        },
+        {
+          "label": "Docs (cppreference)",
+          "url": "https://en.cppreference.com/c"
+        },
+        {
+          "label": "@LLVMFoundation",
+          "url": "https://x.com/LLVMFoundation"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/c.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=c",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/c.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/c",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/c.zip"
+      }
+    },
+    {
+      "name": "Rust",
+      "slug": "rust",
+      "version": "Rust 1.101.0",
+      "tagline": "Five tool calls, the fewest of any agent, and zero compiler errors.",
+      "speed": {
+        "rank_1_thread": 6,
+        "of": 19,
+        "compute_s_1_thread": 4.012,
+        "compute_s_8_threads": 0.77,
+        "compute_s_debug_1_thread": 39.11
+      },
+      "size": {
+        "source_lines": 1112,
+        "binary_kb": 585,
+        "memory_mb": 29,
+        "clean_build_s": 0.53
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 28166,
+        "thinking_tokens": 2857,
+        "tool_calls": 5,
+        "wall_min": 8.3,
+        "model_min": 3.2,
+        "requests": 4,
+        "tries": 3,
+        "attempts": 8,
+        "failed": 0,
+        "compiler_errors": 0,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 2,
+        "cache_read_tokens": 148432
+      },
+      "build_command": "cargo build --profile light",
+      "build_note": "Rust 1.101.0: release with opt-level 1.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/rust-lang/rust"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://doc.rust-lang.org/stable/"
+        },
+        {
+          "label": "@rustlang",
+          "url": "https://x.com/rustlang"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/rust.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=rust",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/rust.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/rust",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/rust.zip"
+      }
+    },
+    {
+      "name": "MoonBit",
+      "slug": "moonbit",
+      "version": "MoonBit moonc v1.0.0-rc3",
+      "tagline": "Native speed from a young language: 4.09 s, 1.07x the C control of its session.",
+      "speed": {
+        "rank_1_thread": 7,
+        "of": 19,
+        "compute_s_1_thread": 4.089,
+        "compute_s_8_threads": 0.803,
+        "compute_s_debug_1_thread": null
+      },
+      "size": {
+        "source_lines": 995,
+        "binary_kb": 704,
+        "memory_mb": 25,
+        "clean_build_s": 3.8
+      },
+      "agent": {
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "output_tokens": 54048,
+        "thinking_tokens": 20143,
+        "tool_calls": 65,
+        "wall_min": 11.5,
+        "model_min": 7.7,
+        "requests": 66,
+        "tries": 17,
+        "attempts": 31,
+        "failed": 8,
+        "compiler_errors": 26,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 9,
+        "cache_read_tokens": 7219963
+      },
+      "build_command": "moon build --target native --release cmd/light",
+      "build_note": "MoonBit moonc v1.0.0-rc3, native backend: moon writes C and calls cc -O2 with -ffp-contract=off. The core library has no threads: the program starts them from its own small C file (app/threads.c).",
+      "links": [
+        {
+          "label": "GitHub (compiler)",
+          "url": "https://github.com/moonbitlang/moonbit-compiler"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://docs.moonbitlang.com/"
+        },
+        {
+          "label": "@moonbitlang",
+          "url": "https://x.com/moonbitlang"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/moonbit.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=moonbit",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/moonbit.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/moonbit",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/moonbit.zip"
+      }
+    },
+    {
+      "name": "Blood",
+      "slug": "blood",
+      "version": "Blood 0.0.22",
+      "tagline": "A checker that argues before the code runs: 12+ errors stopped at compile time, and the output was right as soon as it built.",
+      "speed": {
+        "rank_1_thread": 8,
+        "of": 19,
+        "compute_s_1_thread": 4.463,
+        "compute_s_8_threads": 0.86,
+        "compute_s_debug_1_thread": 27.57
+      },
+      "size": {
+        "source_lines": 871,
+        "binary_kb": 470,
+        "memory_mb": 33,
+        "clean_build_s": 0.58
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 32954,
+        "thinking_tokens": 4336,
+        "tool_calls": 27,
+        "wall_min": 9.6,
+        "model_min": 4.1,
+        "requests": 18,
+        "tries": 11,
+        "attempts": 30,
+        "failed": 9,
+        "compiler_errors": 12,
+        "compiler_errors_is_lower_bound": true,
+        "first_identical_output_try": 8,
+        "cache_read_tokens": 2640263
+      },
+      "build_command": "blood build langbench.light.main --opt 1 -o bin/langbench-light",
+      "build_note": "Blood 0.0.22.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/anomalyco/blood"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://github.com/anomalyco/blood/blob/HEAD/docs/guide/README.md"
+        },
+        {
+          "label": "@anomalyco (creator)",
+          "url": "https://x.com/anomalyco"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/blood.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=blood",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/blood.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/blood",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/blood.zip"
+      }
+    },
+    {
+      "name": "Lisp",
+      "slug": "lisp",
+      "version": "SBCL 2.6.11",
+      "tagline": "Fast even without optimisation: 6.48 s, the best unoptimised build by far.",
+      "speed": {
+        "rank_1_thread": 9,
+        "of": 19,
+        "compute_s_1_thread": 4.539,
+        "compute_s_8_threads": 0.86,
+        "compute_s_debug_1_thread": 6.48
+      },
+      "size": {
+        "source_lines": 863,
+        "binary_kb": 40966,
+        "memory_mb": 137,
+        "clean_build_s": 0.32
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 53816,
+        "thinking_tokens": 14120,
+        "tool_calls": 33,
+        "wall_min": 20.9,
+        "model_min": 6.9,
+        "requests": 30,
+        "tries": 6,
+        "attempts": 22,
+        "failed": 6,
+        "compiler_errors": 3,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 4,
+        "cache_read_tokens": 2879424
+      },
+      "build_command": "sbcl --dynamic-space-size 16GB --script build.lisp light",
+      "build_note": "SBCL 2.6.11: (speed 1, safety 1).",
+      "links": [
+        {
+          "label": "GitHub (SBCL mirror)",
+          "url": "https://github.com/sbcl/sbcl"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://www.sbcl.org/manual/"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/lisp.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=lisp",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/lisp.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/lisp",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/lisp.zip"
+      }
+    },
+    {
+      "name": "V",
+      "slug": "v",
+      "version": "V master e4c91e9",
+      "tagline": "C-like speed (4.69 s on V master) in 901 lines, with zero compiler errors from its agent.",
+      "speed": {
+        "rank_1_thread": 10,
+        "of": 19,
+        "compute_s_1_thread": 4.691,
+        "compute_s_8_threads": 0.88,
+        "compute_s_debug_1_thread": 61.59
+      },
+      "size": {
+        "source_lines": 901,
+        "binary_kb": 1148,
+        "memory_mb": 37,
+        "clean_build_s": 4.68
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 29595,
+        "thinking_tokens": 5398,
+        "tool_calls": 13,
+        "wall_min": 13,
+        "model_min": 3.6,
+        "requests": 10,
+        "tries": 4,
+        "attempts": 17,
+        "failed": 2,
+        "compiler_errors": 0,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 2,
+        "cache_read_tokens": 649310
+      },
+      "build_command": "v -prod -o bin/langbench-prod .",
+      "build_note": "V master e4c91e9: -prod, V's only optimised mode.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/vlang/v"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://docs.vlang.io"
+        },
+        {
+          "label": "@v_language",
+          "url": "https://x.com/v_language"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/v.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=v",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/v.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/v2",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/v.zip"
+      }
+    },
+    {
+      "name": "Nim",
+      "slug": "nim",
+      "version": "Nim 2.4.4",
+      "tagline": "742 lines, the shortest program of the first run.",
+      "speed": {
+        "rank_1_thread": 11,
+        "of": 19,
+        "compute_s_1_thread": 6.233,
+        "compute_s_8_threads": 1.18,
+        "compute_s_debug_1_thread": 43.7
+      },
+      "size": {
+        "source_lines": 742,
+        "binary_kb": 178,
+        "memory_mb": 46,
+        "clean_build_s": 0.72
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 29762,
+        "thinking_tokens": 4996,
+        "tool_calls": 10,
+        "wall_min": 12.5,
+        "model_min": 3.6,
+        "requests": 9,
+        "tries": 6,
+        "attempts": 26,
+        "failed": 4,
+        "compiler_errors": 3,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 4,
+        "cache_read_tokens": 559624
+      },
+      "build_command": "nim c -d:release --nimcache:build/cache/light -o:build/light/langbench src/langbench.nim",
+      "build_note": "Nim 2.4.4, the ranked light build.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/nim-lang/Nim"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://nim-lang.org/documentation.html"
+        },
+        {
+          "label": "@nim_lang",
+          "url": "https://x.com/nim_lang"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/nim.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=nim",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/nim.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/nim",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/nim.zip"
+      }
+    },
+    {
+      "name": "Go",
+      "slug": "go",
+      "version": "Go 1.23.6",
+      "tagline": "Fewest output tokens of the first run (26,748) and zero compiler errors.",
+      "speed": {
+        "rank_1_thread": 12,
+        "of": 19,
+        "compute_s_1_thread": 7.927,
+        "compute_s_8_threads": 1.36,
+        "compute_s_debug_1_thread": 19.05
+      },
+      "size": {
+        "source_lines": 896,
+        "binary_kb": 2439,
+        "memory_mb": 28,
+        "clean_build_s": 1.47
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 26748,
+        "thinking_tokens": 2621,
+        "tool_calls": 7,
+        "wall_min": 8.3,
+        "model_min": 3,
+        "requests": 6,
+        "tries": 3,
+        "attempts": 19,
+        "failed": 1,
+        "compiler_errors": 0,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 2,
+        "cache_read_tokens": 282639
+      },
+      "build_command": "go build -o bin/langbench-light ./cmd/langbench",
+      "build_note": "Go 1.23.6, default optimisation.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/golang/go"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://go.dev/doc/"
+        },
+        {
+          "label": "@golang",
+          "url": "https://x.com/golang"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/go.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=go",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/go.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/go",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/go.zip"
+      }
+    },
+    {
+      "name": "OCaml",
+      "slug": "ocaml",
+      "version": "OCaml 5.5.2",
+      "tagline": "545 lines, the second shortest of 19, and the right output on the 3rd try.",
+      "speed": {
+        "rank_1_thread": 13,
+        "of": 19,
+        "compute_s_1_thread": 10.001,
+        "compute_s_8_threads": 1.796,
+        "compute_s_debug_1_thread": null
+      },
+      "size": {
+        "source_lines": 545,
+        "binary_kb": 1476,
+        "memory_mb": 47,
+        "clean_build_s": 0.54
+      },
+      "agent": {
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "output_tokens": 27822,
+        "thinking_tokens": 10500,
+        "tool_calls": 15,
+        "wall_min": 6.4,
+        "model_min": 3.4,
+        "requests": 16,
+        "tries": 9,
+        "attempts": 19,
+        "failed": 2,
+        "compiler_errors": 2,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 3,
+        "cache_read_tokens": 802334
+      },
+      "build_command": "dune build --profile release ./bin/main.exe",
+      "build_note": "OCaml 5.5.2, native code (ocamlopt), no flambda; the release profile documented by dune. The -O3 option exists only in flambda builds of the compiler.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/ocaml/ocaml"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://ocaml.org/docs"
+        },
+        {
+          "label": "@ocaml_org",
+          "url": "https://x.com/ocaml_org"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/ocaml.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=ocaml",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/ocaml.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/ocaml",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/ocaml.zip"
+      }
+    },
+    {
+      "name": "TypeScript",
+      "slug": "typescript",
+      "version": "TypeScript 7.1.2 on Node.js 26.15.1",
+      "tagline": "The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.",
+      "speed": {
+        "rank_1_thread": 14,
+        "of": 19,
+        "compute_s_1_thread": 10.549,
+        "compute_s_8_threads": 2.06,
+        "compute_s_debug_1_thread": null
+      },
+      "size": {
+        "source_lines": 676,
+        "binary_kb": null,
+        "memory_mb": 153,
+        "clean_build_s": 0.15
+      },
+      "agent": {
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "output_tokens": 22444,
+        "thinking_tokens": 4075,
+        "tool_calls": 13,
+        "wall_min": 4,
+        "model_min": 2.7,
+        "requests": 14,
+        "tries": 3,
+        "attempts": 8,
+        "failed": 0,
+        "compiler_errors": 0,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 2,
+        "cache_read_tokens": 588660
+      },
+      "build_command": "npx tsc -p tsconfig.json --outDir dist/light",
+      "build_note": "TypeScript 7.1.2, run with Node.js 26.15.1 and no flags: node dist/light/main.js. TypeScript has no optimisation levels; V8 compiles at run time.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/microsoft/TypeScript"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://www.typescriptlang.org/docs/"
+        },
+        {
+          "label": "@TypeScript",
+          "url": "https://x.com/TypeScript"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/typescript.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=typescript",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/typescript.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/typescript",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/typescript.zip"
+      }
+    },
+    {
+      "name": "Sweat",
+      "slug": "sweat",
+      "version": "Sweat 1.2.4",
+      "tagline": "Its agent finished in 6.6 minutes with a single compiler error.",
+      "speed": {
+        "rank_1_thread": 15,
+        "of": 19,
+        "compute_s_1_thread": 24.71,
+        "compute_s_8_threads": 4.67,
+        "compute_s_debug_1_thread": null
+      },
+      "size": {
+        "source_lines": null,
+        "binary_kb": null,
+        "memory_mb": null,
+        "clean_build_s": null
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 32596,
+        "thinking_tokens": 4263,
+        "tool_calls": 29,
+        "wall_min": 6.6,
+        "model_min": 3.9,
+        "requests": 16,
+        "tries": 7,
+        "attempts": 21,
+        "failed": 2,
+        "compiler_errors": 1,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 3,
+        "cache_read_tokens": 1987092
+      },
+      "build_command": "sweat build . --release -o bin/backtest-light",
+      "build_note": "Sweat 1.2.4. The line is from sweat/README.md.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/taserob/sweat-lang"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://sweat.sh/docs/"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/sweat.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=sweat",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/sweat.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/sweat",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/sweat.zip"
+      }
+    },
+    {
+      "name": "Elixir",
+      "slug": "elixir",
+      "version": "Elixir 1.20.5 on Erlang/OTP 29.2.1",
+      "tagline": "Zero failed attempts: its agent built, tested and matched the output without a single error.",
+      "speed": {
+        "rank_1_thread": 16,
+        "of": 19,
+        "compute_s_1_thread": 66.734,
+        "compute_s_8_threads": 16.586,
+        "compute_s_debug_1_thread": null
+      },
+      "size": {
+        "source_lines": 735,
+        "binary_kb": null,
+        "memory_mb": 715,
+        "clean_build_s": 0.85
+      },
+      "agent": {
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "output_tokens": 32312,
+        "thinking_tokens": 11271,
+        "tool_calls": 25,
+        "wall_min": 13.8,
+        "model_min": 3.8,
+        "requests": 25,
+        "tries": 7,
+        "attempts": 11,
+        "failed": 0,
+        "compiler_errors": 0,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 2,
+        "cache_read_tokens": 1294305
+      },
+      "build_command": "MIX_ENV=prod mix release",
+      "build_note": "Elixir 1.20.5 on Erlang/OTP 29.2.1 (JIT). Elixir has no optimisation levels; a prod release is its documented production build. Run: _build/prod/rel/backtest/bin/backtest eval \"Backtest.CLI.main(System.argv())\" followed by the arguments.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/elixir-lang/elixir"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://hexdocs.pm/elixir/"
+        },
+        {
+          "label": "@elixirlang",
+          "url": "https://x.com/elixirlang"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/elixir.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=elixir",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/elixir.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/elixir",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/elixir.zip"
+      }
+    },
+    {
+      "name": "Gleam",
+      "slug": "gleam",
+      "version": "Gleam 1.19.2 on Erlang/OTP 29.2.1",
+      "tagline": "Its type checker flagged 4 mistakes, and no run ever produced a wrong result.",
+      "speed": {
+        "rank_1_thread": 17,
+        "of": 19,
+        "compute_s_1_thread": 86.94,
+        "compute_s_8_threads": 19.953,
+        "compute_s_debug_1_thread": null
+      },
+      "size": {
+        "source_lines": 1249,
+        "binary_kb": null,
+        "memory_mb": 683,
+        "clean_build_s": 0.48
+      },
+      "agent": {
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "output_tokens": 47187,
+        "thinking_tokens": 16074,
+        "tool_calls": 30,
+        "wall_min": 22.1,
+        "model_min": 5.1,
+        "requests": 31,
+        "tries": 12,
+        "attempts": 17,
+        "failed": 2,
+        "compiler_errors": 4,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 6,
+        "cache_read_tokens": 1878772
+      },
+      "build_command": "gleam export erlang-shipment",
+      "build_note": "Gleam 1.19.2 on Erlang/OTP 29.2.1 (JIT). Gleam has no optimisation levels; the shipment is its documented deployment build. Run: build/erlang-shipment/entrypoint.sh run, with erl on PATH.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/gleam-lang/gleam"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://gleam.run/documentation/"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/gleam.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=gleam",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/gleam.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/gleam",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/gleam.zip"
+      }
+    },
+    {
+      "name": "Python",
+      "slug": "python",
+      "version": "CPython 3.15.3",
+      "tagline": "The shortest program of 19 (482 lines) and the fewest output tokens of any agent measured (16,988).",
+      "speed": {
+        "rank_1_thread": 18,
+        "of": 19,
+        "compute_s_1_thread": 185.942,
+        "compute_s_8_threads": 186.568,
+        "compute_s_debug_1_thread": null
+      },
+      "size": {
+        "source_lines": 482,
+        "binary_kb": null,
+        "memory_mb": 113,
+        "clean_build_s": null
+      },
+      "agent": {
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "output_tokens": 16988,
+        "thinking_tokens": 3907,
+        "tool_calls": 12,
+        "wall_min": 14,
+        "model_min": 1.9,
+        "requests": 12,
+        "tries": 4,
+        "attempts": 6,
+        "failed": 0,
+        "compiler_errors": 0,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 1,
+        "cache_read_tokens": 550993
+      },
+      "build_command": "python3 -m backtest",
+      "build_note": "CPython 3.15.3, the default build with the GIL, built from the python.org source with --enable-optimizations --with-lto. No build step and no flags.",
+      "links": [
+        {
+          "label": "GitHub (CPython)",
+          "url": "https://github.com/python/cpython"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://docs.python.org/3/"
+        },
+        {
+          "label": "@ThePSF (Python Software Foundation)",
+          "url": "https://x.com/ThePSF"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/python.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=python",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/python.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/python",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/python.zip"
+      }
+    },
+    {
+      "name": "Kujo",
+      "slug": "kujo",
+      "version": "Kujo 1.11.0",
+      "tagline": "No build step at all: the agent writes, then runs.",
+      "speed": {
+        "rank_1_thread": 19,
+        "of": 19,
+        "compute_s_1_thread": 3399.06,
+        "compute_s_8_threads": 899.39,
+        "compute_s_debug_1_thread": null
+      },
+      "size": {
+        "source_lines": 691,
+        "binary_kb": null,
+        "memory_mb": 886,
+        "clean_build_s": null
+      },
+      "agent": null,
+      "build_command": "../bin/kujo run main.kujo -- ../../data ../step16.out 8 16",
+      "build_note": "Kujo 1.11.0: no build step, a bytecode VM run with kujo run and no flags. The line is from kujo/README.md.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/kujolang/kujo"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://docs.kujolang.ai/"
+        },
+        {
+          "label": "@kujolang",
+          "url": "https://x.com/kujolang"
+        },
+        {
+          "label": "@deviorobert (creator)",
+          "url": "https://x.com/deviorobert"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/kujo.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=kujo",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/kujo.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/kujo",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/kujo.zip"
+      }
+    }
+  ]
+}

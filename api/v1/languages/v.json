@@ -1,0 +1,66 @@
+{
+  "updated": "2026-12-30",
+  "caveats": [
+    "One agent and one run per language: agent figures describe this run, not a law.",
+    "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
+    "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
+  ],
+  "name": "V",
+  "slug": "v",
+  "version": "V master e4c91e9",
+  "tagline": "C-like speed (4.69 s on V master) in 901 lines, with zero compiler errors from its agent.",
+  "speed": {
+    "rank_1_thread": 10,
+    "of": 19,
+    "compute_s_1_thread": 4.691,
+    "compute_s_8_threads": 0.88,
+    "compute_s_debug_1_thread": 61.59
+  },
+  "size": {
+    "source_lines": 901,
+    "binary_kb": 1148,
+    "memory_mb": 37,
+    "clean_build_s": 4.68
+  },
+  "agent": {
+    "model": "claude-opus-5-6",
+    "effort": "medium",
+    "output_tokens": 29595,
+    "thinking_tokens": 5398,
+    "tool_calls": 13,
+    "wall_min": 13,
+    "model_min": 3.6,
+    "requests": 10,
+    "tries": 4,
+    "attempts": 17,
+    "failed": 2,
+    "compiler_errors": 0,
+    "compiler_errors_is_lower_bound": false,
+    "first_identical_output_try": 2,
+    "cache_read_tokens": 649310
+  },
+  "build_command": "v -prod -o bin/langbench-prod .",
+  "build_note": "V master e4c91e9: -prod, V's only optimised mode.",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/vlang/v"
+    },
+    {
+      "label": "Documentation",
+      "url": "https://docs.vlang.io"
+    },
+    {
+      "label": "@v_language",
+      "url": "https://x.com/v_language"
+    }
+  ],
+  "urls": {
+    "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/v.html",
+    "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=v",
+    "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/v.json",
+    "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/v2",
+    "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/v.zip"
+  }
+}

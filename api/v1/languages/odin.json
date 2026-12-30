@@ -1,0 +1,50 @@
+{
+  "updated": "2026-12-30",
+  "caveats": [
+    "One agent and one run per language: agent figures describe this run, not a law.",
+    "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
+    "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
+  ],
+  "name": "Odin",
+  "slug": "odin",
+  "version": "Odin dev-2026-12a",
+  "tagline": "Fastest of 19 here (3.53 s), inside a 3% tie at the top.",
+  "speed": {
+    "rank_1_thread": 1,
+    "of": 19,
+    "compute_s_1_thread": 3.534,
+    "compute_s_8_threads": 0.66,
+    "compute_s_debug_1_thread": null
+  },
+  "size": {
+    "source_lines": 598,
+    "binary_kb": 406,
+    "memory_mb": 28,
+    "clean_build_s": 2.21
+  },
+  "agent": null,
+  "build_command": "odin build src -o:speed -define:BUILD=speed -out:build/speed/langbench",
+  "build_note": "Odin dev-2026-12a. RESULTS-DETAILS.md names the ranked build -o:speed; the full line is from odin/README.md.",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/odin-lang/Odin"
+    },
+    {
+      "label": "Documentation",
+      "url": "https://odin-lang.org/docs/"
+    },
+    {
+      "label": "@odinlang",
+      "url": "https://x.com/odinlang"
+    }
+  ],
+  "urls": {
+    "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/odin.html",
+    "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=odin",
+    "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/odin.json",
+    "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/odin",
+    "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/odin.zip"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "Go Low Go Fast",
+  "description": "One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1.",
+  "updated": "2026-12-30",
+  "lower_is_better": true,
+  "caveats": [
+    "One agent and one run per language: agent figures describe this run, not a law.",
+    "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
+    "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
+  ],
+  "endpoints": {
+    "languages": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages.json",
+    "language": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/{slug}.json",
+    "openapi": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/openapi.json",
+    "raw_measurements": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"
+  },
+  "slugs": [
+    "odin",
+    "swift",
+    "objc",
+    "zig",
+    "c",
+    "rust",
+    "moonbit",
+    "blood",
+    "lisp",
+    "v",
+    "nim",
+    "go",
+    "ocaml",
+    "typescript",
+    "sweat",
+    "elixir",
+    "gleam",
+    "python",
+    "kujo"
+  ]
+}
