@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.13.0 (30 December 2026)
+
+- Language page: the first block says who compiles the language (own compiler, C compiler, LLVM, virtual machine or interpreter).
+
 ## 1.12.1 (30 December 2026)
 
 - kujo-v2/: a faster Kujo backtest, work in progress: not verified, not timed, not in the ranking.

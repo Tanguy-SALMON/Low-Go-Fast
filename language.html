@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/language.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Language by language \u00b7 Go Low Go Fast", "description": "See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.12.1">
+<link rel="stylesheet" href="shell.css?v=1.13.0">
 <style>
 :root { --ember: #FF6700; --amber: #FFB000; --hot: var(--ember); --hot-ink: #C2410C; }
 main { gap: 20px; }
@@ -99,7 +99,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 @media (max-width: 640px) { .strip { flex-wrap: wrap; justify-content: center; } }
 .ico img { display: block; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.12.1">
+<link rel="stylesheet" href="fx.css?v=1.13.0">
 </head>
 <body>
 <div class="top">
@@ -119,6 +119,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
     <div class="who"><span class="ico" id="tile"></span><h2 id="name"></h2></div>
     <p class="pitch" id="pitch"></p>
     <p class="verdict" id="verdict"></p>
+    <p class="chain" id="chain"></p>
     <div class="filters">
       <label>Compare with <select id="vs" aria-label="Compare with"></select></label>
     </div>
@@ -149,7 +150,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
   </div>
 </main>
 
-<script src="plugins-data.js?v=1.12.1"></script>
+<script src="plugins-data.js?v=1.13.0"></script>
 <script>
 'use strict';
 // name, 1 thread, 8 threads, debug build 1 thread (null = none), true = shown but not ranked (another session)
@@ -220,6 +221,28 @@ const LINKS = {
 };
 // slug for ?l=, source folders [path, what it is], build command of the ranked figure, where it comes from
 const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0', Gleam: 'Gleam 1.19.2 on Erlang/OTP 29.2.1', Elixir: 'Elixir 1.20.5 on Erlang/OTP 29.2.1', OCaml: 'OCaml 5.5.2', MoonBit: 'MoonBit moonc v1.0.0-rc3', TypeScript: 'TypeScript 7.1.2 on Node.js 26.15.1', Python: 'CPython 3.15.3' };
+// who turns the source into machine code: [short answer, how]; checked on the installed toolchains
+const CHAIN = {
+  C: ['Built on LLVM', 'Apple Clang is the C compiler; LLVM writes the machine code.'],
+  'Objective-C': ['Built on LLVM', 'Apple Clang compiles it; LLVM writes the machine code.'],
+  Swift: ['Built on LLVM', 'Its own compiler front end; LLVM writes the machine code.'],
+  Zig: ['Built on LLVM', 'Its own compiler front end; LLVM writes the machine code of release builds.'],
+  Odin: ['Built on LLVM', 'Its own compiler front end; LLVM writes the machine code. No C compiler step.'],
+  Rust: ['Built on LLVM', 'Its own compiler front end; LLVM writes the machine code.'],
+  Blood: ['Built on LLVM', 'Its own compiler writes LLVM code, which Clang builds. It does not use the Rust compiler.'],
+  V: ['Goes through a C compiler', 'Translates to C: Clang builds it with -prod, the bundled TinyCC by default.'],
+  Nim: ['Goes through a C compiler', 'Translates to C, built by Clang.'],
+  MoonBit: ['Goes through a C compiler', 'Its own compiler; the native build writes C, then built by a C compiler.'],
+  Go: ['Own compiler', 'Writes machine code itself: no LLVM, no C compiler.'],
+  Sweat: ['Own compiler', 'Self-hosted, writes machine code itself: no LLVM, no C compiler.'],
+  Lisp: ['Own compiler', 'SBCL writes machine code itself.'],
+  OCaml: ['Own compiler', 'ocamlopt writes the machine code itself (the system assembler finishes it).'],
+  Elixir: ['Runs on a virtual machine', 'Compiled by the Erlang compiler to bytecode; the Erlang VM runs it with its JIT.'],
+  Gleam: ['Runs on a virtual machine', 'Translated to Erlang, then run on the Erlang VM with its JIT.'],
+  TypeScript: ['Runs on a virtual machine', 'Translated to JavaScript; Node.js runs it with the V8 JIT.'],
+  Python: ['Interpreted', 'CPython runs its own bytecode: no machine code is built for your program.'],
+  Kujo: ['Interpreted', 'Its own bytecode VM, written in Rust; a Cranelift JIT exists and was not used in the ranked run.'],
+};
 const INFO = {
   C: ['c', [['c', '']], 'make light', 'Apple clang 21.0.0: -O1 -std=c17 -ffp-contract=off -pthread, plus warning flags (see the Makefile).'],
   'Objective-C': ['objc', [['objc', '']], 'make light', 'Apple clang 21.0.0: -O1 -std=c17 -fobjc-arc -fmodules -ffp-contract=off.'],
@@ -322,6 +345,7 @@ function draw() {
   else if (Math.abs(x / c - 1) < 0.02) verdict.append('It is level with C.');
   else verdict.append('It ', big(x < c ? 'is ' + fmt(c / x) + ' times faster than C' : 'takes ' + fmt(x / c) + ' times as long as C'), '.');
   if (vs) verdict.append(' ' + ratio(sp, me, vs));
+  document.getElementById('chain').replaceChildren(el('b', null, CHAIN[me][0]), el('span', null, CHAIN[me][1]));
 
   document.getElementById('links').replaceChildren(...LINKS[me].map(([what, url]) => {
     const a = el('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; const arrow = el('i', null, '↗'); arrow.setAttribute('aria-hidden', 'true'); a.append(el('b', null, what), el('span', null, new URL(url).hostname), arrow);
@@ -379,6 +403,6 @@ document.getElementById('pick').addEventListener('change', (e) => go(e.target.va
 document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
 draw();
 </script>
-<script src="fx.js?v=1.12.1"></script>
+<script src="fx.js?v=1.13.0"></script>
 </body>
 </html>
