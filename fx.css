@@ -176,3 +176,5 @@ html body .strip a:hover, html body .strip a.hl { border-color: var(--hc, var(--
 .tip p { margin: 0; color: var(--muted); }
 .tip .rank { color: var(--ink); }
 .tip .why { border-top: 1px solid var(--line); padding-top: 6px; color: var(--ink); }
+
+#charts .bars .bar { cursor: pointer; }

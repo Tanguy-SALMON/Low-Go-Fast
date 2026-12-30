@@ -202,7 +202,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.11.2';
+const SITE_VERSION = '1.11.3';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -328,7 +328,7 @@ const SITE_VERSION = '1.11.2';
       if (!Number.isNaN(v)) parts.push(make2('p', null, '#' + (values.indexOf(v) + 1) + ' of ' + values.length + ' in this chart'));
     }
     if (typeof TAGLINE !== 'undefined' && TAGLINE[name]) parts.push(make2('p', 'why', TAGLINE[name][TAGLINE[name].use]));
-    if (document.getElementById('vs') && name !== document.getElementById('name')?.textContent) parts.push(make2('p', 'go', strip ? 'Click to open this page' : 'Click the bar to compare'));
+    if (document.getElementById('vs') && name !== document.getElementById('name')?.textContent) parts.push(make2('p', 'go', strip ? 'Click to open this page' : 'Click to select it'));
     tip.style.setProperty('--hc', item.style.getPropertyValue('--hc')); tip.replaceChildren(...parts); tip.hidden = false;
   };
   const place = (x, y) => { tip.style.left = Math.min(x + 16, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.min(y + 16, innerHeight - tip.offsetHeight - 8) + 'px'; };
@@ -345,10 +345,10 @@ const SITE_VERSION = '1.11.2';
   addEventListener('pointermove', (e) => { if (!tip.hidden) place(e.clientX, e.clientY); }, { passive: true });
   addEventListener('focusin', (e) => { const r = e.target.getBoundingClientRect(); over(e.target, r.right - 40, r.top); });
   document.addEventListener('pointerleave', clear); addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
-  // on a language page, a click on a bar compares with that language
+  // on a language page, a click on a bar selects that language
   addEventListener('click', (e) => {
-    const item = e.target.closest?.('.bars .bar'), vs = document.getElementById('vs'); if (!item || !vs) return;
-    const option = [...vs.options].find((o) => o.textContent === nameOf(item)); if (!option) return;
-    clear(); vs.value = option.value; vs.dispatchEvent(new Event('change', { bubbles: true }));
+    const item = e.target.closest?.('.bars .bar'), pick = document.getElementById('pick'); if (!item || !pick) return;
+    const option = [...pick.options].find((o) => o.textContent === nameOf(item)); if (!option) return;
+    clear(); pick.value = option.value; pick.dispatchEvent(new Event('change', { bubbles: true }));
   });
 })();

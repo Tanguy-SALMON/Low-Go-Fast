@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.11.3 (30 December 2026)
+
+- Language page: a click on a bar selects that language; comparing stays in the "compare with" menu.
+
 ## 1.11.2 (30 December 2026)
 
 - Home banner: dark dither from grey to dark red, so the white text reads.
