@@ -226,3 +226,16 @@ body .hero {
 }
 /* not ranked: a dashed outline instead of stripes */
 body .col.alt .stick { background: linear-gradient(to bottom, var(--hi), var(--c) 52%, var(--lo)) border-box; border: 2px dashed #1D1D1F; }
+
+/* Banner colours drift slowly and at random (hues set by a few lines of script) */
+@property --h1 { syntax: '<number>'; inherits: false; initial-value: 45; }
+@property --h2 { syntax: '<number>'; inherits: false; initial-value: 10; }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 45deg; }
+body .hero {
+  transition: --h1 14s linear, --h2 14s linear, --ang 14s linear;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+    radial-gradient(75% 95% at 100% 0%, oklch(.72 .19 var(--h1) / .65), transparent 64%),
+    radial-gradient(60% 85% at 72% 110%, oklch(.6 .2 var(--h2) / .5), transparent 66%),
+    linear-gradient(var(--ang), #111318 0%, #1B1E26 38%, oklch(.29 .08 var(--h2)) 68%, oklch(.46 .15 var(--h1)) 100%);
+}
