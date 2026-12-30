@@ -1,0 +1,17 @@
+{
+  "name": "langbench-typescript",
+  "version": "1.0.0",
+  "description": "LangBench strategy backtest (SPEC.md) in TypeScript on Node.js",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:none": "tsc -p tsconfig.json --outDir dist/none",
+    "build:light": "tsc -p tsconfig.json --outDir dist/light",
+    "build": "npm run build:none && npm run build:light",
+    "test": "node --test \"dist/none/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

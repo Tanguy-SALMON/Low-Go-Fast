@@ -1,0 +1,102 @@
+// Generated file, DON'T EDIT IT
+package "langbench/backtest"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const ATR_N : Int32 = 14
+
+pub const FNV_OFFSET : UInt64 = 0xcbf29ce484222325
+
+pub const FNV_PRIME : UInt64 = 0x100000001b3
+
+pub const GRID_SIZE : Int32 = 2304
+
+pub fn atr(Candles, FixedArray[Double]) -> Unit
+
+pub fn build_grid() -> Array[Setting]
+
+pub fn channel(Candles, Int32, FixedArray[Double], FixedArray[Double]) -> Unit
+
+pub fn ema(FixedArray[Double], Int32, FixedArray[Double]) -> Unit
+
+pub fn fnv_byte(UInt64, UInt64) -> UInt64
+
+pub fn fnv_u64(UInt64, UInt64) -> UInt64
+
+pub fn format_fixed6(Double) -> String
+
+pub fn hex16(UInt64) -> String
+
+pub fn parse_candles(BytesView) -> Candles raise ParseError
+
+pub fn parse_decimal(BytesView) -> Double raise ParseError
+
+pub fn parse_int64(BytesView) -> Int64 raise ParseError
+
+pub fn parse_line(BytesView) -> (Int64, Double, Double, Double, Double) raise ParseError
+
+pub fn rsi(FixedArray[Double], Int32, FixedArray[Double]) -> Unit
+
+pub fn rsi_value(Double, Double) -> Double
+
+pub fn run_unit(Candles, Setting, Scratch) -> UnitResult
+
+pub fn slope(FixedArray[Double], Int32, FixedArray[Double]) -> Unit
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror ParseError {
+  ParseError(line~ : Int32, msg~ : String)
+}
+
+// Types and methods
+pub(all) struct Candles {
+  open : FixedArray[Double]
+  high : FixedArray[Double]
+  low : FixedArray[Double]
+  close : FixedArray[Double]
+}
+pub fn Candles::copy(Self) -> Self
+pub fn Candles::length(Self) -> Int32
+
+pub struct Scratch {
+  ema_fast : FixedArray[Double]
+  ema_slow : FixedArray[Double]
+  atr : FixedArray[Double]
+  rsi : FixedArray[Double]
+  slope : FixedArray[Double]
+  hh : FixedArray[Double]
+  ll : FixedArray[Double]
+}
+pub fn Scratch::new(Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Setting {
+  sid : Int32
+  fast : Int32
+  slow : Int32
+  slope_len : Int32
+  slope_min_c : Int32
+  brk : Int32
+  rsi_n : Int32
+  rsi_hi : Int32
+  kstop_t : Int32
+  ktgt_t : Int32
+  hold : Int32
+}
+pub fn Setting::copy(Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UnitResult {
+  trades : Int32
+  wins : Int32
+  net : Double
+  hash : UInt64
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,12 @@
+(lang dune 3.0)
+
+(name backtest)
+
+(generate_opam_files true)
+
+(package
+ (name backtest)
+ (synopsis "LangBench strategy backtest (SPEC.md) in OCaml")
+ (depends
+  (ocaml
+   (>= 5.1))))

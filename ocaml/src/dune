@@ -1,0 +1,5 @@
+(library
+ (name backtest)
+ (foreign_stubs
+  (language c)
+  (names clock_stubs)))

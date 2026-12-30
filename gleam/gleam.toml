@@ -1,0 +1,7 @@
+name = "langbench"
+version = "1.0.0"
+description = "LangBench strategy backtest (SPEC.md), Gleam on the Erlang target"
+target = "erlang"
+
+[dependencies]
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"

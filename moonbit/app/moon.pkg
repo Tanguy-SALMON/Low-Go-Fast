@@ -1,0 +1,14 @@
+import {
+  "langbench/backtest" @lib,
+  "moonbitlang/core/env",
+  "moonbitlang/core/bench",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/encoding/utf8",
+}
+
+supported_targets = "-all+native"
+
+options(
+  "native-stub": [ "threads.c" ],
+)

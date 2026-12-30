@@ -1,0 +1,7 @@
+import {
+  "langbench/backtest/app",
+}
+
+supported_targets = "-all+native"
+
+pkgtype(kind: "executable")
