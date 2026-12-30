@@ -11,7 +11,7 @@
 .spot:hover::after, .spot:hover::before { opacity: 1; }
 
 /* liquid glass: frosted, a little saturated, a top sheen and a crisp rim lit on two corners; no shadow */
-.glass { background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.1) 50%), rgba(244,244,247,.84);
+.glass { background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.1) 50%), rgba(244,244,247,.95);
   -webkit-backdrop-filter: blur(20px) saturate(1.9); backdrop-filter: blur(20px) saturate(1.9); }
 .glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
   background: linear-gradient(150deg, #fff, rgba(255,255,255,.25) 28%, rgba(0,0,0,.16) 55%, rgba(0,0,0,.1) 75%, rgba(255,255,255,.9));
