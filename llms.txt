@@ -1,4 +1,4 @@
-# Low Go Fast
+# Go Low Go Fast
 
 > One candle backtest written in 13 programming languages, output byte-identical, timed on an Apple M1. Lower time is better.
 
@@ -22,11 +22,11 @@ The first four are within about 3%: treat them as a tie. Odin was measured in a 
 
 ## Pages
 
-- [Low Go Fast · Should I stay on V?](https://tanguy-salmon.github.io/Low-Go-Fast/): One candle backtest written in 13 programming languages with byte-identical output, timed on an Apple M1. Odin, Swift, Objective-C and Zig lead; V is 9th at 4.69 s.
-- [Full ranking · Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html): Programming languages ranked on compute time, peak memory, binary size, source lines and build time, with C as the reference.
-- [Language by language · Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/language.html): See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.
-- [The test · Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/test.html): What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.
-- [Reproduce · Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/reproduce.html): Download ready-to-build sources and candles, with the exact compiler versions and commands, and check the output yourself.
+- [Go Low Go Fast · Should I stay on V?](https://tanguy-salmon.github.io/Low-Go-Fast/): One candle backtest written in 13 programming languages with byte-identical output, timed on an Apple M1. Odin, Swift, Objective-C and Zig lead; V is 9th at 4.69 s.
+- [Full ranking · Go Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html): Programming languages ranked on compute time, peak memory, binary size, source lines and build time, with C as the reference.
+- [Language by language · Go Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/language.html): See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.
+- [The test · Go Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/test.html): What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.
+- [Reproduce · Go Low Go Fast](https://tanguy-salmon.github.io/Low-Go-Fast/reproduce.html): Download ready-to-build sources and candles, with the exact compiler versions and commands, and check the output yourself.
 
 ## Data and code
 

@@ -1,6 +1,6 @@
-# Low Go Fast
+# Go Low Go Fast
 
-**Low Go Fast** is a benchmark that answers one question: should I stay on V? Lower time is better.
+**Go Low Go Fast** is a benchmark that answers one question: should I stay on V? Lower time is better.
 
 **[Visit the page](https://tanguy-salmon.github.io/Low-Go-Fast/)**
 
