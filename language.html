@@ -128,7 +128,7 @@ const INFO = {
   Blood: ['blood', [['blood', ''], ['blood-v2', 'redo with std.simd, not ranked']], 'blood build langbench.light.main --opt 1 -o bin/langbench-light', 'Blood 0.0.22.'],
   Lisp: ['lisp', [['lisp', '']], 'sbcl --dynamic-space-size 16GB --script build.lisp light', 'SBCL 2.6.11: (speed 1, safety 1).'],
   V: ['v', [['v2', 'ranked code'], ['v', 'first run, custom parameters']], 'v -prod -o bin/langbench-prod .', "V master e4c91e9: -prod, V's only optimised mode."],
-  Nim: ['nim', [['nim', '']], 'nim c --nimcache:build/cache/none -o:build/none/langbench src/langbench.nim', 'Nim 2.4.4. RESULTS-DETAILS.md gives this line for the none build; the ranked light build is "the same for light with -d:release", and nim.cfg sets clang -O1.'],
+  Nim: ['nim', [['nim', '']], 'nim c -d:release --nimcache:build/cache/light -o:build/light/langbench src/langbench.nim', 'Nim 2.4.4, the ranked light build.'],
   Go: ['go', [['go', '']], 'go build -o bin/langbench-light ./cmd/langbench', 'Go 1.23.6, default optimisation.'],
   Sweat: ['sweat', [['sweat', '']], 'sweat build . --release -o bin/backtest-light', 'Sweat 1.2.4. The line is from sweat/README.md.'],
   Kujo: ['kujo', [['kujo', '']], '../bin/kujo run main.kujo -- ../../data ../step16.out 8 16', 'Kujo 1.11.0: no build step, a bytecode VM run with kujo run and no flags. The line is from kujo/README.md.'],

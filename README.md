@@ -23,6 +23,7 @@ Separate experiment: [rust-tips/](rust-tips/README.md) measures four Rust build 
 | `expected/` | the expected results files, for `step` 1 (16,128 units) and `step` 16 (1,008 units) |
 | `v/ go/ rust/ c/ objc/ swift/ zig/ nim/ lisp/ blood/` | the implementations, each with its own README, sources and tests |
 | `odin/` | the Odin implementation, added after the first run |
+| `sources/`, `tools/` | ready-to-build source ZIPs for the Reproduce page, and the script that makes them |
 | `v2/` | V again, with no custom parameters (see `REPORT.md`, "V redo") |
 | `sweat/` | the Sweat implementation, added after the first run |
 | `kujo/` | the Kujo implementation |
