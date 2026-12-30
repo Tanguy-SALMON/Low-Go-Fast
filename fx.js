@@ -211,7 +211,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.4.0';
+const SITE_VERSION = '1.5.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -291,4 +291,52 @@ const SITE_VERSION = '1.4.0';
   });
   addEventListener('focusin', show); addEventListener('focusout', () => setTimeout(show));
   document.body.append(panel); show();
+})();
+
+// hover on the charts: the pointed language stands out in every chart of the page, the others fade, and a card follows the pointer
+(() => {
+  const ITEMS = '.col[data-n], .bars .bar, button.bar';
+  const nameOf = (e) => e.dataset.n || e.querySelector('.nm')?.textContent.trim().split(' · ')[0] || e.querySelector('.who')?.lastChild?.textContent.trim();
+  const textOf = (e) => e.querySelector('.val, .v')?.textContent.trim() || '';
+  const number = (s) => parseFloat(s.replace(/,/g, ''));
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.append(tip);
+  const clear = () => { tip.hidden = true; for (const e of document.querySelectorAll('.hl, .has-hl')) e.classList.remove('hl', 'has-hl'); };
+  const light = (name) => {
+    for (const e of document.querySelectorAll(ITEMS + ', #atbl tbody tr, #tbl tbody tr')) {
+      const n = e.matches('tr') ? e.cells[0].textContent.trim().replace(/^.(?=[A-Z])/, (m) => e.querySelector('.ico') ? '' : m) : nameOf(e);
+      const same = e.matches('tr') ? e.cells[0].textContent.trim().endsWith(name) && (name !== 'C' || !/Objective/.test(e.cells[0].textContent)) : n === name;
+      e.classList.toggle('hl', same); e.parentElement.classList.add('has-hl');
+    }
+  };
+  // the card says where this one stands in the chart pointed at; the home page columns already have their own card
+  const card = (item) => {
+    const box = item.parentElement, all = [...box.children].filter((x) => x.matches(ITEMS) && textOf(x)), name = nameOf(item), value = textOf(item);
+    const v = number(value), c = number(textOf(all.find((x) => nameOf(x) === 'C') || item)), sorted = all.map((x) => number(textOf(x))).filter((x) => !Number.isNaN(x)).sort((a, b) => a - b);
+    const lines = [name, value];
+    if (!Number.isNaN(v)) {
+      lines.push('#' + (sorted.indexOf(v) + 1) + ' of ' + sorted.length + ' here (lowest first)');
+      if (name !== 'C' && c > 0 && v > 0) lines.push(v >= c ? (v / c).toFixed(2) + 'x C' : (c / v).toFixed(2) + 'x lower than C');
+    }
+    if (document.getElementById('vs') && name !== document.getElementById('name')?.textContent) lines.push('click to compare');
+    tip.replaceChildren(...lines.map((t, i) => { const e = document.createElement(i ? 'span' : 'b'); e.textContent = t; return e; }));
+    tip.hidden = false;
+  };
+  const place = (x, y) => { tip.style.left = Math.min(x + 16, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.min(y + 16, innerHeight - tip.offsetHeight - 8) + 'px'; };
+  const over = (target, x, y) => {
+    const item = target.closest?.(ITEMS), row = target.closest?.('#atbl tbody tr, #tbl tbody tr');
+    if (!item && !row) return clear();
+    const name = item ? nameOf(item) : row.cells[0].textContent.trim().replace(/^[BKSM](?=Blood|Kujo|Sweat|MoonBit)/, '');
+    light(name);
+    if (item && !item.matches('.col[data-n]')) { card(item); place(x, y); } else tip.hidden = true;
+  };
+  addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') over(e.target, e.clientX, e.clientY); });
+  addEventListener('pointermove', (e) => { if (!tip.hidden) place(e.clientX, e.clientY); }, { passive: true });
+  addEventListener('focusin', (e) => { const r = e.target.getBoundingClientRect(); over(e.target, r.right - 40, r.top); });
+  document.addEventListener('pointerleave', clear); addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
+  // on a language page, a click on a bar compares with that language
+  addEventListener('click', (e) => {
+    const item = e.target.closest?.('.bars .bar'), vs = document.getElementById('vs'); if (!item || !vs) return;
+    const option = [...vs.options].find((o) => o.textContent === nameOf(item)); if (!option) return;
+    clear(); vs.value = option.value; vs.dispatchEvent(new Event('change', { bubbles: true }));
+  });
 })();

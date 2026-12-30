@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.5.0 (30 December 2026)
+
+- Charts react to the pointer: the language stands out across charts, a card follows the pointer, and on a language page a click on a bar compares.
+
 ## 1.4.0 (30 December 2026)
 
 - The whole site works from the keyboard, with contextual help at the bottom right (`?` hides it).

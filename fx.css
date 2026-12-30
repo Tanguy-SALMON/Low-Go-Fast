@@ -139,3 +139,18 @@ html body .hero :focus-visible { outline-color: #fff; }
 @media (pointer: coarse), (max-width: 900px) { .keyhelp { display: none; } }
 @media (max-width: 1500px) { .keyhelp:not(.closed) { max-height: calc(100vh - 200px); overflow: hidden; } }
 @media print { .keyhelp { display: none; } }
+
+/* chart hover: crisp, nothing bounces */
+.has-hl > * { transition: opacity .15s, filter .15s; }
+.has-hl > .col:not(.hl, .cref), .has-hl > .bar:not(.hl, .ref) { opacity: .32; filter: saturate(.35); }
+.has-hl > .col.hl .stick { filter: saturate(1.25) brightness(1.08) !important; outline: 2px solid var(--ink); outline-offset: 2px; background-image: radial-gradient(rgba(255,255,255,.45) 1px, transparent 1.3px), linear-gradient(to bottom, var(--hi), var(--c) 52%, var(--lo)) !important; background-size: 4px 4px, auto !important; }
+.has-hl > .col.hl .val, .has-hl > .col.hl .name { color: var(--ink); }
+.bar:not(.na) { cursor: pointer; }
+.has-hl > .bar.hl { outline: 2px solid var(--ink); outline-offset: -2px; background: var(--inset); }
+.has-hl > .bar.hl .lane { transform: scaleY(1.7); }
+.has-hl > tr.hl td { background: color-mix(in srgb, var(--c, #FF6700) 16%, var(--inset)) !important; }
+.tip { position: fixed; z-index: 41; display: grid; gap: 2px; padding: 8px 10px; background: var(--inset); color: var(--ink); border: 1px solid var(--ink); font-size: 11px; pointer-events: none; white-space: nowrap; }
+.tip[hidden] { display: none; }
+.tip span { color: var(--muted); }
+/* the key help steps aside while a chart is pointed at */
+body:has(.has-hl > .hl:hover) .keyhelp { opacity: 0; }
