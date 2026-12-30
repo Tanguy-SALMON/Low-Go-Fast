@@ -102,6 +102,6 @@ test_first_unit :: proc(t: ^testing.T) {
 	units := []Unit{{g[0], 0}}
 	res := []Result{run_unit(&series[0], g[0], &sc)}
 	text := format_results(series, units, res)
-	want := "0,ADAUSDT,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0\n"
+	want := "0,ZQA,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0\n"
 	testing.expect(t, strings.has_suffix(text, want), text)
 }

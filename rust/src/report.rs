@@ -181,10 +181,10 @@ mod tests {
             hash: 0x0c98_41af_f8c0_54e0,
         };
         let mut text = String::new();
-        write_unit(&mut text, &crate::grid::settings(1)[0], "ADAUSDT", &result).unwrap();
+        write_unit(&mut text, &crate::grid::settings(1)[0], "ZQA", &result).unwrap();
         assert_eq!(
             text,
-            "0,ADAUSDT,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,0c9841aff8c054e0\n"
+            "0,ZQA,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,0c9841aff8c054e0\n"
         );
     }
 }

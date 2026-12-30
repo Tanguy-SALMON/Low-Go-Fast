@@ -19,7 +19,7 @@ Separate experiment: [rust-tips/](rust-tips/README.md) measures four Rust build 
 | Path | Content |
 |---|---|
 | `SPEC.md` | the calculation, its output format, the floating point rules |
-| `data/` | checksums of the candles of 7 crypto pairs (453,386 one-minute bars); the candle files themselves are not in git |
+| `data/` | checksums of the candles of 7 instruments (453,386 one-minute bars); the candle files themselves are in `candles.zip` |
 | `expected/` | the expected results files, for `step` 1 (16,128 units) and `step` 16 (1,008 units) |
 | `v/ go/ rust/ c/ objc/ swift/ zig/ nim/ lisp/ blood/` | the implementations, each with its own README, sources and tests |
 | `odin/` | the Odin implementation, added after the first run |
@@ -30,6 +30,8 @@ Separate experiment: [rust-tips/](rust-tips/README.md) measures four Rust build 
 | `results.json` | the figures of every timing session |
 | `bench.sh` | timed clean builds and timed runs |
 | `out/bench/` | rows (`builds.tsv`, `builds-warm.tsv`, `runs.tsv`), logs, machine state, binaries (not in git) |
+
+To get the candle files, run `unzip -o candles.zip` at the repository root; it fills `data/`.
 
 ## Two builds per language
 

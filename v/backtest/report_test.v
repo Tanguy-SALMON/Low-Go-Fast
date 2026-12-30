@@ -55,7 +55,7 @@ fn test_hex_is_zero_padded_lowercase() {
 
 fn test_format_results_line() {
 	series := [Series{
-		symbol: 'ADAUSDT'
+		symbol: 'ZQA'
 	}]
 	results := [UnitResult{
 		trades: 889
@@ -65,5 +65,5 @@ fn test_format_results_line() {
 	}]
 	text := format_results(series, build_grid(), [Unit{0, 0}], results)!
 	assert text == header +
-		'\n0,ADAUSDT,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0\n'
+		'\n0,ZQA,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0\n'
 }

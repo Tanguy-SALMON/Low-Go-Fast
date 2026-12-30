@@ -1,6 +1,6 @@
 {
   "about": {
-    "benchmark": "trend-breakout backtest on 1-minute crypto candles, see SPEC.md",
+    "benchmark": "trend-breakout backtest on 1-minute candles, see SPEC.md",
     "step": 16,
     "units": 1008,
     "machine": "MacBook Pro M1, 8 cores, 8 GB, macOS 27.2",

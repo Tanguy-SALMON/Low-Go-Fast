@@ -11,6 +11,7 @@
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
 main { gap: 20px; max-width: 920px; margin: 0 auto; }
 .card { background: linear-gradient(180deg, #F8F8FA, #F3F3F6); box-shadow: inset 0 0 0 1px var(--line); }
+a.btn { text-decoration: none; }
 .card h2 { font-weight: 620; letter-spacing: -.015em; }
 .nav a:not([aria-current]):hover { background: var(--hover); }
 ul, ol { margin: 0; padding-left: 20px; }
@@ -44,12 +45,13 @@ li + li { margin-top: 4px; }
     <p>A <b>candle</b> sums up one minute of trading in one line of text:</p>
     <pre>time, open, high, low, close, volume</pre>
     <ul>
-      <li>7 crypto pairs against USDT: ADA, BNB, BTC, DOGE, ETH, SOL, XRP.</li>
-      <li>453,386 candles in total: 64,754 for ADA and 64,772 for each of the six others, about 45 days.</li>
+      <li>7 instruments, under invented codes: ZQA, ZQB, ZQC, ZQD, ZQE, ZQF, ZQG.</li>
+      <li>453,386 candles in total: 64,754 for ZQA and 64,772 for each of the six others, about 45 days.</li>
       <li>Gaps in time are not filled. Volume must be there but is never used.</li>
       <li>Each program reads prices exactly, without the library's decimal parser, so all get the same numbers to the last bit.</li>
-      <li>The candle files are not in git, only their checksums. Where the data came from is not written down.</li>
+      <li>The candle files are in <code>candles.zip</code>, with their checksums. Where the data came from is not written down.</li>
     </ul>
+    <p><a class="btn hot" href="candles.zip" download>Download the candles (ZIP, 6.3 MB)</a></p>
   </section>
 
   <section class="card" id="strategy">

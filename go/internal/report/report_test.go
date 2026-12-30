@@ -63,7 +63,7 @@ func TestAppendFixed6IsExact(t *testing.T) {
 }
 
 func TestWrite(t *testing.T) {
-	series := []*market.Series{{Symbol: "ADAUSDT"}}
+	series := []*market.Series{{Symbol: "ZQA"}}
 	results := []backtest.Result{{
 		Trades: 889, Wins: 378,
 		NetBps: math.Float64frombits(0xc0c24ffabf22ab9f), Hash: 0x4c9841aff8c054e0,
@@ -72,7 +72,7 @@ func TestWrite(t *testing.T) {
 	if err := Write(&out, series, backtest.Grid(backtest.GridSize), results); err != nil {
 		t.Fatal(err)
 	}
-	want := header + "0,ADAUSDT,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0\n"
+	want := header + "0,ZQA,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0\n"
 	if out.String() != want {
 		t.Errorf("got %q, want %q", out.String(), want)
 	}

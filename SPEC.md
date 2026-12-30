@@ -42,7 +42,7 @@ All real numbers are IEEE-754 binary64 (written `f64` below), default rounding (
 ## 3. Loading the candles
 
 - Files: every regular file in `data_dir` whose name ends in `.csv`, sorted by file name in byte order
-  (here: `ADAUSDT, BNBUSDT, BTCUSDT, DOGEUSDT, ETHUSDT, SOLUSDT, XRPUSDT`). The symbol is the file name without `.csv`.
+  (here: `ZQA, ZQB, ZQC, ZQD, ZQE, ZQF, ZQG`). The symbol is the file name without `.csv`.
   Symbol index `k` = position in that sorted list (0-based). Other files (e.g. `SHA256SUMS`) are ignored.
 - Format: no header; one candle per line, lines end in `\n` (accept and strip a `\r` before it); exactly 6 comma-separated
   fields `ts,open,high,low,close,volume`. Empty lines are skipped (the files have none; the last line ends in `\n`).
@@ -198,7 +198,7 @@ Then one line per run unit in unit order (with `step = 1`: `u = 0 .. 16127`), ev
 - `hash`: the unit hash, 16 lowercase hex digits, zero-padded.
 
 Example (first line after the header):
-`0,ADAUSDT,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0`
+`0,ZQA,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0`
 
 ### 8.2 Stdout (4 lines)
 ```

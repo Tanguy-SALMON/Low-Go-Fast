@@ -97,9 +97,9 @@ test writeLine {
     };
     var buffer: [256]u8 = undefined;
     var writer: Io.Writer = .fixed(&buffer);
-    try writeLine(&writer, 0, "ADAUSDT", @import("grid.zig").generate()[0], outcome);
+    try writeLine(&writer, 0, "ZQA", @import("grid.zig").generate()[0], outcome);
     try testing.expectEqualStrings(
-        "0,ADAUSDT,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0\n",
+        "0,ZQA,5,50,20,10,20,9,70,15,20,60,889,378,-9375.958958,c0c24ffabf22ab9f,4c9841aff8c054e0\n",
         writer.buffered(),
     );
 }
