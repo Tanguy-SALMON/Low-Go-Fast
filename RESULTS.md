@@ -1,6 +1,6 @@
 # Results
 
-One trading backtest ([SPEC.md](SPEC.md)), written in 13 languages, run on the same Apple M1.
+One trading backtest ([SPEC.md](SPEC.md)), written in 19 languages, run on the same Apple M1.
 **Lower is faster.** Every program produced exactly the expected output.
 All the detail (every measurement, commands, machines, caveats) is in [RESULTS-DETAILS.md](RESULTS-DETAILS.md).
 
@@ -35,21 +35,30 @@ Seconds to compute 1,008 strategy tests, with the normal optimised build of each
 | 5 | C | 3.79 | 0.72 | 1.07x |
 | 6 | Rust | 4.01 | 0.77 | 1.14x |
 | – | Rust · tuned ¹ | 3.48 | 0.67 | 0.98x |
-| 7 | Blood | 4.46 | 0.86 | 1.26x |
-| 8 | Lisp | 4.54 | 0.86 | 1.28x |
-| 9 | V | 4.69 | 0.88 | 1.33x |
-| 10 | Nim | 6.23 | 1.18 | 1.76x |
-| 11 | Go | 7.93 | 1.36 | 2.24x |
-| 12 | Sweat | 24.71 | 4.67 | 6.99x |
-| 13 | Kujo | 3399 | 899 | 962x |
+| 7 | MoonBit ² | 4.09 | 0.80 | 1.16x |
+| 8 | Blood | 4.46 | 0.86 | 1.26x |
+| 9 | Lisp | 4.54 | 0.86 | 1.28x |
+| 10 | V | 4.69 | 0.88 | 1.33x |
+| 11 | Nim | 6.23 | 1.18 | 1.76x |
+| 12 | Go | 7.93 | 1.36 | 2.24x |
+| 13 | OCaml ² | 10.00 | 1.80 | 2.83x |
+| 14 | TypeScript ² | 10.55 | 2.06 | 2.99x |
+| 15 | Sweat | 24.71 | 4.67 | 6.99x |
+| 16 | Elixir ² | 66.73 | 16.59 | 18.9x |
+| 17 | Gleam ² | 86.94 | 19.95 | 24.6x |
+| 18 | Python ² | 185.94 | 186.57 | 52.6x |
+| 19 | Kujo | 3399 | 899 | 962x |
 
 ¹ The same Rust code built with the blog's settings (opt-level 3, incremental profile), from another session, so not ranked. Plain Rust stays at rank 6.
+² Added on 30 December 2026, in a session of their own with a C control (C: 3.84 s and 0.72 s there, 3.79 s and 0.72 s in the first run). See "Six languages added" below.
 
 ## What to take away
 
 - **Places 1 to 4 are a tie.** Odin, Swift, Objective-C and Zig are within 3% of each other; Odin was measured in a later session, so its first place is not a real lead.
 - **C, Rust, Blood, Lisp and V follow closely**, 7% to 33% behind.
-- **Nim and Go are about 2x slower**; Sweat about 7x; Kujo, an interpreter, about 960x.
+- **MoonBit lands among them**: 4.09 s, 1.07x the C control of its session. Its threads come from a small C file of the program, as its library has none.
+- **Nim and Go are about 2x slower**, OCaml and TypeScript about 3x; Sweat about 7x; Elixir and Gleam, on the Erlang VM, about 19x and 25x; Python about 53x; Kujo, an interpreter, about 960x.
+- **Python gains nothing from 8 threads** (186.6 s against 185.9 s): the default CPython build has a global interpreter lock.
 - **The build setting matters as much as the language** for some: see the next section.
 - **Using all 8 cores gives about 5x**, for every compiled language (the M1 has 4 fast and 4 slow cores).
 
@@ -108,8 +117,14 @@ Optimised build. Build time is a clean build on a busy Mac, so only a rough guid
 | Go | 896 | 2439 | 28 | 1.47 |
 | Kujo | n/a | n/a | 886 | n/a |
 | Odin | 598 | 406 | 28 | 2.21 |
+| MoonBit | 995 | 704 | 25 | 3.80 |
+| OCaml | 545 | 1476 | 47 | 0.54 |
+| TypeScript | 676 | n/a | 153 | 0.15 |
+| Elixir | 735 | n/a | 715 | 0.85 |
+| Gleam | 1249 | n/a | 683 | 0.48 |
+| Python | 482 | n/a | 113 | n/a |
 
-¹ From V's first, custom build. Sweat was not measured here.
+¹ From V's first, custom build. Sweat was not measured here. Gleam, Elixir, TypeScript and Python make no single binary (n/a): they run on the Erlang VM, Node.js and CPython. Python has no build step.
 
 ## Is it fair?
 
@@ -117,5 +132,28 @@ Optimised build. Build time is a clean build on a busy Mac, so only a rough guid
 - **Optimisation levels differ.** Odin, Swift, Zig, Go and V use their full optimiser; C, Objective-C, Rust, Nim, Blood and Lisp a light one.
 - **Safety checks differ.** C and Objective-C do not check array bounds; the others do.
 - **Separate sessions.** Results come from runs between 24 and 30 December 2026, each with a C control. Raw figures: `results.json`.
+- **The six added languages were written by another model** (claude-opus-5-5 instead of claude-opus-5-6), with the same prompt: their agent figures are not strictly comparable.
 
 The full list of differences and caveats is in [RESULTS-DETAILS.md](RESULTS-DETAILS.md#is-the-comparison-fair).
+
+## Six languages added (30 December 2026)
+
+Gleam, Elixir, OCaml, MoonBit, TypeScript and Python, each written from `SPEC.md` by one agent, then timed on the M1 in one session with a C control.
+Release build of each, the one its documentation recommends; nothing else was tried. All 42 runs gave the expected file, byte for byte.
+
+| Language | Version | Build | 1 thread | 8 threads | Memory MB 1T / 8T | Binary KB | Build s | Lines (tests) |
+|---|---|---|---|---|---|---|---|---|
+| C (control) | Apple clang 21.0.0 | `make light` (-O1) | 3.839 | 0.722 | 26 / 51 | 37 | 0.41 | 1391 (447) |
+| MoonBit | moonc v1.0.0-rc3 | `moon build --target native --release` | 4.089 | 0.803 | 25 / 163 | 704 | 3.80 | 995 (183) |
+| OCaml | 5.5.2, no flambda | `dune build --profile release` | 10.001 | 1.796 | 47 / 89 | 1476 | 0.54 | 545 (101) |
+| TypeScript | 7.1.2 on Node.js 26.15.1 | `tsc`, then `node` with no flags | 10.549 | 2.060 | 153 / 250 | n/a | 0.15 | 676 (124) |
+| Elixir | 1.20.5 on Erlang/OTP 29.2.1 | `MIX_ENV=prod mix release` | 66.734 | 16.586 | 715 / 437 | n/a | 0.85 | 735 (114) |
+| Gleam | 1.19.2 on Erlang/OTP 29.2.1 | `gleam export erlang-shipment` | 86.940 | 19.953 | 683 / 539 | n/a | 0.48 | 1249 (199) |
+| Python | CPython 3.15.3 | none: `python3 -m backtest` | 185.942 | 186.568 | 113 / 209 | n/a | n/a | 482 (96) |
+
+Compute seconds, medians of 3 runs, step 16. Lines include comments and blank lines; OCaml counts its 12-line C clock stub and MoonBit its 55-line C thread file.
+
+- **MoonBit's threads are not MoonBit's.** Its core library has no threads, so the agent wrote `app/threads.c` (pthread create and join) and gives each worker its own copy of the candles, made inside the compute time; hence 163 MB at 8 threads.
+- **"Threads" on the Erlang VM** are processes run by the VM's schedulers (Elixir: `Task.async_stream`; Gleam: one process per slice of units). Both share the candles read-only through `persistent_term`.
+- **Python** uses `threading` as the specification asks; with the GIL, 8 threads are as slow as 1.
+- **Agents:** same prompt template, effort medium, but model claude-opus-5-5. Effort, errors and tries are in [REPORT.md](REPORT.md#six-languages-added-30-december-2026); session detail in [RESULTS-DETAILS.md](RESULTS-DETAILS.md#six-languages-added-30-december-2026).

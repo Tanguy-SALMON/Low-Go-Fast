@@ -220,3 +220,63 @@ is shown only here because it optimises very little.
 
 `-lto:thin` did not link (it needs `lld`, not installed). No fused multiply-add in any build. Binary 406 KB, peak memory 28 MB at 1 thread, clean build
 2.21 s on the build Mac (load about 4). 598 source lines, 107 test lines. `bench.sh` does not build Odin yet.
+
+## Six languages added (30 December 2026)
+
+Gleam, Elixir, OCaml, MoonBit, TypeScript and Python. Each was written by one agent from `SPEC.md` (see [REPORT.md](REPORT.md#six-languages-added-30-december-2026)),
+then built and timed in one session with a C control. Raw rows: `results.json` (`session_six`), `out/bench-six/` (not in git); script: `tools/bench-six.sh`.
+
+### Toolchains (official sources, installed in the user's home, no sudo)
+
+| Language | Version | Installed from |
+|---|---|---|
+| Gleam | 1.19.2, on Erlang/OTP 29.2.1 | official binary `gleam-v1.19.2-aarch64-apple-darwin.tar.gz` (GitHub, SHA-256 checked) |
+| Elixir | 1.20.5, on Erlang/OTP 29.2.1 | official precompiled `elixir-otp-29.zip` (GitHub, SHA-256 checked) |
+| Erlang/OTP | 29.2.1 (erts 17.1.4, JIT) | official source `otp_src_29.2.1.tar.gz` (SHA-256 checked), `./configure --without-wx --without-javac --without-odbc`, OpenSSL linked statically |
+| OCaml | 5.5.2, dune 3.25.0, no flambda | opam 2.6.1 official binary, `opam switch create 5.5.2 ocaml-base-compiler.5.5.2` |
+| MoonBit | moonc v1.0.0-rc3+59b6157b9, moon 0.1.20261218 | official install script of moonbitlang.com, with `MOON_HOME=~/.local/moonbit` |
+| TypeScript | 7.1.2, on Node.js 26.15.1 (LTS) | Node.js official tarball (SHA-256 checked); `typescript` and `@types/node` from npm |
+| Python | CPython 3.15.3 | python.org source, `./configure --enable-optimizations --with-lto` (the default GIL build) |
+
+The Erlang VM, Node.js and CPython were copied to the same paths on the M1, which runs them; the OCaml and MoonBit binaries need only macOS.
+Nothing needed sudo.
+
+### Release settings: what the documentation recommends
+
+Only the documented release setting of each was used, with no other flag:
+
+- **OCaml:** dune's `--profile release`. The manual's `-O3` applies only to flambda builds of the compiler; the standard switch has no flambda, so it was not used.
+- **MoonBit:** `moon build --release` (moon then runs `cc -O2` with `-ffp-contract=off` on the generated C).
+- **TypeScript:** `tsc` to JavaScript, run by `node` with no flags. TypeScript has no optimisation levels; V8 compiles at run time.
+- **Gleam:** `gleam export erlang-shipment`, the documented deployment build. No optimisation levels.
+- **Elixir:** `MIX_ENV=prod mix release`, the documented production build. No optimisation levels.
+- **Python:** no build and no flag. The free-threaded build and the experimental JIT are not the default build and were not tried.
+
+### Times on the bench Mac (M1), step 16, medians of 3 runs
+
+| Language | 1T compute s (range) | 1T wall s | 8T compute s (range) | 8T wall s | Peak MB 1T / 8T | Binary bytes | Build s (median of 3, M5) | Output identical |
+|---|---|---|---|---|---|---|---|---|
+| C, control | 3.839 (3.838-3.846) | 3.93 | 0.722 (0.721-0.745) | 0.80 | 26.3 / 51.0 | 36,536 | 0.41 | 6 of 6 |
+| MoonBit | 4.089 (4.084-4.090) | 4.18 | 0.803 (0.793-0.847) | 0.90 | 24.5 / 163.1 | 704,168 | 3.80 | 6 of 6 |
+| OCaml | 10.001 (9.991-10.058) | 10.26 | 1.796 (1.789-1.841) | 2.06 | 47.4 / 88.7 | 1,476,264 | 0.54 | 6 of 6 |
+| TypeScript | 10.549 (10.521-10.570) | 10.81 | 2.060 (1.986-2.080) | 2.25 | 153.0 / 249.5 | n/a, runs on Node.js | 0.15 | 6 of 6 |
+| Elixir | 66.734 (66.471-66.904) | 67.60 | 16.586 (16.099-16.685) | 17.43 | 715.0 / 436.5 | n/a, an OTP release | 0.85 | 6 of 6 |
+| Gleam | 86.940 (86.530-86.964) | 88.13 | 19.953 (19.837-20.999) | 21.14 | 683.2 / 539.4 | n/a, an Erlang shipment | 0.48 | 6 of 6 |
+| Python | 185.942 (185.861-187.199) | 186.79 | 186.568 (186.181-186.828) | 187.34 | 112.6 / 209.2 | n/a, no build | n/a | 6 of 6 |
+
+- **The control:** C light gave 3.839 s and 0.722 s, against 3.790 s and 0.72 s in the first run (1.3% slower at 1 thread), so the sessions are comparable within a few percent.
+- **The M1 was not idle.** Processes that are not this project's kept running and were not stopped: `webread` (Executd) at about 90% of one core before and after, Spotlight (`mds`) at 87% before, media analysis at 41%. Mains power, low power mode off, no thermal warning, swap unchanged (457.56 MB). Load 4.04 before, 4.27 after.
+- **Build times** are clean builds on the M5 while it was in use (load 5 to 11), with dune's shared cache off. Gleam's includes compiling `gleam_stdlib` (the package itself came from the local Hex cache); Elixir's includes copying the Erlang runtime into the release.
+- **Wall time** includes starting the runtime: the Erlang VM adds about 1 s, Node.js about 0.25 s.
+
+### Is the comparison fair
+
+Checked by reading each program's unit function and the agents' reports, not side by side line by line as for the first run:
+
+1. **Same work:** each unit recomputes the six indicators from the candles; no cache was found.
+2. **MoonBit** starts its threads from a C file of its own (`app/threads.c`) because the core library has none, and copies the candles for every worker inside the compute time (about 15 MB each). Its 1-thread figure is unaffected.
+3. **OCaml** reads the monotonic clock through a 12-line C stub (the standard library has none); only the timings use it. Products are bound to their own `let` so that the arm64 backend does not fuse them; `otool` found no fused instruction.
+4. **Erlang VM languages** run "threads" as processes; Elixir with `Task.async_stream`, Gleam with contiguous slices of units. Their peak memory is mostly the VM's heaps, and is higher at 1 thread than at 8 (not investigated).
+5. **Python** uses explicit comparisons and `functools.reduce` for the slope sum, because the built-in `sum()` of floats is compensated since Python 3.12 and would change the last bits.
+6. **Build labels:** Python prints `build=none` in both builds; TypeScript and Gleam take the label from where the program lives. Line 1 is not compared.
+7. **Python step 1** was not checked by its agent (about 48 minutes); a later check is recorded in REPORT.md.

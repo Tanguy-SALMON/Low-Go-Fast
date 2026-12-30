@@ -811,3 +811,52 @@ one run against two, load not controlled). The algorithm is the same. This is a 
 - **Not done:** a `--no-opt` build of the backtest, step 1 on the M1, any Linux binary run, `make bench-rust` itself, the bootstrap from the archived compiler. The Sweat MCP server was never started.
 
 Rows, logs and scripts: `out/bench-sweat/` (claims in `claims/`). On the bench Mac: `~/BenchLanguages/sweat-run/`.
+
+## Six languages added (30 December 2026)
+
+Gleam, Elixir, OCaml, MoonBit, TypeScript and Python: one agent each, started together at 06:21 UTC and run in parallel on the M5 (load up to about 57).
+Program times are in [RESULTS.md](RESULTS.md#six-languages-added-30-december-2026).
+
+**Conditions.** The prompt is the template of the fair run (`bench-languages-fair` script of `wf_fd34a624-ca9`) with one row per language: toolchain path, builds,
+two official documentation pages, the same rules, do-nots and checklist. Changes: the agents ended with four labelled lines instead of a structured answer;
+the Python agent was allowed Python; the TypeScript agent was allowed `npm install` of `typescript` and `@types/node`. Effort medium.
+
+**The model differs.** These agents ran on **claude-opus-5-5**, as logged in every message, not claude-opus-5-6: the tool that started them offered no way to choose
+that model. Their figures are measured the same way as the first run's, but they are not a like-for-like comparison with it.
+
+**Isolation.** No command of any of the six reads another language's folder. Like Go and Nim in the first run, they listed the project root and `out/`, so saw other
+names. They ran in the BenchLanguages project, whose memory file was attached (the first run's agents had the Backtestd one).
+
+**How it was measured.** Tokens, requests, tool calls, model and wall time come from each agent's log with the same extraction as the first run (re-run on the first
+run's logs, it gives the same figures for all ten languages). Tool calls here exclude the final answer, which was a tool call (StructuredOutput) in the first run.
+Attempts were coded from the command logs with the rules above ("How things are counted"), one coder per log.
+
+| Language | Wall min | Model min | Requests | Tool calls | Failed tool calls | Output tokens | Of which thinking | Cache read | Cache write |
+|---|---|---|---|---|---|---|---|---|---|
+| Gleam | 22.1 | 5.1 | 31 | 30 | 1 | 47,187 | 16,074 | 1,878,772 | 155,714 |
+| Elixir | 13.8 | 3.8 | 25 | 25 | 0 | 32,312 | 11,271 | 1,294,305 | 66,618 |
+| OCaml | 6.4 | 3.4 | 16 | 15 | 0 | 27,822 | 10,500 | 802,334 | 58,418 |
+| MoonBit | 11.5 | 7.7 | 66 | 65 | 7 | 54,048 | 20,143 | 7,219,963 | 162,954 |
+| TypeScript | 4.0 | 2.7 | 14 | 13 | 0 | 22,444 | 4,075 | 588,660 | 51,804 |
+| Python | 14.0 | 1.9 | 12 | 12 | 0 | 16,988 | 3,907 | 550,993 | 51,383 |
+
+| Language | Tries | Attempts | Failed | Build and check (failed) | Tests (failed) | Verification runs (failed) | Compiler and build errors | Warnings | Test failures | Mismatches | First clean build: try (attempt) | First passing tests: try | First identical output: try (attempt) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Gleam | 12 | 17 | 2 | 8 (1) | 2 (0) | 7 (1) | 4 | 0 | 0 | 0 | 9 (10) | 3 | 6 (6) |
+| Elixir | 7 | 11 | 0 | 5 (0) | 1 (0) | 5 (0) | 0 | 1 | 0 | 0 | 4 (5) | 3 | 2 (3) |
+| OCaml | 9 | 19 | 2 | 7 (1) | 5 (1) | 7 (0) | 2 | 0 | 0 | 0 | 7 (13) | 2 | 3 (5) |
+| MoonBit | 17 | 31 | 8 | 16 (6) | 5 (2) | 10 (0) | 26 | 51 | 1 | 0 | 8 (12) | 14 | 9 (13) |
+| TypeScript | 3 | 8 | 0 | 2 (0) | 1 (0) | 5 (0) | 0 | 0 | 0 | 0 | 1 (2) | 1 | 2 (4) |
+| Python | 4 | 6 | 0 | 1 (0) | 1 (0) | 4 (0) | 0 | 0 | 0 | 0 | 3 (3) | 2 | 1 (1) |
+
+- **No program ever gave a wrong output.** Gleam's try 4 wrote an identical file, then crashed on the return value of `file:write_file`; it is counted as failed, and its first identical output is counted at try 6.
+- **Where the errors were.** Gleam 4: `list.range` no longer exists in gleam_stdlib, and a removed test library. OCaml 2: one dune project error, seen by build and test.
+  MoonBit 26: a missing `main`, FFI annotations, a `#cfg(debug)` that does not exist, package layout, and 11 in test code (removed `try?` syntax, a float literal).
+  MoonBit's 51 warnings are mostly deprecated syntax. Elixir's warning: a missing pin operator.
+- **MoonBit's first clean build** is try 4 if one entry program counts; try 8 is the first with the separate `none` and `light` programs it delivered.
+- **Python** has no build: its one "build" is a `compileall` check. Its agent ran step 16 only and skipped step 1 (estimated 48 minutes).
+- **Logs cut by the extractor** (long source files written in the same command as a build) hide a few command lines in Gleam, Elixir, OCaml, TypeScript and Python;
+  the outputs show what ran, and no error count depends on them.
+- Each language has one agent and one run, so these counts describe this run, not the languages.
+
+Logs: `~/.claude/projects/-Users-admin-CompilePlayGround-BenchLanguages/0c3025d5-636e-4dde-a0bb-a18b0ed0a0a5/subagents/`; extraction scripts in `/tmp/lb6` (temporary).
