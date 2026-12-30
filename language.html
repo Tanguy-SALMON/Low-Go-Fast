@@ -222,7 +222,8 @@ function draw() {
   const [, dirs, cmd, note] = INFO[me], get = document.getElementById('get');
   const link = (href, text, hot) => { const a = el('a', 'btn' + (hot ? ' hot' : ''), text); a.href = href; return a; };
   get.replaceChildren(...dirs.map(([d, what], i) => link(REPO + '/tree/main/' + d, 'Source: ' + d + '/' + (what ? ' (' + what + ')' : ''), i === 0)),
-    link(REPO + '/archive/refs/heads/main.zip', 'Whole repository (.zip)'), link('candles.zip', 'Test data: candles.zip'), link('test.html', 'How the test works'));
+    link(REPO + '/archive/refs/heads/main.zip', 'Whole repository (.zip)'), link('candles.zip', 'Test data: candles.zip'), link('sources/' + slugOf(me) + '.zip', 'Ready-to-build sources (.zip)'),
+    link('reproduce.html#' + slugOf(me), 'Step-by-step commands'), link('test.html', 'How the test works'));
   document.getElementById('cmd').textContent = cmd;
   document.getElementById('cmdnote').textContent = note;
 

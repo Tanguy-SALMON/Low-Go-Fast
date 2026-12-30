@@ -6,7 +6,7 @@ Files: `main.kujo` (command line, workers, output), `bt.kujo` (loading, indicato
 
 ## Run
 
-From this folder, with the runtime at `m1:BenchLanguages/kujo-run/bin/kujo` (sources copied to `kujo-run/src/`):
+From this folder, with the runtime at `kujo-run/bin/kujo` on the bench Mac (sources copied to `kujo-run/src/`):
 
     cd ~/BenchLanguages/kujo-run/src
     ../bin/kujo run main.kujo -- ../../data ../step16.out 8 16
@@ -42,7 +42,7 @@ Tests (formatting vectors, bits, FNV, parse, grid size, first expected row):
 
 1. Earlier session: `main.kujo` and `bt.kujo` written with the workarounds above (the facts are recorded in the code;
    the individual failing runs of that session were not logged). Profiling script `prof.kujo` on the M1.
-2. Running commands through `m1run` with a `cd ...; ...` string failed (`no such file or directory: ../bin/kujo`,
+2. Running commands through the remote-run helper with a `cd ...; ...` string failed (`no such file or directory: ../bin/kujo`,
    `nice` covers only the first command). Fix: run a shell script file.
 3. Mini data, step 512, 1 and 8 threads: identical output, 4.35 s vs 1.37 s.
 4. Step 16, 8 tasks, main only awaiting: `[KUJOVM001] Scheduler timed out after 120000ms` after 139 s.

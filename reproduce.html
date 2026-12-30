@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FF4F00'/><stop offset='1' stop-color='%23FFB000'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><rect x='7' y='9' width='18' height='3.5' rx='1.75' fill='white'/><rect x='7' y='14.25' width='13' height='3.5' rx='1.75' fill='white'/><rect x='7' y='19.5' width='9' height='3.5' rx='1.75' fill='white'/></svg>">
+<title>Low Go Fast · Reproduce</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+/* same orange accent as index.html */
+:root { --hot: #FF6700; --hot-ink: #C2410C; }
+main { gap: 20px; max-width: 920px; margin: 0 auto; }
+.card { background: linear-gradient(180deg, #F8F8FA, #F3F3F6); box-shadow: inset 0 0 0 1px var(--line); }
+.card h2 { font-weight: 620; letter-spacing: -.015em; }
+.card h3 { margin: 6px 0 0; font-size: 13px; font-weight: 600; }
+.nav a:not([aria-current]):hover { background: var(--hover); }
+ul { margin: 0; padding-left: 20px; }
+li + li { margin-top: 4px; }
+a.btn { text-decoration: none; }
+.get, .jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.block { position: relative; }
+.block pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding-right: 72px; }
+.block .btn { position: absolute; top: 6px; right: 6px; height: 26px; padding: 0 10px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FF4F00'/><stop offset='1' stop-color='%23FFB000'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><rect x='7' y='9' width='18' height='3.5' rx='1.75' fill='white'/><rect x='7' y='14.25' width='13' height='3.5' rx='1.75' fill='white'/><rect x='7' y='19.5' width='9' height='3.5' rx='1.75' fill='white'/></svg>" width="26" height="26" alt=""><h1>Low Go Fast</h1></div>
+  <nav class="nav" aria-label="Sections">
+    <a href="index.html#answer">Answer</a>
+    <a href="index.html#ranking">Ranking</a>
+    <a href="language.html">Languages</a>
+    <a href="test.html">The test</a>
+    <a href="reproduce.html" aria-current="page">Reproduce</a>
+  </nav>
+  <span class="pill"><i></i>Apple M1 · lower is faster</span>
+</div>
+<main>
+  <section class="card" id="start">
+    <h2>Run the test yourself</h2>
+    <p>Each language has a ZIP with exactly the code of its ranked figure, <code>SPEC.md</code> and the expected results file. With <code>candles.zip</code> next to it, it builds and runs as is. Below: the compiler version and the commands that were timed, in order. A program counts only when <code>cmp</code> prints nothing.</p>
+    <ul>
+      <li><b>Machine of the ranked times:</b> MacBook Pro M1 (MacBookPro17,1), 4 fast and 4 slow cores, 8 GB, macOS 27.2, on mains, low power mode off.</li>
+      <li><b>Builds</b> were made on an Apple M5 (10 cores, 16 GB) and copied to the M1.</li>
+      <li><b>The figure</b> is <code>compute_s</code>, printed on the last line: median of 3 runs (Kujo: one) at step 16, with 1 and 8 threads. Absolute times depend on your machine; compare with C built the same way.</li>
+      <li>You need macOS on Apple silicon (<code>curl</code>, <code>unzip</code>, <code>shasum</code> and <code>cmp</code> come with it) and the compiler at the version given. How each compiler was installed is not recorded here.</li>
+      <li>The ZIPs are made by <code>tools/make-sources.sh</code> from the repository. Every figure: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a>.</li>
+    </ul>
+    <div class="jump" id="jump"></div>
+  </section>
+  <div id="langs" style="display: grid; gap: 20px;"></div>
+  <div class="foot">
+    <p>Versions and commands are copied from RESULTS-DETAILS.md, bench.sh and the README of each language folder. The download and data check lines, and the output file names, are the only additions.</p>
+  </div>
+</main>
+<script>
+'use strict';
+const SITE = 'https://tanguy-salmon.github.io/Low-Go-Fast/';
+// slug, name, folder in the ZIP, compiler, build lines, binary, notes; the commands are those of the ranked figure
+const LANGS = [
+  ['odin', 'Odin', 'odin', 'Odin dev-2026-12a (odin version prints dev-2026-12-nightly:0cb00f8)', ['mkdir -p build/speed', 'odin build src -o:speed -define:BUILD=speed -out:build/speed/langbench'], 'build/speed/langbench',
+    'Ranked build: -o:speed, Odin\'s release level. Odin\'s default (-o:minimal, called "light" in odin/README.md) is 9x slower. bench.sh does not build Odin.'],
+  ['swift', 'Swift', 'swift', 'Apple Swift 6.4.2', ['swift build -c release'], '.build/release/langbench', '-O, whole module.'],
+  ['objc', 'Objective-C', 'objc', 'Apple clang 21.0.0', ['make light'], 'build/light/langbench', '-O1 -std=c17 -fobjc-arc -fmodules -ffp-contract=off, plus the warning flags of the Makefile.'],
+  ['zig', 'Zig', 'zig', 'Zig 0.17.1', ['zig build -Dcpu=apple_m1 -Doptimize=safe --prefix zig-out/light'], 'zig-out/light/bin/langbench',
+    'ReleaseSafe. -Dcpu=apple_m1 is not in zig/README.md: by default Zig builds for the processor of the build Mac, which was newer than the M1.'],
+  ['c', 'C', 'c', 'Apple clang 21.0.0', ['make light'], 'build/light/langbench', '-O1 -std=c17 -ffp-contract=off -pthread, plus the warning flags of the Makefile.'],
+  ['rust', 'Rust', 'rust', 'Rust 1.101.0', ['cargo build --profile light'], 'target/light/langbench', 'Profile light: release with opt-level 1 (Cargo.toml). No dependencies.'],
+  ['blood', 'Blood', 'blood', 'Blood 0.0.22', ['mkdir -p bin', 'blood build langbench.light.main --opt 1 -o bin/langbench-light'], 'bin/langbench-light', 'The first version (blood/), not the blood-v2/ redo.'],
+  ['lisp', 'Lisp', 'lisp', 'SBCL 2.6.11', ['sbcl --dynamic-space-size 16GB --script build.lisp light'], '../out/lisp-light/langbench',
+    '(speed 1) (safety 1). The program is written to ../out/lisp-light/. Its runtime needs libzstd.1.dylib, which is not part of macOS (bench.sh copied it from Homebrew\'s zstd).'],
+  ['v', 'V', 'v2', 'V master, commit e4c91e9', ['v -prod -o bin/langbench-prod .'], 'bin/langbench-prod',
+    'The ranked code is the v2/ folder. Use V master at commit e4c91e9: the release V 0.5.3 builds the same code 3.7x slower with -prod (17.40 s), a compiler bug fixed on master.'],
+  ['nim', 'Nim', 'nim', 'Nim 2.4.4', ['nim c -d:release --nimcache:build/cache/light -o:build/light/langbench src/langbench.nim'], 'build/light/langbench',
+    'nim.cfg sets clang -O1 for -d:release and -ffp-contract=off for every build.'],
+  ['go', 'Go', 'go', 'Go 1.23.6', ['go build -o bin/langbench-light ./cmd/langbench'], 'bin/langbench-light', 'The default build. Go 1.26.11 gave the same time.'],
+  ['sweat', 'Sweat', 'sweat', 'Sweat 1.2.4 (macOS arm64 SDK)', ['sweat build . --release -o bin/backtest-light'], 'bin/backtest-light',
+    'Keep the program name: the build label printed comes from it. The faster patched compiler (sweat-lang 4a638fa) is not an official release and is not ranked.'],
+  ['kujo', 'Kujo', 'kujo', 'Kujo 1.11.0', [], 'kujo run main.kujo --',
+    'No build step: kujo run is a bytecode VM, run with no flags, the code in two files as delivered. Slow: about 57 min at 1 thread and 15 min at 8.'],
+];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function block(title, lines) {
+  const b = el('div', 'block'), pre = el('pre', null, lines.join('\n')), copy = el('button', 'btn', 'Copy');
+  copy.type = 'button';
+  copy.addEventListener('click', () => navigator.clipboard.writeText(pre.textContent).then(() => { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 1500); }));
+  b.append(pre, copy);
+  return [el('h3', null, title), b];
+}
+const link = (href, text, hot) => { const a = el('a', 'btn' + (hot ? ' hot' : ''), text); a.href = href; return a; };
+const out = document.getElementById('langs'), jump = document.getElementById('jump');
+for (const [slug, name, dir, version, build, bin, note] of LANGS) {
+  const s = el('section', 'card'), top = 'low-go-fast-' + slug, run = [];
+  s.id = slug;
+  for (const t of [1, 8]) run.push('/usr/bin/time -l ' + bin + ' ../data ../step16-t' + t + '.txt ' + t + ' 16', 'cmp ../step16-t' + t + '.txt ../expected/step16.txt');
+  s.append(el('h2', null, name), el('p', null, 'Compiler: ' + version + '. ' + note));
+  const get = el('div', 'get');
+  get.append(link('sources/' + slug + '.zip', 'Sources: ' + slug + '.zip', true), link('candles.zip', 'Test data: candles.zip'), link('language.html?l=' + slug, name + ' results'));
+  s.append(get,
+    ...block('1. Download, unzip, check the data', ['curl -LO ' + SITE + 'sources/' + slug + '.zip', 'curl -LO ' + SITE + 'candles.zip', 'unzip ' + slug + '.zip', 'unzip candles.zip -d ' + top,
+      'cd ' + top + '/data && shasum -a 256 -c SHA256SUMS', 'cd ../' + dir]),
+    ...(build.length ? block('2. Build (from ' + dir + '/)', build) : []),
+    ...block((build.length ? '3' : '2') + '. Run with 1 and 8 threads, compare', run));
+  out.append(s);
+  jump.append(link('#' + slug, name));
+}
+</script>
+</body>
+</html>
