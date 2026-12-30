@@ -88,7 +88,7 @@ write('robots.txt', bots.map((b) => `User-agent: ${b}\nAllow: /\n`).join('\n') +
 
 const line = (l) => `${l.speed.rank_1_thread}. [${l.name}](${l.urls.page}): ${l.speed.compute_s_1_thread} s / ${l.speed.compute_s_8_threads} s. ${l.tagline}`;
 const head = `# Go Low Go Fast\n\n> ${meta.description} Lower is better. Updated ${today}.\n\n## Ranking (compute seconds, 1 thread / 8 threads)\n\n${languages.map(line).join('\n')}\n\n## Read with care\n\n${caveats.map((c) => '- ' + c).join('\n')}\n\n`;
-const data = `## Data\n\n- [API index](${BASE}api/v1/index.json)\n- [All languages, JSON](${BASE}api/v1/languages.json)\n- [OpenAPI](${BASE}api/v1/openapi.json)\n- [Raw measurements](${BASE}results.json)\n- [Test specification](${BASE}SPEC.md)\n- [Build details](${BASE}RESULTS-DETAILS.md)\n- [Candles](${BASE}candles.zip)\n- [Source repository](${REPO})\n- [Full text](${BASE}llms-full.txt)\n`;
+const data = `## Data\n\n- [API index](${BASE}api/v1/index.json)\n- [All languages, JSON](${BASE}api/v1/languages.json)\n- [OpenAPI](${BASE}api/v1/openapi.json)\n- [Raw measurements](${BASE}results.json)\n- [Test specification](${BASE}SPEC.md)\n- [Build details](${BASE}RESULTS-DETAILS.md)\n- [Candles](${BASE}candles.zip)\n- [Source repository](${REPO})\n- [Full text](${BASE}llms-full.txt)\n\n## Skills (one page per language, for an LLM)\n\n${fs.readdirSync(new URL('../skills/', import.meta.url)).sort().map((f) => `- [${f.slice(0, -3)}](${BASE}skills/${f})`).join('\n')}\n`;
 write('llms.txt', head + data);
 write('llms-full.txt', head + languages.map((l) => `## ${l.name}\n\n${rows(l).map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n${l.links.map((x) => `- ${x.label}: ${x.url}`).join('\n')}\n`).join('\n') + '\n' + data);
 write('.nojekyll', '');

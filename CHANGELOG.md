@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.23.0 (30 December 2026)
+
+- skills/: one page per language for an LLM (build commands, usual mistakes, speed, traps, checks), linked from each language page and llms.txt.
+
 ## 1.22.1 (30 December 2026)
 
 - Language pages: every one-sentence description now takes two balanced lines.
