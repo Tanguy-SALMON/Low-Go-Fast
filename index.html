@@ -282,15 +282,11 @@ const t = document.getElementById('atbl'), hr = el('tr'); hr.append(el('th', 'l'
 t.tBodies[0].replaceChildren(...AGENT.map((r) => { const tr = el('tr'); tr.append(el('td', 'l', r[0]), ...r.slice(1).map((v, i) => el('td', 'r', num(v, i + 1)))); return tr; }));
 drawAgents();
 
-// banner: a new random colour pair now and then, faded over 14 s by CSS
+// banner: send the three colour clouds somewhere new every few seconds; CSS glides them
 const hero = document.getElementById('answer');
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  let h1 = 45, h2 = 10;
-  const drift = () => {
-    h1 += (Math.random() < .5 ? -1 : 1) * (50 + Math.random() * 90); h2 = h1 - 25 - Math.random() * 60;
-    hero.style.setProperty('--h1', h1); hero.style.setProperty('--h2', h2); hero.style.setProperty('--ang', (20 + Math.random() * 70) + 'deg');
-  };
-  setTimeout(drift, 1500); setInterval(drift, 14000);
+  const drift = () => { for (const k of ['x1', 'y1', 'x2', 'y2', 'x3', 'y3']) hero.style.setProperty('--' + k, Math.round(Math.random() * 100) + '%'); };
+  setTimeout(drift, 300); setInterval(drift, 6000);
 }
 
 // motion: staggered reveal on scroll, bars start when the ranking shows, hero numbers count up to their final text
