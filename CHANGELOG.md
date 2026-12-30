@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.21.1 (30 December 2026)
+
+- Compiler line: says plainly that Clang is the C compiler Apple ships with Xcode.
+
 ## 1.21.0 (30 December 2026)
 
 - Language pages: each names its compiler; hover the line for the build settings, the debug build and the other compilers that exist (C: Apple Clang measured, not GCC, TCC or MSVC).
