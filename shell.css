@@ -179,3 +179,11 @@
   /* shared by the plain pages (home, books, distribution) */
   main p { margin: 0; }
   pre { margin: 0; background: var(--inset); border-radius: var(--r-inset); padding: 12px 14px; overflow-x: auto; }
+
+/* Screen sizes: content keeps a readable width, then scales up as a whole on large monitors */
+main { max-width: 1440px; margin-inline: auto; }
+.top { padding-inline: max(clamp(14px, 2.2vw, 32px), calc(50% - 720px + 32px)); }
+@media (min-width: 1900px) { main, .top { zoom: 1.2; } }
+@media (min-width: 2400px) { main, .top { zoom: 1.4; } }
+@media (min-width: 3200px) { main, .top { zoom: 1.7; } }
+@media (max-width: 640px) { .seg { flex-wrap: wrap; max-width: 100%; height: auto; } }
