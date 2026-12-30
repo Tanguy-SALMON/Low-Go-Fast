@@ -35,6 +35,7 @@
 @media (max-width: 640px) { .bar { grid-template-columns: 26px 96px minmax(0, 1fr) 70px; gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
 </style>
+<link rel="stylesheet" href="fx.css">
 </head>
 <body>
 <div class="top">
@@ -145,5 +146,6 @@ for (const b of document.querySelectorAll('#scale button')) b.addEventListener('
 });
 drawList(); drawDetail();
 </script>
+<script src="fx.js"></script>
 </body>
 </html>

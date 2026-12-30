@@ -1,0 +1,23 @@
+/* Effects after Aceternity UI (ideas only, rewritten without React): card spotlight, background ripple, notch, liquid glass */
+.spot { position: relative; isolation: isolate; }
+.spot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(255,103,0,.20), rgba(232,51,109,.09) 40%, transparent 70%); }
+.spot:hover::after { opacity: 1; }
+.ripple { position: absolute; inset: 0; z-index: 0; display: grid; grid-template-columns: repeat(auto-fill, 44px); grid-auto-rows: 44px; overflow: hidden;
+  -webkit-mask-image: radial-gradient(90% 100% at 70% 20%, #000, transparent 80%); mask-image: radial-gradient(90% 100% at 70% 20%, #000, transparent 80%); }
+.ripple i { box-shadow: inset -1px -1px 0 rgba(255,255,255,.09); transition: background-color .2s; }
+.ripple i:hover { background: rgba(255,255,255,.12); }
+.ripple i.on { animation: ripple .7s ease-out var(--d) both; }
+@keyframes ripple { 30% { background: rgba(255,255,255,.3); } }
+.hero > :not(.ripple) { position: relative; z-index: 1; pointer-events: none; }
+.notch { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; display: flex; gap: 4px; padding: 6px; border-radius: 999px; max-width: calc(100vw - 24px); }
+.glass { background: rgba(255,255,255,.12); backdrop-filter: blur(14px) saturate(1.9); -webkit-backdrop-filter: blur(14px) saturate(1.9); }
+.glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(160deg, #fff, rgba(255,255,255,.15) 35%, rgba(0,0,0,.12) 65%, rgba(255,255,255,.9)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.notch button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--ink); padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.notch button[aria-expanded='true'], .notch button[aria-pressed='true'] { background: #1D1D1F; color: #fff; }
+.tray { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; border-radius: 22px; width: max-content; max-width: calc(100vw - 24px); }
+.tray[hidden] { display: none; }
+main { padding-bottom: 96px; }
+@media (prefers-reduced-motion: reduce) { .ripple i.on { animation: none; } }
+@media print { .notch, .ripple { display: none; } }
