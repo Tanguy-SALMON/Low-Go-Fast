@@ -224,7 +224,7 @@ function draw() {
   else verdict.append('It ', big(x < c ? 'is ' + fmt(c / x) + ' times faster than C' : 'takes ' + fmt(x / c) + ' times as long as C'), '.');
   if (vs) verdict.append(' ' + ratio(sp, me, vs));
 
-  const banner = document.querySelector('.hero'); banner.dataset.lang = me; banner.style.setProperty('--c1', LOOK[me][0]); // the banner takes the language's colour
+  const banner = document.querySelector('.hero'); banner.dataset.lang = me; banner.style.setProperty('--c1', LOOK[me][0]); if (vs) { banner.dataset.vs = vs; banner.style.setProperty('--c2', LOOK[vs][0]); } else { delete banner.dataset.vs; banner.style.removeProperty('--c2'); } // the banner takes the language's colour
   const keys = document.getElementById('keys'), key = (n, label) => { const s = el('span'), i = el('i'); i.style.setProperty('--c', color(n)); s.append(i, label); return s; };
   keys.replaceChildren(key(me, me), ...(vs ? [key(vs, vs)] : []), ...(me !== 'C' && vs !== 'C' ? [key('C', 'C, the reference')] : []));
 
