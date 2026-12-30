@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.15.1 (30 December 2026)
+
+- Language page: the row of languages lines up with the logo and the first block.
+
 ## 1.15.0 (30 December 2026)
 
 - Chart blocks: frosted glass with grain, slightly transparent.
