@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.15.0 (30 December 2026)
+
+- Chart blocks: frosted glass with grain, slightly transparent.
+
 ## 1.14.0 (30 December 2026)
 
 - Top bar: frosted glass with grain, a little more transparent.
