@@ -56,7 +56,7 @@ td.r, th.r { text-align: right; }
   background-image: repeating-linear-gradient(115deg, transparent 0 26px, rgba(255,255,255,.022) 26px 28px), radial-gradient(90% 80% at 100% 0%, rgba(255,103,0,.12), transparent 60%), linear-gradient(180deg, #181C21, var(--deep));
   box-shadow: 0 0 0 1px var(--deep-line), inset 0 1px 0 rgba(255,255,255,.06), 0 24px 48px -24px rgba(0,0,0,.5); }
 .hero::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(to right, transparent 8%, var(--ember) 45%, var(--amber) 70%, transparent 92%); opacity: .85; }
-.hero h2 { font-weight: 600; letter-spacing: -.025em; }
+.hero h2 { font-size: clamp(30px, 3.6vw, 50px); line-height: 1.06; font-weight: 700; letter-spacing: -.035em; max-width: 19ch; }
 .hero .h-sub b { color: var(--neon); }
 .hero .h-big { font-style: italic; font-weight: 760; letter-spacing: -.045em; }
 .hero .h-main { align-items: center; }
@@ -282,13 +282,6 @@ for (const [k, label] of [[1, 'Output tokens'], [3, 'Tool calls'], [4, 'Wall tim
 const t = document.getElementById('atbl'), hr = el('tr'); hr.append(el('th', 'l', 'Language'), ...AHEAD.map((h) => el('th', 'r', h))); t.tHead.replaceChildren(hr);
 t.tBodies[0].replaceChildren(...AGENT.map((r) => { const tr = el('tr'); tr.append(el('td', 'l', r[0]), ...r.slice(1).map((v, i) => el('td', 'r', num(v, i + 1)))); return tr; }));
 drawAgents();
-
-// banner: send the three colour clouds somewhere new every few seconds; CSS glides them
-const hero = document.getElementById('answer');
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const drift = () => { for (const k of ['x1', 'y1', 'x2', 'y2', 'x3', 'y3']) hero.style.setProperty('--' + k, Math.round(Math.random() * 100) + '%'); };
-  setTimeout(drift, 300); setInterval(drift, 6000);
-}
 
 // motion: staggered reveal on scroll, bars start when the ranking shows, hero numbers count up to their final text
 if (!still) {
