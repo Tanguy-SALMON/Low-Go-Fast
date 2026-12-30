@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/test.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "The test \u00b7 Go Low Go Fast", "description": "What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/test.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.25.0">
+<link rel="stylesheet" href="shell.css?v=1.26.0">
 <style>
 /* same orange accent as index.html */
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
@@ -29,7 +29,7 @@ ul, ol { margin: 0; padding-left: 20px; }
 li + li { margin-top: 4px; }
 .tablewrap { max-height: none; box-shadow: inset 0 0 0 1px var(--line); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.25.0">
+<link rel="stylesheet" href="fx.css?v=1.26.0">
 </head>
 <body>
 <div class="top">
@@ -40,6 +40,7 @@ li + li { margin-top: 4px; }
     <a href="index.html#size">Size</a>
     <a href="index.html#settings">Settings</a>
     <a href="plugins.html">Plugins</a>
+    <a href="tips.html">Tips</a>
     <a href="test.html" aria-current="page">The test</a>
   </nav>
   <span class="pill"><i></i>Apple M1 · lower is faster</span>
@@ -135,7 +136,7 @@ li + li { margin-top: 4px; }
       <thead><tr><th>Language</th><th>1 thread</th><th>What we know</th></tr></thead>
       <tbody>
         <tr><td class="t">Objective-C</td><td class="t num">3.37 s</td><td><code>-O3</code>. The heavy loops are plain C, with no bounds checks. Objective-C messages happen once per unit, not per candle.</td></tr>
-        <tr><td class="t">Odin</td><td class="t num">3.53 s</td><td>Full optimisation (<code>-o:speed</code>), bounds checks on. Allocates nothing while computing a unit. Its default build is 9 times slower. Measured in a later session, so first place is not a real lead.</td></tr>
+        <tr><td class="t">Odin</td><td class="t num">3.53 s</td><td>Full optimisation (<code>-o:speed</code>), bounds checks on. Allocates nothing while computing a unit. Its default build is 9 times slower. Measured in a later session: within 5% of the first, too close to call.</td></tr>
         <tr><td class="t">Rust</td><td class="t num">3.54 s</td><td>Release profile (opt-level 3), bounds checks on. Allocates one small list per unit.</td></tr>
         <tr><td class="t">Swift</td><td class="t num">3.59 s</td><td>Full optimisation, safety checks on. Of the first ten programs, the only one where a search found instructions that multiply and compare several numbers at once. Depends fully on the optimiser: 539 s without it.</td></tr>
         <tr><td class="t">C</td><td class="t num">3.62 s</td><td><code>-O3</code>, no bounds checks. Recomputes the slope weights inside the loop, where others use a small table.</td></tr>
@@ -150,7 +151,7 @@ li + li { margin-top: 4px; }
         <tr><td class="t">Sweat</td><td class="t num">24.71 s</td><td>Safety checks on. A patched, unofficial compiler runs it in 7.36 s, so the compiler accounts for much of the time. The exact cause was not measured.</td></tr>
         <tr><td class="t">Elixir</td><td class="t num">66.73 s</td><td>Runs on the Erlang virtual machine, with its JIT. Its data structures are immutable and it peaks at 715 MB; how much of the time that costs was not measured. Threads are VM processes; 8 give 4x.</td></tr>
         <tr><td class="t">Gleam</td><td class="t num">86.94 s</td><td>Also on the Erlang virtual machine, with the same limits as Elixir. Gleam has no optimisation levels.</td></tr>
-        <tr><td class="t">Python</td><td class="t num">185.94 s</td><td>CPython, the default build: an interpreter, about 48 times C. Its global lock lets one thread run Python code at a time, so 8 threads take as long as 1.</td></tr>
+        <tr><td class="t">Python</td><td class="t num">185.94 s</td><td>CPython, the default build: an interpreter, about 51 times C. Its global lock lets one thread run Python code at a time, so 8 threads take as long as 1.</td></tr>
         <tr><td class="t">Kujo</td><td class="t num">3399 s</td><td>Not compiled to machine code: a bytecode virtual machine reads the program as it runs. New arrays are built one element at a time for every unit. Merging its two source files made it 3.7 times faster, for a reason not established.</td></tr>
 <td class="t num">4.69 s</td><td>Full optimisation (<code>-prod</code>) on V master, bounds checks on. Released V 0.5.3 takes 17.40 s because small built-in functions are not inlined. Default build: 61.59 s. Why it trails the leaders was not investigated.</td></tr>
       </tbody>
@@ -163,7 +164,7 @@ li + li { margin-top: 4px; }
       <li>It is one calculation on one processor (Apple M1).</li>
       <li>It says little about text handling, memory allocation, or reading and writing files. It does not cover networking.</li>
       <li>The languages did not all get the same optimisation level.</li>
-      <li>The first four places are within about 3%: treat them as a tie.</li>
+      <li>The first four places are within about 6%: treat them as a tie.</li>
       <li>It says nothing about whether the strategy is good.</li>
     </ul>
   </section>
@@ -172,6 +173,6 @@ li + li { margin-top: 4px; }
     <p>Sources: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/SPEC.md">SPEC.md</a> (exact rules), <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a> (every measurement and caveat).</p>
   </div>
 </main>
-<script src="fx.js?v=1.25.0"></script>
+<script src="fx.js?v=1.26.0"></script>
 </body>
 </html>

@@ -170,7 +170,7 @@ The numeric and simulation sources of all ten were read side by side. **All do t
 direct O(length) slope and channel loops, no cached indicator, one array per price field, one set of scratch arrays per worker, units handed out
 one by one. No fast-math and no hidden optimisation flag was found. The differences that remain:
 
-1. **Optimisation level.** Swift `-O`, Zig ReleaseSafe, Go's default and V `-prod` (ranked) are full optimised builds; C, Objective-C, Rust, Nim and Blood are at level 1 (so was the first V run, with a custom `-cc clang -O1`).
+1. **Optimisation level** (first ranking; the site now ranks production builds, see [RESULTS.md](RESULTS.md#production-and-debug-builds-30-december-2026)). Swift `-O`, Zig ReleaseSafe, Go's default and V `-prod` (ranked) are full optimised builds; C, Objective-C, Rust, Nim and Blood are at level 1 (so was the first V run, with a custom `-cc clang -O1`).
    Swift's is the only light binary in which the search found vector multiplications and comparisons. At a higher level the others may gain; not measured.
 2. **Safety checks.** C and Objective-C have no array bounds checks. The first V version turns them off in the indicator and simulation loops
    (`@[direct_array_access]`), in both builds. The other seven keep bounds checks in both builds. Overflow checks: on in Swift, Zig, Nim and Blood; in Rust only

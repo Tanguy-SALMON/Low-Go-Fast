@@ -110,7 +110,7 @@ Tried on 28 to 30 December 2026, same source code. Not ranked: the other languag
 | Kujo | code merged into one file | 922 | **3.7x faster** | yes, still last |
 
 Rust's incremental setting does not change run speed, but cuts a rebuild after a one-line change from 0.86 s to 0.31 s
-(see [rust/COMPILER.md](rust/COMPILER.md)). Not tried yet: Lisp `(speed 3)`, and opt-level 3 for C, Objective-C, Nim and Blood.
+(see [rust/COMPILER.md](rust/COMPILER.md)). Lisp `(speed 3)` and opt-level 3 for C, Objective-C, Nim and Blood were measured later: see "Production and debug builds".
 
 ## Second attempts
 
@@ -161,7 +161,7 @@ Optimised build. Build time is a clean build on a busy Mac, so only a rough guid
 ## Is it fair?
 
 - **Same work everywhere.** The code of all languages was compared side by side; none caches results or uses fast-math.
-- **Optimisation levels differ.** Odin, Swift, Zig, Go and V use their full optimiser; C, Objective-C, Rust, Nim, Blood and Lisp a light one.
+- **Optimisation levels differ.** Odin, Swift, Zig, Go and V use their full optimiser; C, Objective-C, Rust, Nim, Blood and Lisp a light one in this first table; the production builds above use the full one.
 - **Safety checks differ.** C and Objective-C do not check array bounds; the others do.
 - **Separate sessions.** Results come from runs between 24 and 30 December 2026, each with a C control. Raw figures: `results.json`.
 - **The six added languages were written by another model** (claude-opus-5-5 instead of claude-opus-5-6), with the same prompt: their agent figures are not strictly comparable.

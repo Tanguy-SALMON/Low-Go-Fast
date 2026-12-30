@@ -5,7 +5,7 @@
     "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
     "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
     "Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.",
-    "Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time of C, Objective-C, Rust, Nim, Blood and Lisp are from their first, lighter optimised build. Differences of about 3% are ties."
+    "Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time are those of the production builds, measured again on 30 December 2026 where the build changed."
   ],
   "name": "Swift",
   "slug": "swift",

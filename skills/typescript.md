@@ -21,7 +21,7 @@ description: Read before writing or optimising TypeScript run on Node.js (CPU-bo
 - Read object fields into local constants before the hot loop.
 - No `BigInt` in hot loops: keep 64-bit hashes as two 32-bit halves with `Math.imul` and `>>> 0` (`src/format.ts`).
 - CPU parallelism: `worker_threads` (not `Promise.all`); share input and result slots in `SharedArrayBuffer`, claim work with `Atomics.add`.
-- Measured (Apple M1): 10.55 s at 1 thread, 2.06 s at 8; 2.99x the reference in RESULTS.md. These are whole-design figures, not the gain of any one idiom.
+- Measured (Apple M1): 10.55 s at 1 thread, 2.06 s at 8; 2.92x the reference in RESULTS.md. These are whole-design figures, not the gain of any one idiom.
 
 ## Traps
 - `number` is IEEE binary64, each `+ - * /` rounded alone: no FMA. Integers are exact only up to 2^53 (`Number.isSafeInteger`).

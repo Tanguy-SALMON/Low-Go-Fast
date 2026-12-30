@@ -22,7 +22,7 @@ description: Read before writing or optimising CPython code (CPU-bound loops, th
 - Run hot code inside a function; bind fields to locals; avoid tiny helper calls in inner loops.
 - Prefer C-implemented builtins (`sorted`, `map`, `operator`, `functools.reduce`); `''.join(chunks)`, not `+=`.
 - Too slow: compile with mypyc (type annotations make it faster) or Cython, or vectorise in an extension; no gain is published by this repository.
-- Measured (Apple M1): 185.9 s at 1 thread, 186.6 s at 8 threads (no gain); 52.6x the reference in RESULTS.md.
+- Measured (Apple M1): 185.9 s at 1 thread, 186.6 s at 8 threads (no gain); 51.4x the reference in RESULTS.md.
 
 ## Traps
 - Since 3.12 `sum()` of floats is compensated: it differs in the last bits from a left-to-right loop. For a specified order use `reduce(add, xs, 0.0)`; for accuracy `math.fsum`.

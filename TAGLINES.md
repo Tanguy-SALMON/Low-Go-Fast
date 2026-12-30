@@ -10,7 +10,7 @@ La source de chaque chiffre est indiquée sous les formules. La page de chaque l
 ## Blood
 
 - **A.** A strict checker: 12+ errors stopped at compile time, then the output was right at once.
-- **B.** Within 1.26x of the fastest here, with safety checks on.
+- **B.** Within 1.22x of the fastest here, with safety checks on.
 - **C.** When the agent wants vectors, it can write them: the std.simd redo ran in 1.19 s (not ranked).
 
 Sources : REPORT.md (Blood : 12+ erreurs, 1re sortie identique au même essai que le 1er build propre, essai 8) ; RESULTS.md (4,46 s ; refonte std.simd 1,19 s, non classée).
@@ -27,7 +27,7 @@ Sources : RESULTS.md (3,79 s, 37 KB, 1 391 lignes) ; REPORT.md (0 erreur, 7,1 mi
 
 - **A.** Zero failed attempts: its agent built, tested and matched the output without a single error.
 - **B.** Right output on the 2nd try, with 1 warning and no compiler error.
-- **C.** Not for raw number crunching (about 17x C), but 8 VM processes cut 66.7 s to 16.6 s.
+- **C.** Not for raw number crunching (about 18x C), but 8 VM processes cut 66.7 s to 16.6 s.
 
 Sources : REPORT.md, section des six langages (0 tentative échouée, 1 avertissement, sortie juste à l'essai 2) ; RESULTS.md (66,7 s et 16,6 s ; 66,7 / 3,84 = 17,4).
 
@@ -51,14 +51,14 @@ Sources : REPORT.md (26 748 jetons, le moins du premier passage ; 0 erreur ; sor
 
 - **A.** No build step at all: the agent writes, then runs. The price: about 940x the time of C.
 - **B.** The whole backtest in 691 lines, fewer than C, Go or Rust.
-- **C.** A bytecode VM, about 900x C here: keep it away from heavy loops.
+- **C.** A bytecode VM, about 940x C here: keep it away from heavy loops.
 
 Sources : RESULTS.md et index.html (3 399 s, 691 lignes, machine virtuelle à bytecode sans build) ; 3 399 / 3,79 = 897.
 
 ## Lisp
 
 - **A.** Fast even without optimisation: 6.48 s, the best unoptimised build by far.
-- **B.** Within 1.3x of the fastest with only the light optimisation setting.
+- **B.** Within 1.35x of the fastest, with bounds checks on.
 - **C.** Its 3 compiler errors were all in the build script, none in the Lisp program.
 
 Sources : RESULTS.md (sans optimisation 6,48 s, la meilleure ; 4,54 / 3,53 = 1,28) ; REPORT.md (3 erreurs, toutes dans le script de build).
@@ -75,7 +75,7 @@ Sources : RESULTS.md (4,09 s ; contrôle C 3,84 s ; 4,09 / 3,84 = 1,07 ; threads
 
 - **A.** 742 lines, the shortest program of the first run, at 4.42 s with bounds checks on.
 - **B.** One mistake, reported 3 times, then the right output on the 4th try.
-- **C.** Builds in 0.96 s and runs at 1.6x C with bounds checks on.
+- **C.** Builds in 0.96 s and runs at 1.22x C with bounds checks on.
 
 Sources : RESULTS.md (742 lignes, le plus court des dix du premier passage ; build 0,72 s ; 6,23 / 3,79 = 1,6 ; contrôle de bornes actif) ; REPORT.md (une erreur vue 3 fois, sortie juste à l'essai 4).
 
@@ -91,7 +91,7 @@ Sources : RESULTS.md (3,65 s, 77 KB) ; REPORT.md (18+ erreurs, toutes dans les t
 
 - **A.** 545 lines, the second shortest of 19, and the right output on the 3rd try.
 - **B.** Done in 6.4 minutes; its 2 build errors were one dune setting, seen twice.
-- **C.** Native code built in 0.54 s, about 2.6x C here without flambda.
+- **C.** Native code built in 0.54 s, about 2.8x C here without flambda.
 
 Sources : RESULTS.md (545 lignes, après Python 482 ; build 0,54 s ; 10,00 / 3,84 = 2,6) ; REPORT.md (2 erreurs dune, 6,4 min, sortie juste à l'essai 3).
 
@@ -107,15 +107,15 @@ Sources : RESULTS.md (3,53 s, 1er ; les quatre premiers à 3 % près ; 598 ligne
 
 - **A.** The shortest program of 19 (482 lines) and the fewest output tokens of any agent (16,988).
 - **B.** Right output on the first try, with no compiler error and no test failure.
-- **C.** Prototype here, then port: about 48x C, and 8 threads do not help under the GIL.
+- **C.** Prototype here, then port: about 51x C, and 8 threads do not help under the GIL.
 
 Sources : RESULTS.md (482 lignes, le plus court ; 185,9 / 3,84 = 48 ; 8 threads aussi lents qu'1) ; REPORT.md (16 988 jetons, le moins de tous les agents mesurés ; sortie juste à l'essai 1 ; 0 erreur). Odin et Kujo n'ont pas de métriques d'agent.
 
 ## Rust
 
 - **A.** Five tool calls, the fewest of any agent, zero compiler errors, and 3.54 s in release.
-- **B.** 4.01 s at opt-level 1, 3.48 s at opt-level 3 (not ranked).
-- **C.** Bounds checks on, and still within 1.14x of the fastest.
+- **B.** 3.54 s in release, 39 s in a debug build: always build release.
+- **C.** Bounds checks on, and still within 1.06x of the fastest.
 
 Sources : REPORT.md (5 appels d'outils, le moins de tous ; 0 erreur) ; RESULTS.md (4,01 s, 3,48 s en opt-level 3 ; 4,01 / 3,53 = 1,14).
 
@@ -139,7 +139,7 @@ Sources : RESULTS.md (3,59 s, 2e ; 799 lignes ; debug 539 s, 150 fois) ; REPORT.
 
 - **A.** The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.
 - **B.** Compiles in 0.15 s: the agent never waits for the build.
-- **C.** About 2.7x C on Node.js, and worker threads give 5x on 8 threads.
+- **C.** About 2.9x C on Node.js, and worker threads give 5x on 8 threads.
 
 Sources : REPORT.md (4,0 min, le plus court de tous les agents mesurés ; 3 essais ; 0 erreur) ; RESULTS.md (build 0,15 s, le plus court des 16 builds mesurés ; 10,55 / 3,84 = 2,7 ; 10,55 / 2,06 = 5,1).
 

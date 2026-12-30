@@ -25,7 +25,7 @@ description: Read before writing or optimising Gleam code on the Erlang target.
 - Build output as `StringTree`, write once.
 - Parallelism: one process per contiguous slice of work (`erpc:send_request` on the local node, or a process library); collect in order.
 - Messages and closures sent to processes are copied; share large read-only data with `persistent_term`, written once.
-- Measured (Apple M1): shipment 86.9 s at 1 thread, 20.0 s at 8; 24.6x the reference in RESULTS.md. Pick it for the VM, not for float arithmetic.
+- Measured (Apple M1): shipment 86.9 s at 1 thread, 20.0 s at 8; 24.0x the reference in RESULTS.md. Pick it for the VM, not for float arithmetic.
 
 ## Traps
 - Division by zero returns zero (Int and `/.`): check divisors yourself; `int.divide` / `float.divide` return a `Result`.

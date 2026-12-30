@@ -25,7 +25,7 @@ description: Read before writing or optimising Elixir code, especially CPU-bound
 - Hot loops: multi-clause tail functions with scalar arguments, as `elixir/lib/backtest/indicators.ex`; BEAM body recursion is often as fast for building lists: measure.
 - CPU parallelism: `Task.async_stream(units, &f/1, max_concurrency: n, ordered: true, timeout: :infinity)`.
 - Data sent to processes is copied; share large read-only data once with `:persistent_term.put/2`.
-- Measured (Apple M1): release, 66.7 s at 1 thread, 16.6 s at 8; 18.9x the reference in RESULTS.md. For raw float loops the BEAM is the wrong tool.
+- Measured (Apple M1): release, 66.7 s at 1 thread, 16.6 s at 8; 18.5x the reference in RESULTS.md. For raw float loops the BEAM is the wrong tool.
 
 ## Traps
 - `Task.async_stream` default timeout is 5000 ms per task: long work needs `timeout:`.

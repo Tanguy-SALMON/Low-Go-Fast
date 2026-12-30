@@ -6,7 +6,7 @@ description: Use before writing, reviewing or speeding up Kujo (.kujo) code.
 ## Build (1.11.0)
 - No build step: `kujo run main.kujo -- args` (bytecode VM, default). `kujo check main.kujo` validates without running.
 - No debug/release modes. `--interpreter` is the tree-walking fallback; `--jit`/`--auto-jit` are experimental.
-- Heavy numeric loops do not belong here: about 960x C on this backtest (Apple M1).
+- Heavy numeric loops do not belong here: about 940x C on this backtest (Apple M1).
 ## Mistakes an LLM makes
 - `func`, not `fn`/`def`. `x := 1` (or `mut x := 1`) can be reassigned; `let`/`const` forbid reassignment and element mutation.
 - Imports: `from bt import a, b`; export with `export func`.

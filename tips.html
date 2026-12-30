@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.svg?v=1.8.0">
+<title>Go Low Go Fast · Tips &amp; tricks</title>
+<link rel="alternate" type="application/json" href="api/v1/languages.json" title="Benchmark data (JSON)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<meta name="description" content="Short optimisation and plugin hot reload tips, across languages and for each of the 19 languages of the benchmark.">
+<link rel="canonical" href="https://tanguy-salmon.github.io/Low-Go-Fast/tips.html">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#FF6700">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Go Low Go Fast">
+<meta property="og:title" content="Tips &amp; tricks · Go Low Go Fast"><meta property="og:description" content="Short optimisation and plugin hot reload tips, across languages and for each of the 19 languages of the benchmark.">
+<meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/tips.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Tips & tricks · Go Low Go Fast", "description": "Short optimisation and plugin hot reload tips, across languages and for each of the 19 languages of the benchmark.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/tips.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
+<link rel="stylesheet" href="shell.css?v=1.26.0">
+<link rel="stylesheet" href="fx.css?v=1.26.0">
+</head>
+<body>
+<div class="top">
+  <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>Go Low Go Fast</h1><p class="tagline">Bench for agentic programming</p></div></a>
+  <nav class="nav" aria-label="Pages"><a href="index.html">Home</a><a href="ranking.html">Full ranking</a><a href="language.html">Languages</a><a href="plugins.html">Plugins</a><a href="tips.html" aria-current="page">Tips</a><a href="test.html">The test</a></nav>
+  <span class="pill"><i></i>Tested on macOS</span>
+</div>
+<main>
+  <section class="card">
+    <header><div><h2>Tips &amp; tricks</h2><p>Optimisation and hot reload advice taken from the notes, skills and results of this repository. Times are compute seconds on an Apple M1, 1 thread unless stated; they come from different sessions, so compare small gaps with care.</p></div></header>
+  </section>
+  <section class="card">
+    <header><div><h2>Optimisation: every language</h2><p>What held across this backtest.</p></div></header>
+    <ul>
+      <li><b>Build the production setting</b> before judging: without optimisation V is <b>13x slower</b>, Odin's default <b>9x slower</b>, and Swift debug takes 539 s.</li>
+      <li><b>Check the default</b>: Odin, V, C and Blood need a flag; Go and Sweat already optimise by default.</li>
+      <li><b>Read the project's config</b> first: it can lower the level (Nim here: clang -O1, 6.23 s; -O3, 4.42 s).</li>
+      <li><b>Profile first</b>, then tune the hot spot.</li>
+      <li><b>Allocate scratch buffers once per worker</b>; nothing allocated in the unit loop.</li>
+      <li><b>One flat array per field</b> (all closes together) for column scans.</li>
+      <li><b>One result slot per unit</b> and an atomic counter to hand out work: no lock on results.</li>
+      <li><b>Use all cores</b>: 8 threads gave about <b>5x</b> for compiled languages on the M1 (4 fast + 4 slow cores).</li>
+      <li><b>Safety checks</b>: removing them gained about 4% in Swift and Odin and under 1% in Go; keep them.</li>
+      <li><b>Exact floats</b>: clang, Go and OCaml on arm64 may <b>fuse a*b+c</b>; the fix differs per language, verify with <code>otool -tv</code>. Fast-math changes results.</li>
+      <li><b>Compare the output</b> with the expected one after every optimisation.</li>
+      <li><b>Time it fairly</b>: one process at a time, a <b>C control</b> in the same session, one untimed first launch (macOS checks a new binary).</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Plugins and hot reload: every language</h2><p>Rules for the program that loads the plugins. Memory and load-time details are from an Apple M5.</p></div></header>
+    <ul>
+      <li><b>Wait until a file stops changing</b> before loading it; deliver files by <b>rename</b>, not by <code>cp</code> onto a loaded one (a host was killed that way with Swift).</li>
+      <li><b>Load a private copy under a new name</b> for native libraries: the same path can silently answer with the <b>old code</b>.</li>
+      <li><b>dlclose is not unload</b>: on macOS a library with <b>thread-local variables</b> stays mapped (Swift libraries stay for another reason). Measure memory over many reloads.</li>
+      <li><b>Do not trust file dates alone</b>: whole-second times can miss a same-size rewrite; compare a content hash (seen in Elixir, Kujo, Python).</li>
+      <li><b>Nothing checks a native signature</b> after dlsym: version the contract yourself and validate returned values.</li>
+      <li><b>Finish work in progress</b> before removing a plugin, and keep its history.</li>
+      <li><b>Decide</b> what happens to files already in the folder at first start, and to changed content under the same name if settings must stay frozen.</li>
+      <li><b>Untrusted or fragile code goes in a child process</b>: catching errors is not surviving a bad memory access, and it is not a sandbox.</li>
+      <li><b>Expect a first-load check</b>: a fresh copy cost about 44 to 47 ms on the M5.</li>
+      <li><b>Feature by feature</b>: see the <a href="plugins.html">plugin matrix</a>.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Blood</h2><p><a href="skills/blood.md">Blood skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: Build with <b>--opt 3</b> (4.46 to 4.11 s); keep hot running values in <b>plain f64 locals</b>, not a struct.</li>
+      <li><b>Speed</b>: <b>Borrow, do not clone</b> (<code>get_view</code>); merge passes over the same column. <code>std.simd</code> took a rewrite to 1.19 s (3.15 s without).</li>
+      <li><b>Plugins</b>: Exports are non-generic, no <code>fails</code>; after a trap check <code>blood_last_trap_code()</code> on the same thread.</li>
+      <li><b>Plugins</b>: <b>Never unmapped</b> on macOS: load each version under a new file name.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>C</h2><p><a href="skills/c.md">C skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <b>-O3</b> (3.62 s against 3.79 s at -O1) with <b>-ffp-contract=off</b> when bits must match.</li>
+      <li><b>Speed</b>: No bounds or overflow checks: run <b>ASan+UBSan</b>, and TSan for threads.</li>
+      <li><b>Plugins</b>: <b>Real unload</b> with dlclose, once the last reference is gone.</li>
+      <li><b>Plugins</b>: A crash in a plugin <b>kills the host</b>.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Elixir</h2><p><a href="skills/elixir.md">Elixir skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: Build a tuple once for <b>O(1) reads</b> (<code>elem/2</code>); prepend to lists and reverse once.</li>
+      <li><b>Speed</b>: <b>Task.async_stream</b> with <code>timeout:</code> for long work; share read-only data with <code>:persistent_term</code>, written once.</li>
+      <li><b>Plugins</b>: One module per name; only <b>current + old</b> versions, and purge kills processes still in old code.</li>
+      <li><b>Plugins</b>: No sandbox; run risky code in an unlinked or separate VM.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Gleam</h2><p><a href="skills/gleam.md">Gleam skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: Hot loops in <b>tail form</b> with an accumulator; O(1) reads through an Erlang tuple.</li>
+      <li><b>Speed</b>: One process per slice of work; large read-only data in <code>persistent_term</code>.</li>
+      <li><b>Plugins</b>: Each plugin needs its <b>own module name and build</b>; its imports must already be in the host.</li>
+      <li><b>Plugins</b>: <b>Validate returned values</b>: loaded types are not checked.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Go</h2><p><a href="skills/go.md">Go skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <code>go build</code> is the production build; <code>-B</code>, Go 1.26 and PGO each gave <b>under 1%</b> or nothing here.</li>
+      <li><b>Speed</b>: Find heap escapes with <code>-gcflags=-m=3</code>; write <code>float64(x*y) + z</code> to <b>stop FMA</b>.</li>
+      <li><b>Plugins</b>: <b>Never unloaded</b> (about 350 KB per new build); same Go version and flags as the host.</li>
+      <li><b>Plugins</b>: <code>recover</code> covers <b>its own goroutine only</b>; 1.23.6 on macOS 27 needs <code>-ldflags=-w</code>.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Kujo</h2><p><a href="skills/kujo.md">Kujo skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <b>Bundle into one file</b>: 3399 to 922 s. Declare <code>mut</code> once before a hot loop and assign inside.</li>
+      <li><b>Speed</b>: <b>spawn_task</b> runs on several cores; <code>--auto-jit</code> gave nothing, <code>--jit</code> crashed.</li>
+      <li><b>Plugins</b>: <code>import</code> takes a written name, not a path; it re-runs only if file size or whole-second date changed.</li>
+      <li><b>Plugins</b>: Unloads properly; <code>exit()</code> in a plugin ends the host.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Common Lisp</h2><p><a href="skills/lisp.md">Common Lisp skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: Keep <b>(safety 1)</b>; speed 3 gave no gain over speed 1 here. <b>Declare types</b> and use specialised <code>double-float</code> arrays.</li>
+      <li><b>Speed</b>: Read the compiler efficiency notes; profile with <code>sb-sprof</code>.</li>
+      <li><b>Plugins</b>: A <code>.fasl</code> loads only in the <b>exact SBCL version</b>; one package per plugin.</li>
+      <li><b>Plugins</b>: Catch <b>serious-condition</b>, not only <code>error</code>; do not load in parallel.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>MoonBit</h2><p><a href="skills/moonbit.md">MoonBit skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <code>moon build --release</code> (debug: 17.06 s against 4.09 s); <b>FixedArray[Double]</b> for numeric buffers.</li>
+      <li><b>Speed</b>: No threads in core: a C file, and a <b>deep copy per thread</b>.</li>
+      <li><b>Plugins</b>: Build with <b>MOONBIT_ALLOCATOR=system</b> or the library never unloads.</li>
+      <li><b>Plugins</b>: Call <code>moonbit_init</code> first; a panic <b>kills the host</b>.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Nim</h2><p><a href="skills/nim.md">Nim skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <code>-d:release</code> with clang <b>-O3</b> (4.42 s against 6.23 s at -O1); <code>-d:danger</code> turns all checks off.</li>
+      <li><b>Speed</b>: Pass <code>openArray</code>, use <code>sink</code> / <code>lent</code> to avoid copies.</li>
+      <li><b>Plugins</b>: Build host and plugin with <b>-d:useNimRtl</b>, link with <b>-dead_strip</b>.</li>
+      <li><b>Plugins</b>: Call <code>NimDestroyGlobals</code> before unload; a <code>{.threadvar.}</code> keeps the library loaded.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Objective-C</h2><p><a href="skills/objc.md">Objective-C skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <b>-O3</b> (3.37 s against 3.645 s at -O1); hot loops as <b>plain C</b> over <code>double *</code>.</li>
+      <li><b>Speed</b>: No message send or <code>NSNumber</code> in numeric loops; <code>@autoreleasepool</code> per thread body.</li>
+      <li><b>Plugins</b>: Link with <b>-bundle</b>, not -dynamiclib, to unload; <b>release every plugin object</b> first.</li>
+      <li><b>Plugins</b>: Class names are process-wide: make each unique.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>OCaml</h2><p><a href="skills/ocaml.md">OCaml skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <b>float array</b> is unboxed; annotate types on hot comparisons.</li>
+      <li><b>Speed</b>: <code>-O3</code> is ignored without flambda; bind each product with <code>let</code> to avoid <code>fmadd</code>.</li>
+      <li><b>Plugins</b>: <b>Never unloaded</b>; copy to a unique name and use <code>loadfile_private</code>.</li>
+      <li><b>Plugins</b>: Link the host with <code>-linkall</code>; <code>allow_only</code> is <b>not a sandbox</b> in native code.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Odin</h2><p><a href="skills/odin.md">Odin skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: Always <b>-o:speed</b> (3.53 s; default <code>-o:minimal</code>: 32.16 s).</li>
+      <li><b>Speed</b>: Remove bounds checks only in a proven hot block with <code>#no_bounds_check</code>.</li>
+      <li><b>Plugins</b>: <b>-no-thread-local</b> allows unload (plugin then effectively single-threaded); otherwise load a copy under a new name.</li>
+      <li><b>Plugins</b>: A failed check <b>stops the host</b>.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Python</h2><p><a href="skills/python.md">Python skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <b>Processes, not threads</b>, for CPU work with the GIL (8 threads: 186.57 s against 185.94 s).</li>
+      <li><b>Speed</b>: Hot code in a function with local variables; prefer built-ins written in C.</li>
+      <li><b>Plugins</b>: Set <b>sys.dont_write_bytecode</b>; register as <code>plugin_&lt;name&gt;</code>; <code>gc.collect()</code> after unload.</li>
+      <li><b>Plugins</b>: <code>importlib.reload</code> needs a lock; old references keep old code.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Rust</h2><p><a href="skills/rust.md">Rust skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <b>opt-level 3</b>, not 1 (3.475 s against 3.933 s); release overflow checks are <b>off</b> unless enabled.</li>
+      <li><b>Speed</b>: <code>incremental = true</code>: same run speed, one-line rebuild 0.86 to 0.31 s.</li>
+      <li><b>Plugins</b>: A plugin that carries <b>std is never unloaded</b>: load a private copy.</li>
+      <li><b>Plugins</b>: Each plugin must <b>catch_unwind</b> its own panics.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Sweat</h2><p><a href="skills/sweat.md">Sweat skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <b>Move hot inner loops into small functions</b> (18.7 to 16.0 s on an M5, load not controlled).</li>
+      <li><b>Speed</b>: <code>--fast-math</code> gains about 1% and changes results; <code>--pgo</code> does not work on macOS.</li>
+      <li><b>Plugins</b>: No native dylib on macOS: tested workaround is an <b>iOS build, vtool, codesign</b>.</li>
+      <li><b>Plugins</b>: Real unload; a panic or bad access <b>kills the host</b>.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Swift</h2><p><a href="skills/swift.md">Swift skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <code>swift build -c release</code>; never time debug. <b>Value types</b> and <code>inout</code> buffers.</li>
+      <li><b>Speed</b>: Exclusivity off and cross-module gave nothing; full LTO was 2% slower.</li>
+      <li><b>Plugins</b>: <b>Never unloaded</b> by default (1,010 loads: 75 MB); do not rely on renaming <code>__objc_imageinfo</code>.</li>
+      <li><b>Plugins</b>: Unique module name per plugin and version; overwrite by rename or load a private copy.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>TypeScript</h2><p><a href="skills/typescript.md">TypeScript skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <b>Float64Array</b> reused per worker; no <code>BigInt</code> in hot loops.</li>
+      <li><b>Speed</b>: CPU work in <b>worker_threads</b> with <code>SharedArrayBuffer</code>.</li>
+      <li><b>Plugins</b>: <code>import()</code> <b>cannot unload</b>: add <code>?v=N</code> to get new code (about 4 KB kept per reload of a tiny module).</li>
+      <li><b>Plugins</b>: <code>.cts</code> with <code>require()</code> and cache delete does free it.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>V</h2><p><a href="skills/v.md">V skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: Ship <b>-prod</b> (61.59 s without); on release 0.5.3 add <code>-nocache</code> (4.74 s against 17.35 s).</li>
+      <li><b>Speed</b>: Preallocate scratch; <b>reuse workers</b>, each ended thread keeps about 16 KB on macOS.</li>
+      <li><b>Plugins</b>: <b>Never unloaded</b> on macOS: the host aborts at the <b>255th load</b> (509th with <code>-gc none</code>).</li>
+      <li><b>Plugins</b>: A panic ends the host; export with <code>@[export]</code>.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Zig</h2><p><a href="skills/zig.md">Zig skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <b>-Doptimize=safe</b> (3.65 s); add <code>-Dcpu=apple_m1</code> to run on another Mac.</li>
+      <li><b>Speed</b>: 0.17.0 keeps loop vectorisation off: write <b>@Vector</b> where SIMD matters.</li>
+      <li><b>Plugins</b>: <b>-fsingle-threaded</b> allows unload with safety checks (plugin then not thread-safe).</li>
+      <li><b>Plugins</b>: Load a copy under a new name; a panic <b>kills the host</b>.</li>
+    </ul>
+  </section>
+</main>
+<script src="fx.js?v=1.26.0"></script>
+</body>
+</html>

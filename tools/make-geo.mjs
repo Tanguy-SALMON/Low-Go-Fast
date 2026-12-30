@@ -23,7 +23,7 @@ const caveats = [
   'Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.',
   'Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.',
   'Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.',
-  'Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time of C, Objective-C, Rust, Nim, Blood and Lisp are from their first, lighter optimised build. Differences of about 3% are ties.',
+  'Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time are those of the production builds, measured again on 30 December 2026 where the build changed.',
 ];
 const languages = ranked.map(([name, t1, t8, debug], i) => {
   const [, lines = null, kb = null, mb = null, build = null] = SIZE.find((r) => r[0] === name) ?? [];
@@ -81,14 +81,14 @@ for (const l of languages) {
 `);
 }
 
-const paths = ['', 'ranking.html', 'language.html', 'test.html', 'reproduce.html', 'plugins.html', ...languages.map((l) => `lang/${l.slug}.html`)];
+const paths = ['', 'ranking.html', 'language.html', 'test.html', 'reproduce.html', 'plugins.html', 'tips.html', ...languages.map((l) => `lang/${l.slug}.html`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${BASE}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 const bots = ['*', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'];
 write('robots.txt', bots.map((b) => `User-agent: ${b}\nAllow: /\n`).join('\n') + `\nSitemap: ${BASE}sitemap.xml\n`);
 
 const line = (l) => `${l.speed.rank_1_thread}. [${l.name}](${l.urls.page}): ${l.speed.compute_s_1_thread} s / ${l.speed.compute_s_8_threads} s. ${l.tagline}`;
 const head = `# Go Low Go Fast\n\n> ${meta.description} Lower is better. Updated ${today}.\n\n## Ranking (compute seconds, 1 thread / 8 threads)\n\n${languages.map(line).join('\n')}\n\n## Read with care\n\n${caveats.map((c) => '- ' + c).join('\n')}\n\n`;
-const data = `## Data\n\n- [API index](${BASE}api/v1/index.json)\n- [All languages, JSON](${BASE}api/v1/languages.json)\n- [OpenAPI](${BASE}api/v1/openapi.json)\n- [Raw measurements](${BASE}results.json)\n- [Test specification](${BASE}SPEC.md)\n- [Build details](${BASE}RESULTS-DETAILS.md)\n- [Candles](${BASE}candles.zip)\n- [Source repository](${REPO})\n- [Full text](${BASE}llms-full.txt)\n\n## Skills (one page per language, for an LLM)\n\n${fs.readdirSync(new URL('../skills/', import.meta.url)).sort().map((f) => `- [${f.slice(0, -3)}](${BASE}skills/${f})`).join('\n')}\n`;
+const data = `## Data\n\n- [API index](${BASE}api/v1/index.json)\n- [All languages, JSON](${BASE}api/v1/languages.json)\n- [OpenAPI](${BASE}api/v1/openapi.json)\n- [Raw measurements](${BASE}results.json)\n- [Test specification](${BASE}SPEC.md)\n- [Build details](${BASE}RESULTS-DETAILS.md)\n- [Candles](${BASE}candles.zip)\n- [Source repository](${REPO})\n- [Full text](${BASE}llms-full.txt)\n- [Tips and tricks](${BASE}tips.md)\n\n## Skills (one page per language, for an LLM)\n\n${fs.readdirSync(new URL('../skills/', import.meta.url)).sort().map((f) => `- [${f.slice(0, -3)}](${BASE}skills/${f})`).join('\n')}\n`;
 write('llms.txt', head + data);
 write('llms-full.txt', head + languages.map((l) => `## ${l.name}\n\n${rows(l).map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n${l.links.map((x) => `- ${x.label}: ${x.url}`).join('\n')}\n`).join('\n') + '\n' + data);
 write('.nojekyll', '');

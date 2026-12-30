@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.26.0 (30 December 2026)
+
+- New page: Tips & tricks (optimisation and plugins), also as tips.md for an LLM.
+- Audit of the pages: stale ratios, one command and one data note corrected.
+
 ## 1.25.0 (30 December 2026)
 
 - Kujo: a second version with --jit, reviewed and not ranked: 103.6 s on 1 thread against 3399 s.

@@ -210,6 +210,7 @@ html body #abars .col .stick::before { content: ''; position: absolute; inset: 0
   background: linear-gradient(to bottom, rgba(232,244,255,.55), rgba(232,244,255,.12) 34%, rgba(232,244,255,0) 60%),
     linear-gradient(to right, rgba(0,0,0,.32), rgba(255,255,255,.08) 16%, rgba(255,255,255,.62) 30%, rgba(255,255,255,.05) 44%, rgba(0,0,0,.14) 66%, rgba(255,255,255,.3) 82%, rgba(0,0,0,.34)); }
 html body #abars .col .stick::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .75; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.6' intercept='-.8'/%3E%3CfeFuncG type='linear' slope='2.6' intercept='-.8'/%3E%3CfeFuncB type='linear' slope='2.6' intercept='-.8'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.card li b { -webkit-text-stroke: .4px currentColor; }
 /* compiler details under the "who builds it" line */
 .chain { cursor: help; }
 .chainmore { position: fixed; z-index: 40; display: none; box-sizing: border-box; width: min(520px, calc(100vw - 16px)); margin: 0; padding: 12px 16px 12px 30px; background: var(--card, #fff); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: 13px; line-height: 1.45; }
