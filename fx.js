@@ -140,16 +140,14 @@
   addEventListener('scroll', () => { panel.hidden = true; }, { passive: true });
 })();
 
-// dither style (square corners, animated ordered-dither background) and a day/night switch, remembered
+// dither style (square corners, animated ordered-dither background), day or night as the system is set
 (() => {
   const root = document.documentElement, top = document.querySelector('.top'); if (!top) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, params = new URLSearchParams(location.search);
-  const saved = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; // storage can be blocked
-  const keep = (k, v) => { try { localStorage.setItem(k, v); } catch { /* the choice lasts for this page only */ } };
-  const state = {
-    style: 'dither', // the classic style was removed
-    theme: params.get('theme') || saved('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-  };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // one style, dither; day or night follows the system, there is no switch
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const state = { style: 'dither', theme: dark.matches ? 'dark' : 'light' };
+  root.dataset.style = state.style; root.dataset.theme = state.theme;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], CELL = 3, layers = [];
   const layer = (parent, rgb, cls) => {
     const cv = document.createElement('canvas'); cv.className = 'dither ' + cls; cv.setAttribute('aria-hidden', 'true'); parent.prepend(cv);
@@ -197,22 +195,14 @@
   let last = 0;
   const tick = (t) => { if ((state.style === 'dither' || hero) && t - last > 110) { last = t; draw(t); } requestAnimationFrame(tick); };
 
-  const bar = document.createElement('div'); bar.className = 'themes';
-  const button = (key, a, b, labelA, labelB) => {
-    const el = document.createElement('button'); el.type = 'button';
-    const show = () => { root.dataset[key] = state[key]; el.textContent = state[key] === a ? labelB : labelA; el.setAttribute('aria-label', 'Switch to ' + el.textContent); draw(performance.now()); };
-    el.addEventListener('click', () => { state[key] = state[key] === a ? b : a; keep(key, state[key]); show(); });
-    bar.append(el); show();
-  };
-  root.dataset.style = state.style;
-  button('theme', 'light', 'dark', 'Day', 'Night');
-  top.querySelector('.brand').after(bar);
+  dark.addEventListener('change', () => { state.theme = root.dataset.theme = dark.matches ? 'dark' : 'light'; draw(performance.now()); });
+  draw(performance.now());
   addEventListener('resize', () => draw(performance.now()));
   if (!still) requestAnimationFrame(tick);
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.10.0';
+const SITE_VERSION = '1.11.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -274,7 +264,7 @@ const SITE_VERSION = '1.10.0';
   let awake = true, idle; // like a notification: folds away after 10 s without a key
   const wake = () => { clearTimeout(idle); awake = true; idle = setTimeout(() => { awake = false; show(); }, 10000); };
   const show = () => {
-    const full = open && awake, rows = full ? [...here(), ['/', 'find a language'], ...Object.entries(PAGES).filter(([, [u]]) => u !== file).map(([k, [, name]]) => [k, name]), ['n', 'day / night'], ['?', 'hide this help']] : [['?', 'keyboard help']];
+    const full = open && awake, rows = full ? [...here(), ['/', 'find a language'], ...Object.entries(PAGES).filter(([, [u]]) => u !== file).map(([k, [, name]]) => [k, name]), ['?', 'hide this help']] : [['?', 'keyboard help']];
     panel.replaceChildren(...rows.map(([k, what]) => { const row = document.createElement('div'), kbd = document.createElement('kbd'); kbd.textContent = k; row.append(kbd, what); return row; }));
     panel.classList.toggle('closed', !full);
   };
@@ -286,7 +276,6 @@ const SITE_VERSION = '1.10.0';
     else if (k === 'j' || k === 'k') step(k === 'j' ? 1 : -1);
     else if (PAGES[k] && PAGES[k][0] !== file) location.href = PAGES[k][0];
     else if (k === 'm' || k === 's') { cycle(k === 'm' ? 0 : 1); show(); }
-    else if (k === 'n') document.querySelector('.themes button')?.click();
     else if (k === 'c' && document.getElementById('vs')) { e.preventDefault(); document.getElementById('vs').focus(); }
     else if (k === 'Escape') document.activeElement?.blur?.();
     show();

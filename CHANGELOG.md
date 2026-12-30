@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.11.0 (30 December 2026)
+
+- No theme button: dither only, day or night follows the system.
+
 ## 1.10.0 (30 December 2026)
 
 - Hover is visible: the bar takes the language colour, and a full card shows every figure, also on the header icons.
