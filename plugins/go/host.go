@@ -3,6 +3,7 @@ package main
 
 import (
 	"bufio"
+	"crypto/sha256"
 	"fmt"
 	"io"
 	"maps"
@@ -60,18 +61,29 @@ type loaded struct {
 	evaluate evaluateFunc // nil after a failure
 }
 
+// opened keeps every build by content: Go refuses to open the same build twice.
+var opened = map[[32]byte]evaluateFunc{}
+
 // loadCopy loads a copy with a name of its own: Open answers the first version again for a path it has seen.
 func loadCopy(path, name string, serial int) (evaluateFunc, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
+	key := sha256.Sum256(data)
+	if evaluate := opened[key]; evaluate != nil {
+		return evaluate, nil // its globals keep their values
+	}
 	copied := filepath.Join(os.Getenv("OUT"), "plugcopy", fmt.Sprintf("%s-%d-%d%s", name, os.Getpid(), serial, ext))
 	if err := os.WriteFile(copied, data, 0o755); err != nil {
 		return nil, err
 	}
 	defer os.Remove(copied)
-	return load(copied)
+	evaluate, err := load(copied)
+	if err == nil {
+		opened[key] = evaluate
+	}
+	return evaluate, err
 }
 
 func watch(folder string) {

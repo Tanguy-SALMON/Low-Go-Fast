@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.20.3 (30 December 2026)
+
+- Plugins, Go: a plugin removed and put back now works; the host reuses the build it already opened.
+- Plugins, Elixir: a file overwritten in place is now seen; the host compares its content.
+
 ## 1.20.2 (30 December 2026)
 
 - Top bar: a finer, softer grain.

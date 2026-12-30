@@ -15,7 +15,7 @@
   {"topic": "threads", "text": "The host catches errors raised in the call itself. A plugin that started a linked process which then crashed ended the host.", "source": "tested"},
   {"topic": "other", "text": "Loaded code is trusted: there is no built-in sandbox, and a plugin can stop the whole VM.", "source": "https://www.erlang.org/doc/system/secure_coding.html"},
   {"topic": "other", "text": "A native plugin (NIF) that crashes takes the whole VM with it.", "source": "https://www.erlang.org/doc/apps/erts/erl_nif.html"},
-  {"topic": "other", "text": "The host reads file times in whole seconds: a file overwritten in place with the same size within the same second would be missed. Files that arrive by rename are not concerned.", "source": "https://hexdocs.pm/elixir/File.Stat.html"}
+  {"topic": "other", "text": "File times are read in whole seconds, so the host also compares a hash of the content: without it, a same-size overwrite within the same second was missed.", "source": "https://hexdocs.pm/elixir/File.Stat.html"}
  ],
  "documented": {
   "stable_abi": {"text": "No promise without end for compiled files: Erlang/OTP 25 stopped loading .beam files compiled with OTP 21 or earlier. Elixir's own compatibility promise is about behaviours and documented APIs. No plugin built with another version was tried.", "url": "https://www.erlang.org/doc/apps/erts/notes.html"},

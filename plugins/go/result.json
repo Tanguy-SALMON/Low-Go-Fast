@@ -2,10 +2,10 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 7.33837890625
+  "load_before": 8.4375
  },
  "build": {
-  "build_s": 0.098,
+  "build_s": 0.198,
   "size_bytes": 1238322,
   "build_step": true
  },
@@ -31,8 +31,8 @@
    "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
   },
   "put_back": {
-   "status": "fails",
-   "evidence": "host still running: tick alpha=9 beta=110 | unload beta | tick alpha=9 | load gamma | tick alpha=9 gamma=9 | loadfail beta plugin.Open(\"~/CompilePlayGround/BenchLanguages/plugins/out/go/plugcopy/beta-7100-5\"): plugin already loaded"
+   "status": "works",
+   "evidence": "removed file dropped in again, then: tick alpha=9 beta=110 gamma=9"
   },
   "survive_fail": {
    "status": "works",
@@ -52,11 +52,11 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +39,280 KB; 900 more: +336 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +36,000 KB",
-   "held_100_footprint": 36864144,
-   "held_100_rss": 50053120,
-   "growth_100": 40222816,
-   "growth_next_900": 344064,
+   "evidence": "100 load/unload cycles: +36,704 KB; 900 more: +32 KB; plugin files still mapped: 100. The same 100 plugins kept loaded: +36,304 KB",
+   "held_100_footprint": 37175416,
+   "held_100_rss": 50462720,
+   "growth_100": 37585016,
+   "growth_next_900": 32768,
    "still_mapped": 100
   }
  },
@@ -79,7 +79,7 @@
   },
   "stable_abi": {
    "status": "fails",
-   "evidence": "plugin built with go1.26.11, host with go1.23.6: fatal error: runtime: no plugin module data  goroutine 1 gp=0x140000021c0 m=0 mp=0x102691580 [running]: runtime.throw({0x10251bfda?, 0x1400003e008?})"
+   "evidence": "plugin built with go1.26.11, host with go1.23.6: fatal error: runtime: no plugin module data  goroutine 1 gp=0x140000021c0 m=0 mp=0x1045c5720 [running]: runtime.throw({0x104451601?, 0x1400003e008?})"
   },
   "alt_other_flags": {
    "status": "fails",
@@ -98,8 +98,8 @@
    "evidence": "write to an unmapped address other than 0, through unsafe: the host died: unexpected fault address 0x123456789000 fatal error: fault"
   },
   "alt_same_build_again": {
-   "status": "fails",
-   "evidence": "a plugin removed, then the very same file dropped again: loadfail alpha plugin.Open(\"plugcopy/alpha-7826-2\"): plugin already loaded"
+   "status": "works",
+   "evidence": "a plugin removed, then the very same file dropped again: ok it answered 105 again"
   },
   "eval": {
    "status": "fails",

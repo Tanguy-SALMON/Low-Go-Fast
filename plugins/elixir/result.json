@@ -2,11 +2,11 @@
  "machine": {
   "cpu": "Apple M5",
   "macos": "27.0.1",
-  "load_before": 7.96728515625
+  "load_before": 8.736328125
  },
  "build": {
-  "build_s": 0.317,
-  "size_bytes": 1916,
+  "build_s": 0.73,
+  "size_bytes": 1912,
   "build_step": true
  },
  "cells": {
@@ -43,8 +43,8 @@
    "evidence": "host ended with status 1: load alpha | tick alpha=105.0 | ready | load fault"
   },
   "overwrite": {
-   "status": "fails",
-   "evidence": "cp onto the loaded file: host still running: load alpha | tick alpha=105.0 | ready"
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9.0"
   },
   "process": {
    "status": "works",
@@ -52,11 +52,11 @@
   },
   "memory_freed": {
    "status": "fails",
-   "evidence": "100 load/unload cycles: +4,208 KB; 900 more: +10,992 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +720 KB",
-   "held_100_footprint": 737304,
-   "held_100_rss": 720896,
-   "growth_100": 4308992,
-   "growth_next_900": 11255832,
+   "evidence": "100 load/unload cycles: +6,144 KB; 900 more: +6,304 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +496 KB",
+   "held_100_footprint": 507904,
+   "held_100_rss": 507904,
+   "growth_100": 6291480,
+   "growth_next_900": 6455296,
    "still_mapped": 0
   }
  },
@@ -83,7 +83,7 @@
   },
   "alt_source": {
    "status": "works",
-   "evidence": "the .ex file itself, compiled in the host: ok v1 gave 105, v2 gave 9, module gone after; 3.09 ms to compile, call and free"
+   "evidence": "the .ex file itself, compiled in the host: ok v1 gave 105, v2 gave 9, module gone after; 7.27 ms to compile, call and free"
   },
   "alt_purge": {
    "status": "works",

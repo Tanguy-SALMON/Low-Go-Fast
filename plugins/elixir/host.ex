@@ -117,8 +117,8 @@ defmodule Host do
 
     plugins =
       Enum.reduce(Enum.sort(found), plugins, fn {name, {path, s}}, plugins ->
-        # shortcut: File.stat gives whole seconds, so a cp of the same size within the same second is missed; hash the file if that matters
-        signature = {s.inode, s.mtime, s.size}
+        # File.stat gives whole seconds: the hash catches a same-size cp within the same second
+        signature = {s.inode, s.mtime, s.size, with({:ok, bytes} <- File.read(path), do: :erlang.md5(bytes))}
 
         case plugins do
           %{^name => {^signature, _}} -> plugins
