@@ -264,3 +264,4 @@ body .hero[data-lang]::before { background: linear-gradient(to right, transparen
 body .hero[data-lang] .verdict b { color: color-mix(in oklch, var(--c1) 35%, #fff); }
 body .hero[data-lang][data-vs] .verdict b { color: #fff; }
 body .hero .keys { color: rgba(255,255,255,.85); }
+.brand .tagline { margin: 0; font-size: 11.5px; font-weight: 500; line-height: 1.2; color: var(--muted); white-space: nowrap; }
