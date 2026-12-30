@@ -1,0 +1,77 @@
+{
+ "machine": {
+  "cpu": "Apple M5",
+  "macos": "27.0.1",
+  "load_before": 16.623046875
+ },
+ "build": {
+  "build_s": 0.06,
+  "size_bytes": 16776,
+  "build_step": true
+ },
+ "cells": {
+  "load": {
+   "status": "works",
+   "evidence": "tick alpha=105"
+  },
+  "drop": {
+   "status": "works",
+   "evidence": "beta dropped in, then: tick alpha=105 beta=110"
+  },
+  "replace_same": {
+   "status": "works",
+   "evidence": "alpha replaced under the same name, then: tick alpha=9 beta=110"
+  },
+  "remove": {
+   "status": "works",
+   "evidence": "beta removed, then: tick alpha=9"
+  },
+  "replace_new": {
+   "status": "works",
+   "evidence": "new version dropped as gamma, then: tick alpha=9 gamma=9"
+  },
+  "survive_fail": {
+   "status": "fails",
+   "evidence": "host killed by SIGABRT: load alpha | tick alpha=105 | ready | load fail"
+  },
+  "survive_fault": {
+   "status": "fails",
+   "evidence": "host killed by SIGSEGV: load alpha | tick alpha=105 | ready | load fault"
+  },
+  "overwrite": {
+   "status": "works",
+   "evidence": "cp onto the loaded file, then: tick alpha=9"
+  },
+  "process": {
+   "status": "works",
+   "evidence": "value 105; faulty child: survived child ended by signal 11; value 105"
+  },
+  "memory_freed": {
+   "status": "works",
+   "evidence": "100 load/unload cycles: +16 KB; 900 more: +0 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +128 KB",
+   "held_100_footprint": 131072,
+   "held_100_rss": 3407872,
+   "growth_100": 16384,
+   "growth_next_900": 0,
+   "still_mapped": 0
+  }
+ },
+ "cousins": {
+  "c_export": {
+   "status": "works",
+   "evidence": "C program linked with the plugin source built as a static library: ok a C program got 105"
+  },
+  "library": {
+   "status": "works",
+   "evidence": "shared library linked at build time: ok a C program got 105"
+  },
+  "wasm": {
+   "status": "fails",
+   "evidence": "Apple clang --target=wasm32, on its own: clang: error: unable to execute command: posix_spawn failed: No such file or directory clang: error: linker command failed with exit code 1 (use -v to see invocation)"
+  },
+  "wasm_zigcc": {
+   "status": "works",
+   "evidence": "the same file through zig cc, which brings its own linker: ok node called the 1363 byte module and got 105"
+  }
+ }
+}

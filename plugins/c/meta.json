@@ -1,0 +1,15 @@
+{
+ "name": "C",
+ "ext": ".dylib",
+ "mechanism": "shared library, dlopen",
+ "kind": "native library",
+ "build_step": true,
+ "verdict": "The simplest contract of all, and really unloaded; but a plugin that crashes takes the host with it.",
+ "needs": "Any C compiler for the same processor.",
+ "constraints": [
+  {"topic": "compiler", "text": "No common compiler version needed: the plugin above only shares a C function signature with the host.", "source": "tested"},
+  {"topic": "memory", "text": "dlclose only unloads when the last reference is gone.", "source": "https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/dlclose.3.html"},
+  {"topic": "other", "text": "Nothing checks the function's signature: dlsym returns an untyped address.", "source": "https://pubs.opengroup.org/onlinepubs/9799919799/functions/dlsym.html"}
+ ],
+ "documented": {}
+}
