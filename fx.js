@@ -212,7 +212,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.9.0';
+const SITE_VERSION = '1.10.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -297,8 +297,8 @@ const SITE_VERSION = '1.9.0';
 
 // hover on the charts: the pointed language stands out in every chart of the page, the others fade, and a card follows the pointer
 (() => {
-  const ITEMS = '.col[data-n], .bars .bar, button.bar';
-  const nameOf = (e) => e.dataset.n || e.querySelector('.nm')?.textContent.trim().split(' · ')[0] || e.querySelector('.who')?.lastChild?.textContent.trim();
+  const ITEMS = '.col[data-n], .bars .bar, button.bar, #strip a';
+  const nameOf = (e) => e.dataset.n || (e.closest('#strip') && e.title) || e.querySelector('.nm')?.textContent.trim().split(' · ')[0] || e.querySelector('.who')?.lastChild?.textContent.trim();
   const textOf = (e) => e.querySelector('.val, .v')?.textContent.trim() || '';
   const number = (s) => parseFloat(s.replace(/,/g, ''));
   const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.append(tip);
@@ -306,22 +306,41 @@ const SITE_VERSION = '1.9.0';
   const light = (name) => {
     for (const e of document.querySelectorAll(ITEMS + ', #atbl tbody tr, #tbl tbody tr')) {
       const n = e.matches('tr') ? e.cells[0].textContent.trim().replace(/^.(?=[A-Z])/, (m) => e.querySelector('.ico') ? '' : m) : nameOf(e);
+      if (e.closest('#strip')) { e.classList.toggle('hl', n === name); continue; } // the header strip never fades
       const same = e.matches('tr') ? e.cells[0].textContent.trim().endsWith(name) && (name !== 'C' || !/Objective/.test(e.cells[0].textContent)) : n === name;
       e.classList.toggle('hl', same); e.parentElement.classList.add('has-hl');
     }
   };
-  // the card says where this one stands in the chart pointed at; the home page columns already have their own card
+  // the card: every figure of the language, the one of the pointed chart marked, and where it stands there
+  const make2 = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const card = (item) => {
-    const box = item.parentElement, all = [...box.children].filter((x) => x.matches(ITEMS) && textOf(x)), name = nameOf(item), value = textOf(item);
-    const v = number(value), c = number(textOf(all.find((x) => nameOf(x) === 'C') || item)), sorted = all.map((x) => number(textOf(x))).filter((x) => !Number.isNaN(x)).sort((a, b) => a - b);
-    const lines = [name, value];
-    if (!Number.isNaN(v)) {
-      lines.push('#' + (sorted.indexOf(v) + 1) + ' of ' + sorted.length + ' here (lowest first)');
-      if (name !== 'C' && c > 0 && v > 0) lines.push(v >= c ? (v / c).toFixed(2) + 'x C' : (c / v).toFixed(2) + 'x lower than C');
+    const name = nameOf(item), strip = !!item.closest('#strip'), box = item.parentElement;
+    const known = typeof SPEED !== 'undefined' && SPEED.find((r) => r[0] === name);
+    const size = (typeof SIZE !== 'undefined' && SIZE.find((r) => r[0] === name)) || [];
+    const fmtN = (v, unit) => (v == null ? 'n/a' : v.toLocaleString('en') + unit);
+    const head = make2('div', 'head'), icon = item.querySelector('.ico')?.cloneNode(true), who = make2('div');
+    who.append(make2('b', null, name), make2('span', null, typeof VERSION !== 'undefined' ? VERSION[name] : ''));
+    if (icon) head.append(icon); head.append(who);
+    const parts = [head];
+    if (known) {
+      const ranked = SPEED.filter((r) => !r[4]).map((r) => r[1]).sort((a, b) => a - b), c = SPEED.find((r) => r[0] === 'C');
+      const title = item.closest('section')?.querySelector('h2')?.textContent || '';
+      const dl = make2('dl');
+      for (const [k, v, mark] of [['1 thread', fmtN(known[1], ' s'), /one thread|1 thread/i], ['8 threads', fmtN(known[2], ' s'), /8 threads/i], ['Memory', fmtN(size[3], ' MB'), /memory/i],
+        ['Binary', fmtN(size[2], ' KB'), /big/i], ['Source', fmtN(size[1], ' lines'), /code|lines/i], ['Clean build', fmtN(size[4], ' s'), /build/i]]) {
+        const on = !strip && mark.test(title); dl.append(make2('dt', on ? 'on' : null, k), make2('dd', on ? 'on' : null, v));
+      }
+      parts.push(dl, make2('p', 'rank', '#' + (ranked.indexOf(known[1]) + 1) + ' of ' + ranked.length + ' on speed · ' + (name === 'C' ? 'the reference' : (known[1] / c[1]).toFixed(2) + 'x the time of C')));
+    } else {
+      parts.push(make2('p', 'rank', textOf(item)));
     }
-    if (document.getElementById('vs') && name !== document.getElementById('name')?.textContent) lines.push('click to compare');
-    tip.replaceChildren(...lines.map((t, i) => { const e = document.createElement(i ? 'span' : 'b'); e.textContent = t; return e; }));
-    tip.hidden = false;
+    if (!strip && !item.matches('button.bar') && textOf(item) && box) { // the full ranking also lists unranked rows: its own rank column says it
+      const values = [...box.children].filter((x) => x.matches(ITEMS)).map((x) => number(textOf(x))).filter((x) => !Number.isNaN(x)).sort((a, b) => a - b), v = number(textOf(item));
+      if (!Number.isNaN(v)) parts.push(make2('p', null, '#' + (values.indexOf(v) + 1) + ' of ' + values.length + ' in this chart'));
+    }
+    if (typeof TAGLINE !== 'undefined' && TAGLINE[name]) parts.push(make2('p', 'why', TAGLINE[name][TAGLINE[name].use]));
+    if (document.getElementById('vs') && name !== document.getElementById('name')?.textContent) parts.push(make2('p', 'go', strip ? 'Click to open this page' : 'Click the bar to compare'));
+    tip.style.setProperty('--hc', item.style.getPropertyValue('--hc')); tip.replaceChildren(...parts); tip.hidden = false;
   };
   const place = (x, y) => { tip.style.left = Math.min(x + 16, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.min(y + 16, innerHeight - tip.offsetHeight - 8) + 'px'; };
   const over = (target, x, y) => {
@@ -329,6 +348,8 @@ const SITE_VERSION = '1.9.0';
     if (!item && !row) return clear();
     const name = item ? nameOf(item) : row.cells[0].textContent.trim().replace(/^[BKSM](?=Blood|Kujo|Sweat|MoonBit)/, '');
     light(name);
+    const colour = typeof LOOK !== 'undefined' && LOOK[name]?.[0];
+    if (colour) for (const e of document.querySelectorAll('.hl')) e.style.setProperty('--hc', colour);
     if (item && !item.matches('.col[data-n]')) { card(item); place(x, y); } else tip.hidden = true;
   };
   addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') over(e.target, e.clientX, e.clientY); });

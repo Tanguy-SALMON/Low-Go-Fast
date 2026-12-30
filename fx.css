@@ -158,3 +158,23 @@ html body .brand img { image-rendering: pixelated; }
 :root[data-theme='dark'] body .goo.open .goo-bg i:last-child { background: var(--fx-o); }
 html body .goo label { z-index: 2; }
 :root[data-theme='dark'] body .goo input { background-color: transparent; }
+
+/* hover, readable at a glance; the :hover rules work even without the script */
+html body .bars .bar:hover, html body button.bar:hover { outline: 2px solid var(--hc, var(--ink)); outline-offset: -2px; background: color-mix(in srgb, var(--hc, #FF6700) 18%, var(--inset)); }
+html body .has-hl > .bar.hl { outline-color: var(--hc, var(--ink)); background: color-mix(in srgb, var(--hc, #FF6700) 18%, var(--inset)); }
+html body .has-hl > .bar.hl .fill, html body .bars .bar:hover .fill { background: var(--hc, var(--c, #FF6700)) !important; }
+html body .has-hl > .bar:not(.hl, .ref) { opacity: .45; }
+html body .strip a:hover, html body .strip a.hl { border-color: var(--hc, var(--ink)); background: color-mix(in srgb, var(--hc, #FF6700) 16%, var(--inset)); }
+.tip { width: 250px; white-space: normal; gap: 6px; padding: 11px 12px; border: 2px solid var(--hc, var(--ink)); }
+.tip .head { display: flex; align-items: center; gap: 9px; }
+.tip .head div { display: grid; }
+.tip .head .ico { display: grid; place-items: center; flex: none; width: 28px; height: 28px; background: var(--c); color: #fff; }
+.tip .head .ico img { width: 17px; height: 17px; filter: brightness(0) invert(1); }
+.tip b { font-size: 13px; }
+.tip dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin: 0; }
+.tip dt { color: var(--muted); }
+.tip dd { margin: 0; text-align: right; }
+.tip .on { color: var(--ink); background: color-mix(in srgb, var(--hc, #FF6700) 22%, var(--inset)); }
+.tip p { margin: 0; color: var(--muted); }
+.tip .rank { color: var(--ink); }
+.tip .why { border-top: 1px solid var(--line); padding-top: 6px; color: var(--ink); }

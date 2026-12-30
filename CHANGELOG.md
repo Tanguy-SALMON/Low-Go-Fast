@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.10.0 (30 December 2026)
+
+- Hover is visible: the bar takes the language colour, and a full card shows every figure, also on the header icons.
+
 ## 1.9.0 (30 December 2026)
 
 - Language search: square corners, pixel magnifier, white at night.
