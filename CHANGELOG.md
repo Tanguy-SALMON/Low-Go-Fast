@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.21.0 (30 December 2026)
+
+- Language pages: each names its compiler; hover the line for the build settings, the debug build and the other compilers that exist (C: Apple Clang measured, not GCC, TCC or MSVC).
+
 ## 1.20.3 (30 December 2026)
 
 - Plugins, Go: a plugin removed and put back now works; the host reuses the build it already opened.

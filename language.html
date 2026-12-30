@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/language.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Language by language \u00b7 Go Low Go Fast", "description": "See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.20.3">
+<link rel="stylesheet" href="shell.css?v=1.21.0">
 <style>
 :root { --ember: #FF6700; --amber: #FFB000; --hot: var(--ember); --hot-ink: #C2410C; }
 main { gap: 20px; }
@@ -99,7 +99,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 @media (max-width: 640px) { .strip { flex-wrap: wrap; justify-content: center; } }
 .ico img { display: block; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.20.3">
+<link rel="stylesheet" href="fx.css?v=1.21.0">
 </head>
 <body>
 <div class="top">
@@ -119,7 +119,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
     <div class="who"><span class="ico" id="tile"></span><h2 id="name"></h2></div>
     <p class="pitch" id="pitch"></p>
     <p class="verdict" id="verdict"></p>
-    <p class="chain" id="chain"></p>
+    <p class="chain" id="chain" tabindex="0"></p>
     <div class="filters">
       <label>Compare with <select id="vs" aria-label="Compare with"></select></label>
     </div>
@@ -150,7 +150,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
   </div>
 </main>
 
-<script src="plugins-data.js?v=1.20.3"></script>
+<script src="plugins-data.js?v=1.21.0"></script>
 <script>
 'use strict';
 // name, production build 1 thread, 8 threads, debug build 1 thread (null = not measured); languages with one build repeat it
@@ -218,27 +218,27 @@ const LINKS = {
 };
 // slug for ?l=, source folders [path, what it is], build command of the ranked figure, where it comes from
 const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0', Gleam: 'Gleam 1.19.2 on Erlang/OTP 29.2.1', Elixir: 'Elixir 1.20.5 on Erlang/OTP 29.2.1', OCaml: 'OCaml 5.5.2', MoonBit: 'MoonBit moonc v1.0.0-rc3', TypeScript: 'TypeScript 7.1.2 on Node.js 26.15.1', Python: 'CPython 3.15.3' };
-// who turns the source into machine code: [short answer, how]; checked on the installed toolchains
+// who turns the source into machine code: [short answer, details]; **bold** marks the key terms; checked on the installed toolchains
 const CHAIN = {
-  C: ['Built on LLVM', 'Apple Clang is the C compiler; LLVM writes the machine code.'],
-  'Objective-C': ['Built on LLVM', 'Apple Clang compiles it; LLVM writes the machine code.'],
-  Swift: ['Built on LLVM', 'Its own compiler front end; LLVM writes the machine code.'],
-  Zig: ['Built on LLVM', 'Its own compiler front end; LLVM writes the machine code of release builds.'],
-  Odin: ['Built on LLVM', 'Its own compiler front end; LLVM writes the machine code. No C compiler step.'],
-  Rust: ['Built on LLVM', 'Its own compiler front end; LLVM writes the machine code.'],
-  Blood: ['Built on LLVM', 'Its own compiler writes LLVM code, which Clang builds. It does not use the Rust compiler.'],
-  V: ['Goes through a C compiler', 'Translates to C: Clang builds it with -prod, the bundled TinyCC by default.'],
-  Nim: ['Goes through a C compiler', 'Translates to C, built by Clang.'],
-  MoonBit: ['Goes through a C compiler', 'Its own compiler; the native build writes C, then built by a C compiler.'],
-  Go: ['Own compiler', 'Writes machine code itself: no LLVM, no C compiler.'],
-  Sweat: ['Own compiler', 'Self-hosted, writes machine code itself: no LLVM, no C compiler.'],
-  Lisp: ['Own compiler', 'SBCL writes machine code itself.'],
-  OCaml: ['Own compiler', 'ocamlopt writes the machine code itself (the system assembler finishes it).'],
-  Elixir: ['Runs on a virtual machine', 'Compiled by the Erlang compiler to bytecode; the Erlang VM runs it with its JIT.'],
-  Gleam: ['Runs on a virtual machine', 'Translated to Erlang, then run on the Erlang VM with its JIT.'],
-  TypeScript: ['Runs on a virtual machine', 'Translated to JavaScript; Node.js runs it with the V8 JIT.'],
-  Python: ['Interpreted', 'CPython runs its own bytecode: no machine code is built for your program.'],
-  Kujo: ['Interpreted', 'Its own bytecode VM, written in Rust; a Cranelift JIT exists and was not used in the ranked run.'],
+  C: ["Several compilers exist; here Apple Clang, built on LLVM", ["**Used here:** Apple Clang 21 with **-O3**; LLVM writes the machine code.", "**Debug:** same compiler with **-O0**.", "**GCC:** the other big compiler, with its own back end, not LLVM. On macOS the command gcc is in fact Apple Clang.", "**TCC (Tiny C Compiler):** compiles very fast, writes slower code. **MSVC** is the usual one on Windows.", "**Not measured:** GCC, TCC and MSVC. The C figure is Clang's, not \"C\" in general."]],
+  'Objective-C': ["Apple Clang, built on LLVM", ["**Used here:** Apple Clang 21 with **-O3** and **ARC** (memory freed automatically by reference counting).", "**Debug:** same compiler with **-O0**.", "**Other:** GCC also reads Objective-C, with far fewer features. Not measured."]],
+  Swift: ["swiftc, built on LLVM", ["**Used here:** Swift 6.4.2, **release** build: **-O**, whole module optimised together.", "**Safety checks:** array bounds and integer overflow stay on; **-Ounchecked** would remove them.", "**Debug:** **-Onone**, no optimisation."]],
+  Zig: ["zig, its own front end, LLVM for this build", ["**Used here:** Zig 0.17.1, **ReleaseSafe**: optimised, safety checks on.", "**Other modes:** **Debug**, **ReleaseFast** (checks off), **ReleaseSmall** (small binary).", "**Back ends:** LLVM for release builds; Zig also has its own back ends, used mainly for quick debug builds on x86_64."]],
+  Odin: ["odin, its own front end, built on LLVM", ["**Used here:** **-o:speed**, array bounds checks on.", "**Debug:** **-o:none**. With no option Odin uses **-o:minimal**, far slower here.", "**Faster, not ranked:** -o:aggressive, -no-bounds-check."]],
+  Rust: ["rustc, built on LLVM", ["**Tools:** **rustc** is the compiler; **Cargo** is the build tool that calls it.", "**Production:** cargo build **--release**: **opt-level 3** (strongest optimisation).", "**Safety in release:** array bounds checks stay on; **integer overflow checks are off** (Cargo's default).", "**Debug:** cargo build: **opt-level 0**, overflow checks on, **incremental** (only changed parts are rebuilt).", "**Other back ends:** Cranelift (faster builds, nightly only) and GCC (in development). Not measured."]],
+  Blood: ["Its own compiler, then LLVM through Clang", ["**Used here:** blood build **--opt 3**.", "**Debug:** **--dev**.", "**Chain:** the Blood compiler writes LLVM code and Clang builds it; the Rust compiler is not used."]],
+  V: ["Two C compilers: TCC by default, Clang with -prod", ["**Chain:** V translates your program to **C**, then a C compiler builds it.", "**Default (debug view):** the bundled **TCC**: very fast to build, much slower program.", "**Production (-prod):** Apple **Clang**, **-O3** and **-flto** (link-time optimisation), **-fwrapv** (integer overflow wraps around).", "**Safety:** array bounds checks stay on in both."]],
+  Nim: ["Translates to C, built by Clang here", ["**Used here:** **-d:release**, Clang at **-O3**, bounds and overflow checks on.", "**Memory:** **ORC** (reference counting with a cycle collector).", "**Debug:** no -d:release.", "**Other:** Nim can use GCC or MSVC, and can produce C++ or JavaScript. Not measured."]],
+  MoonBit: ["Its own compiler writes C, built by the system C compiler", ["**Used here:** moon build **--target native --release**; the C is built with **-O2**.", "**Debug:** **--debug**.", "**Other targets:** WebAssembly and JavaScript. Not measured."]],
+  Go: ["gc, its own compiler: no LLVM, no C compiler", ["**Used here:** Go 1.23.6, plain go build: optimisation is **on by default**, there are no levels.", "**Debug:** **-gcflags=all=-N -l** (optimisation and inlining off).", "**Other compilers:** **gccgo** and **TinyGo** (small targets). Not measured."]],
+  Sweat: ["Its own self-hosted compiler", ["**Used here:** Sweat 1.2.4, **--release**.", "**One level:** the default build already optimises, so there is no separate debug figure."]],
+  Lisp: ["SBCL, one of several Common Lisp compilers", ["**Used here:** SBCL 2.6.11, **(speed 3) (safety 1)**: fast code, checks kept.", "**Debug view:** no optimisation settings.", "**Other Lisps:** **CCL**, **ECL** (through C), **ABCL** (on Java), **LispWorks**. Not measured."]],
+  OCaml: ["ocamlopt, its own native compiler", ["**Used here:** dune build **--profile release**, without **flambda** (the optional stronger optimiser).", "**Debug view:** dune default profile (dev).", "**Other:** **ocamlc** builds bytecode instead of machine code. Not measured."]],
+  Elixir: ["Erlang compiler, run by the Erlang virtual machine", ["**Used here:** a **prod release** on Erlang/OTP 29.", "**JIT:** the VM turns bytecode into machine code when the module loads.", "**No levels:** there is no separate debug figure."]],
+  Gleam: ["Translated to Erlang, run by the Erlang virtual machine", ["**Used here:** gleam export **erlang-shipment**.", "**JIT:** the VM turns bytecode into machine code when the module loads.", "**Other target:** JavaScript. Not measured."]],
+  TypeScript: ["tsc translates, the V8 engine of Node.js runs", ["**Translate:** tsc 7 turns TypeScript into **JavaScript**; it does not make it faster.", "**Run:** Node.js 26; **V8** compiles the busy parts to machine code while the program runs.", "**Other runtimes:** Bun, Deno. Not measured."]],
+  Python: ["CPython, an interpreter; other Pythons exist", ["**Used here:** CPython 3.15.3 with the **GIL** (one thread runs Python at a time), no compile step for your code.", "**Faster ways:** **mypyc** or **Cython** (compile to C), **PyPy** (JIT), free-threaded CPython (no GIL).", "**Not ranked:** none of these is in the published figure."]],
+  Kujo: ["Its own virtual machine, written in Rust", ["**Used here:** Kujo 1.11.0, kujo run with no flags: **bytecode** is interpreted.", "**JIT:** a **Cranelift** JIT exists (--jit), not used in the ranked run."]],
 };
 const INFO = {
   C: ['c', [['c', '']], 'make light OPT_light=-O3', 'Apple clang 21.0.0: -O3 -std=c17 -ffp-contract=off -pthread, plus warning flags (see the Makefile).'],
@@ -342,7 +342,14 @@ function draw() {
   else if (Math.abs(x / c - 1) < 0.02) verdict.append('It is level with C.');
   else verdict.append('It ', big(x < c ? 'is ' + fmt(c / x) + ' times faster than C' : 'takes ' + fmt(x / c) + ' times as long as C'), '.');
   if (vs) verdict.append(' ' + ratio(sp, me, vs));
-  document.getElementById('chain').replaceChildren(el('b', null, CHAIN[me][0]), el('span', null, CHAIN[me][1]));
+  const more = document.getElementById('chainmore') || document.body.appendChild(Object.assign(el('ul', 'chainmore'), { id: 'chainmore' }));
+  more.replaceChildren();
+  more.append(...CHAIN[me][1].map((t) => { const li = el('li'); li.append(...t.split('**').map((p, i) => i % 2 ? el('b', null, p) : p)); return li; }));
+  document.getElementById('chain').replaceChildren(el('b', null, CHAIN[me][0]), el('span', null, 'details ▾'));
+  const line = document.getElementById('chain');
+  window.onscroll = () => more.classList.remove('open');
+  line.onpointerenter = line.onfocus = () => { const r = line.getBoundingClientRect(); more.style.top = r.bottom + 'px'; more.style.left = Math.max(8, Math.min(r.left, innerWidth - 528)) + 'px'; more.classList.add('open'); };
+  line.onpointerleave = line.onblur = () => more.classList.remove('open');
 
   document.getElementById('links').replaceChildren(...LINKS[me].map(([what, url]) => {
     const a = el('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; const arrow = el('i', null, '↗'); arrow.setAttribute('aria-hidden', 'true'); a.append(el('b', null, what), el('span', null, new URL(url).hostname), arrow);
@@ -400,6 +407,6 @@ document.getElementById('pick').addEventListener('change', (e) => go(e.target.va
 document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
 draw();
 </script>
-<script src="fx.js?v=1.20.3"></script>
+<script src="fx.js?v=1.21.0"></script>
 </body>
 </html>
