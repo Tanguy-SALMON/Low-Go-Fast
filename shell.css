@@ -188,32 +188,21 @@ main { max-width: 1440px; margin-inline: auto; }
 @media (min-width: 3200px) { main, .top { zoom: 1.7; } }
 @media (max-width: 640px) { .seg { flex-wrap: wrap; max-width: 100%; height: auto; } }
 
-/* Column finish, after ChromaFlow: a three-hue gradient, fine grain and ribbed glass, all in CSS */
-body .col .stick, body .mini button, body .lb .track i {
+/* Bar and icon finish: a three-hue gradient after ChromaFlow, with a rim that follows the same gradient a step darker */
+body .col .stick, body .mini button, body .lb .track i, body .ico, body .bar .fill, body .keys i {
+  --dir: to bottom; --d: .09; /* how much darker the rim is */
   --hi: oklch(from var(--c) calc(l + .09) calc(c * 1.08) calc(h + 30)); --lo: oklch(from var(--c) calc(l - .16) calc(c * 1.05) calc(h - 34));
-  background-color: var(--c);
-  background-image:
-    linear-gradient(to bottom, var(--hi), var(--c) 52%, var(--lo));
-  background-blend-mode: normal;
+  border: 1px solid transparent; box-shadow: none;
+  background:
+    linear-gradient(var(--dir), var(--hi), var(--c) 52%, var(--lo)) padding-box,
+    linear-gradient(var(--dir), oklch(from var(--hi) calc(l - var(--d)) c h), oklch(from var(--c) calc(l - var(--d)) c h) 52%, oklch(from var(--lo) calc(l - var(--d)) c h)) border-box;
+  background-origin: border-box;
 }
-body .col .stick { box-shadow: none; }
-body .col.alt .stick { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.4) 0 3px, transparent 3px 8px), linear-gradient(to bottom, var(--hi), var(--c) 52%, var(--lo)); background-blend-mode: normal; }
-body .lb .track i { background-image: linear-gradient(to right, var(--lo), var(--c) 55%, var(--hi)); background-blend-mode: normal; }
-body .col:hover .stick, body .col:focus-visible .stick { box-shadow: none; filter: saturate(1.15) brightness(1.05); }
+body .ico, body .bar .fill, body .keys i { --dir: 135deg; }
+body .mini button, body .lb .track i { --dir: to right; }
+body .col.alt .stick { background: repeating-linear-gradient(135deg, rgba(255,255,255,.4) 0 3px, transparent 3px 8px) padding-box, linear-gradient(to bottom, var(--hi), var(--c) 52%, var(--lo)) border-box; }
+body .col:hover .stick, body .col:focus-visible .stick { filter: saturate(1.15) brightness(1.05); }
 body .col[aria-pressed='true'] .stick { box-shadow: 0 0 0 3px var(--ink); }
 body .col.v:not([aria-pressed='true']) .stick { box-shadow: 0 0 0 2px #FF6700; }
-
-/* Even rim, lighter than the fill: the same all around, so columns do not look pinched or swollen */
-body .col .stick::before { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid color-mix(in oklch, var(--c) 68%, #000); pointer-events: none; }
-
-/* The same gradients on language icons and horizontal bars */
-body .ico, body .bar .fill, body .keys i {
-  --hi: oklch(from var(--c) calc(l + .09) calc(c * 1.08) calc(h + 30)); --lo: oklch(from var(--c) calc(l - .16) calc(c * 1.05) calc(h - 34));
-  background-color: var(--c);
-  background-image: linear-gradient(135deg, var(--hi), var(--c) 52%, var(--lo));
-  background-blend-mode: normal;
-}
-body .ico { box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--c) 68%, #000); }
-body .bar .fill { box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--c) 68%, #000); }
-body .lb, body #tip .lb .ico { filter: none; }
+body .lb { filter: none; }
 body .ico img { filter: brightness(0) invert(1); }
