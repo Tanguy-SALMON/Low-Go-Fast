@@ -4,7 +4,7 @@
 
 **[Visit the page](https://tanguy-salmon.github.io/Low-Go-Fast/)**
 
-One compute-heavy strategy backtest, written from scratch in twelve languages from the same specification, to compare speed,
+One compute-heavy strategy backtest, written from scratch in thirteen languages from the same specification, to compare speed,
 memory, build time and code size. Every implementation must produce a results file byte-identical to `expected/`.
 
 Results: [RESULTS.md](RESULTS.md), or open `index.html` in a browser. Rules of the calculation: [SPEC.md](SPEC.md).
@@ -20,6 +20,7 @@ Separate experiment: [rust-tips/](rust-tips/README.md) measures four Rust build 
 | `data/` | checksums of the candles of 7 crypto pairs (453,386 one-minute bars); the candle files themselves are not in git |
 | `expected/` | the expected results files, for `step` 1 (16,128 units) and `step` 16 (1,008 units) |
 | `v/ go/ rust/ c/ objc/ swift/ zig/ nim/ lisp/ blood/` | the implementations, each with its own README, sources and tests |
+| `odin/` | the Odin implementation, added after the first run |
 | `v2/` | V again, with no custom parameters (see `REPORT.md`, "V redo") |
 | `sweat/` | the Sweat implementation, added after the first run |
 | `kujo/` | the Kujo implementation |

@@ -1,6 +1,6 @@
 # Results
 
-One trading backtest ([SPEC.md](SPEC.md)), written in 12 languages, run on the same Apple M1.
+One trading backtest ([SPEC.md](SPEC.md)), written in 13 languages, run on the same Apple M1.
 **Lower is faster.** Every program produced exactly the expected output.
 All the detail (every measurement, commands, machines, caveats) is in [RESULTS-DETAILS.md](RESULTS-DETAILS.md).
 
@@ -10,8 +10,8 @@ All the detail (every measurement, commands, machines, caveats) is in [RESULTS-D
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Is V fast enough? | **Yes.** 4.69 s, 31% behind the fastest, in the same group as Rust, Blood and Lisp; 1.7x faster than Go. | ranking below |
-| Would another language be much faster? | **Not much.** The best (Swift, C, Zig) save about 1.1 s out of 4.7 s; optimised Rust saves 1.2 s. | ranking, settings |
+| Is V fast enough? | **Yes.** 4.69 s, 33% behind the fastest, in the same group as Rust, Blood and Lisp; 1.7x faster than Go. | ranking below |
+| Would another language be much faster? | **Not much.** The best (Odin, Swift, Zig) save about 1.2 s out of 4.7 s; optimised Rust saves 1.2 s. | ranking, settings |
 | Is the released V safe to use? | **Not for speed.** V 0.5.3 `-prod` is 3.7x slower (17.40 s) because of a compiler bug; fixed on master only. | [V-ISSUES.md](V-ISSUES.md) |
 | Is V's output trustworthy? | **Mostly, with known traps.** 6 bugs found; the worst silently reads wrong memory when a struct has a one-letter name (`T`, `S`). | [V-ISSUES.md](V-ISSUES.md) |
 | Is V pleasant to write? | **Yes.** 901 lines, among the shortest (Swift 799, Nim 742; Rust 1,112, C 1,391). | size table |
@@ -28,33 +28,34 @@ Seconds to compute 1,008 strategy tests, with the normal optimised build of each
 
 | Rank | Language | 1 thread | 8 threads | vs fastest |
 |---|---|---|---|---|
-| 1 | Swift | 3.59 | 0.69 | 1.00x |
-| 2 | Objective-C | 3.65 | 0.68 | 1.02x |
-| 2 | Zig | 3.65 | 0.69 | 1.02x |
-| 4 | C | 3.79 | 0.72 | 1.06x |
-| 5 | Rust | 4.01 | 0.77 | 1.12x |
-| – | Rust · tuned ¹ | 3.48 | 0.67 | 0.97x |
-| 6 | Blood | 4.46 | 0.86 | 1.24x |
-| 7 | Lisp | 4.54 | 0.86 | 1.27x |
-| 8 | V | 4.69 | 0.88 | 1.31x |
-| 9 | Nim | 6.23 | 1.18 | 1.74x |
-| 10 | Go | 7.93 | 1.36 | 2.21x |
-| 11 | Sweat | 24.71 | 4.67 | 6.89x |
-| 12 | Kujo | 3399 | 899 | 948x |
+| 1 | Odin | 3.53 | 0.66 | 1.00x |
+| 2 | Swift | 3.59 | 0.69 | 1.01x |
+| 3 | Objective-C | 3.65 | 0.68 | 1.03x |
+| 3 | Zig | 3.65 | 0.69 | 1.03x |
+| 5 | C | 3.79 | 0.72 | 1.07x |
+| 6 | Rust | 4.01 | 0.77 | 1.14x |
+| – | Rust · tuned ¹ | 3.48 | 0.67 | 0.98x |
+| 7 | Blood | 4.46 | 0.86 | 1.26x |
+| 8 | Lisp | 4.54 | 0.86 | 1.28x |
+| 9 | V | 4.69 | 0.88 | 1.33x |
+| 10 | Nim | 6.23 | 1.18 | 1.76x |
+| 11 | Go | 7.93 | 1.36 | 2.24x |
+| 12 | Sweat | 24.71 | 4.67 | 6.99x |
+| 13 | Kujo | 3399 | 899 | 962x |
 
-¹ The same Rust code built with the blog's settings (opt-level 3, incremental profile), from another session, so not ranked. Plain Rust stays at rank 5.
+¹ The same Rust code built with the blog's settings (opt-level 3, incremental profile), from another session, so not ranked. Plain Rust stays at rank 6.
 
 ## What to take away
 
-- **Places 1 to 4 are a tie.** Swift, Objective-C, Zig and C are within 6% of each other; small build differences could explain that gap.
-- **Rust, Blood, Lisp and V follow closely**, 12% to 31% behind.
-- **Nim and Go are about 2x slower**; Sweat about 7x; Kujo, an interpreter, about 950x.
+- **Places 1 to 4 are a tie.** Odin, Swift, Objective-C and Zig are within 3% of each other; Odin was measured in a later session, so its first place is not a real lead.
+- **C, Rust, Blood, Lisp and V follow closely**, 7% to 33% behind.
+- **Nim and Go are about 2x slower**; Sweat about 7x; Kujo, an interpreter, about 960x.
 - **The build setting matters as much as the language** for some: see the next section.
 - **Using all 8 cores gives about 5x**, for every compiled language (the M1 has 4 fast and 4 slow cores).
 
 ## Other build settings
 
-Tried on 28 December 2026, same source code. Not ranked: the other languages did not get the same chance.
+Tried on 28 to 30 December 2026, same source code. Not ranked: the other languages did not get the same chance.
 
 | Language | Setting | 1 thread | Change | Worth it? |
 |---|---|---|---|---|
@@ -63,6 +64,9 @@ Tried on 28 December 2026, same source code. Not ranked: the other languages did
 | Swift | exclusivity off, cross-module, LTO | 3.52 to 3.58 | none, or slower | no |
 | Go | no bounds checks, Go 1.26, PGO | 7.74 to 7.79 | under 1% | no |
 | Sweat | `--fast-math` | 24.38 | about 1% | no |
+| Odin | `-o:minimal`, its default, instead of `-o:speed` | 32.16 | 9x slower | no: always build with `-o:speed` |
+| Odin | `-o:aggressive` | 3.49 | 1% faster | no real gain |
+| Odin | `-o:aggressive -no-bounds-check` | 3.40 | 4% faster | no: removes safety checks |
 | Kujo | code merged into one file | 922 | **3.7x faster** | yes, still last |
 
 Rust's incremental setting does not change run speed, but cuts a rebuild after a one-line change from 0.86 s to 0.31 s
@@ -102,14 +106,15 @@ Optimised build. Build time is a clean build on a busy Mac, so only a rough guid
 | Nim | 742 | 178 | 46 | 0.72 |
 | Go | 896 | 2439 | 28 | 1.47 |
 | Kujo | n/a | n/a | 886 | n/a |
+| Odin | 598 | 406 | 28 | 2.21 |
 
 ¹ From V's first, custom build. Sweat was not measured here.
 
 ## Is it fair?
 
 - **Same work everywhere.** The code of all languages was compared side by side; none caches results or uses fast-math.
-- **Optimisation levels differ.** Swift, Zig, Go and V use their full optimiser; C, Objective-C, Rust, Nim, Blood and Lisp a light one.
+- **Optimisation levels differ.** Odin, Swift, Zig, Go and V use their full optimiser; C, Objective-C, Rust, Nim, Blood and Lisp a light one.
 - **Safety checks differ.** C and Objective-C do not check array bounds; the others do.
-- **Separate sessions.** Results come from runs between 24 and 28 December 2026, each with a C control. Raw figures: `results.json`.
+- **Separate sessions.** Results come from runs between 24 and 30 December 2026, each with a C control. Raw figures: `results.json`.
 
 The full list of differences and caveats is in [RESULTS-DETAILS.md](RESULTS-DETAILS.md#is-the-comparison-fair).

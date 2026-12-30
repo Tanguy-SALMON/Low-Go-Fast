@@ -203,3 +203,20 @@ one by one. No fast-math and no hidden optimisation flag was found. The differen
 - Earlier timings in the implementation reports, made on a busy Mac, are not comparable and are not used.
 
 Raw rows and logs: `out/bench/` (`runs.tsv`, `builds.tsv`, `builds-warm.tsv`, `run-machine.txt`, `build-machine.txt`, `clean-check.log`).
+
+## Odin (added 30 December 2026)
+
+Odin `dev-2026-12a`, code in `odin/`. Apple M1, step 16, medians of 3 runs, all outputs identical to `expected/`, C `light` control in the same session
+3.878 s / 0.733 s (3.787 to 3.967 s at 1 thread; 3.790 s in the first run). The ranked build is `-o:speed`, Odin's release level; its default `-o:minimal`
+is shown only here because it optimises very little.
+
+| Build | 1 thread | 8 threads |
+|---|---|---|
+| `-o:speed` (ranked) | 3.534 | 0.660 |
+| `-o:aggressive` | 3.486 | 0.666 |
+| `-o:aggressive -microarch:apple-m1` | 3.521 | 0.661 |
+| `-o:aggressive -no-bounds-check` | 3.403 | 0.639 |
+| `-o:minimal` (default) | 32.155 | 6.330 |
+
+`-lto:thin` did not link (it needs `lld`, not installed). No fused multiply-add in any build. Binary 406 KB, peak memory 28 MB at 1 thread, clean build
+2.21 s on the build Mac (load about 4). 598 source lines, 107 test lines. `bench.sh` does not build Odin yet.
