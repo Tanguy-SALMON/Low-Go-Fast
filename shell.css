@@ -206,3 +206,10 @@ body .col[aria-pressed='true'] .stick { box-shadow: 0 0 0 3px var(--ink); }
 body .col.v:not([aria-pressed='true']) .stick { box-shadow: 0 0 0 2px #FF6700; }
 body .lb { filter: none; }
 body .ico img { filter: brightness(0) invert(1); }
+
+/* Flat: no shadows anywhere; grey cards on white do the separating */
+:root { --panel: #EBEBEF; }
+body .card:not(.hero), body .card.kpi, body .card.kpi:hover { background: var(--panel); box-shadow: none; transform: none; }
+body .hero, body .seg, body .seg button, body .seg button[aria-pressed='true'], body .bar .track, body .bar:hover .track, body .bar.v .track, body .bar.v:hover .track, body .btn, body .tablewrap { box-shadow: none; }
+body .col .val { background: var(--panel); }
+body .col .stick { filter: none; }
