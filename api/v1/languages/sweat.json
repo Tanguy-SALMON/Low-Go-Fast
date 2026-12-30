@@ -10,7 +10,7 @@
   "name": "Sweat",
   "slug": "sweat",
   "version": "Sweat 1.2.4",
-  "tagline": "Its agent finished in 6.6 minutes with a single compiler error.",
+  "tagline": "Its agent finished in 6.6 minutes, with a single compiler error on the way.",
   "speed": {
     "rank_1_thread": 15,
     "of": 19,

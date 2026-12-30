@@ -10,7 +10,7 @@
   "name": "Zig",
   "slug": "zig",
   "version": "Zig 0.17.1",
-  "tagline": "3.65 s, within 8% of the fastest, with safety checks kept on.",
+  "tagline": "3.65 s, within 8% of the fastest, with all of its safety checks kept on.",
   "speed": {
     "rank_1_thread": 6,
     "of": 19,

@@ -10,7 +10,7 @@
   "name": "Python",
   "slug": "python",
   "version": "CPython 3.15.3",
-  "tagline": "The shortest program of 19 (482 lines) and the fewest output tokens of any agent measured (16,988).",
+  "tagline": "The shortest program of 19 (482 lines) and the fewest output tokens of any agent (16,988).",
   "speed": {
     "rank_1_thread": 18,
     "of": 19,

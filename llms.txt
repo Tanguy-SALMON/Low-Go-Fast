@@ -4,25 +4,25 @@
 
 ## Ranking (compute seconds, 1 thread / 8 threads)
 
-1. [Objective-C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/objc.html): 3.371 s / 0.623 s. Fastest of 19 here (3.37 s), with a 77 KB binary.
-2. [Odin](https://tanguy-salmon.github.io/Low-Go-Fast/lang/odin.html): 3.534 s / 0.66 s. 3.53 s, second of 19 and within 5% of the fastest.
-3. [Rust](https://tanguy-salmon.github.io/Low-Go-Fast/lang/rust.html): 3.544 s / 0.671 s. Five tool calls, the fewest of any agent, and zero compiler errors.
-4. [Swift](https://tanguy-salmon.github.io/Low-Go-Fast/lang/swift.html): 3.585 s / 0.69 s. Fourth of 19 (3.59 s) with safety checks on, in 799 lines.
+1. [Objective-C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/objc.html): 3.371 s / 0.623 s. Fastest of 19 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.
+2. [Odin](https://tanguy-salmon.github.io/Low-Go-Fast/lang/odin.html): 3.534 s / 0.66 s. 3.53 s, second of 19 and within 5% of the fastest, in only 598 lines of code.
+3. [Rust](https://tanguy-salmon.github.io/Low-Go-Fast/lang/rust.html): 3.544 s / 0.671 s. Five tool calls, the fewest of any agent, zero compiler errors, and 3.54 s in release.
+4. [Swift](https://tanguy-salmon.github.io/Low-Go-Fast/lang/swift.html): 3.585 s / 0.69 s. Fourth of 19 (3.59 s) with its safety checks on, in only 799 lines.
 5. [C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/c.html): 3.617 s / 0.678 s. The reference everyone is measured against: 3.62 s, a 51 KB binary and zero compiler errors from its agent.
-6. [Zig](https://tanguy-salmon.github.io/Low-Go-Fast/lang/zig.html): 3.645 s / 0.69 s. 3.65 s, within 8% of the fastest, with safety checks kept on.
-7. [MoonBit](https://tanguy-salmon.github.io/Low-Go-Fast/lang/moonbit.html): 4.089 s / 0.803 s. Native speed from a young language: 4.09 s, about 1.13x C.
-8. [Blood](https://tanguy-salmon.github.io/Low-Go-Fast/lang/blood.html): 4.11 s / 0.773 s. A checker that argues before the code runs: 12+ errors stopped at compile time, and the output was right as soon as it built.
-9. [Nim](https://tanguy-salmon.github.io/Low-Go-Fast/lang/nim.html): 4.423 s / 0.823 s. 742 lines, the shortest program of the first run.
+6. [Zig](https://tanguy-salmon.github.io/Low-Go-Fast/lang/zig.html): 3.645 s / 0.69 s. 3.65 s, within 8% of the fastest, with all of its safety checks kept on.
+7. [MoonBit](https://tanguy-salmon.github.io/Low-Go-Fast/lang/moonbit.html): 4.089 s / 0.803 s. Native speed from a young language: 4.09 s, about 1.13x the time of C.
+8. [Blood](https://tanguy-salmon.github.io/Low-Go-Fast/lang/blood.html): 4.11 s / 0.773 s. A strict checker: 12+ errors stopped at compile time, then the output was right at once.
+9. [Nim](https://tanguy-salmon.github.io/Low-Go-Fast/lang/nim.html): 4.423 s / 0.823 s. 742 lines, the shortest program of the first run, at 4.42 s with bounds checks on.
 10. [Lisp](https://tanguy-salmon.github.io/Low-Go-Fast/lang/lisp.html): 4.542 s / 0.862 s. Fast even without optimisation: 6.48 s, the best unoptimised build by far.
 11. [V](https://tanguy-salmon.github.io/Low-Go-Fast/lang/v.html): 4.691 s / 0.88 s. C-like speed (4.69 s on V master) in 901 lines, with zero compiler errors from its agent.
 12. [Go](https://tanguy-salmon.github.io/Low-Go-Fast/lang/go.html): 7.927 s / 1.36 s. Fewest output tokens of the first run (26,748) and zero compiler errors.
 13. [OCaml](https://tanguy-salmon.github.io/Low-Go-Fast/lang/ocaml.html): 10.001 s / 1.796 s. 545 lines, the second shortest of 19, and the right output on the 3rd try.
 14. [TypeScript](https://tanguy-salmon.github.io/Low-Go-Fast/lang/typescript.html): 10.549 s / 2.06 s. The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.
-15. [Sweat](https://tanguy-salmon.github.io/Low-Go-Fast/lang/sweat.html): 24.71 s / 4.67 s. Its agent finished in 6.6 minutes with a single compiler error.
+15. [Sweat](https://tanguy-salmon.github.io/Low-Go-Fast/lang/sweat.html): 24.71 s / 4.67 s. Its agent finished in 6.6 minutes, with a single compiler error on the way.
 16. [Elixir](https://tanguy-salmon.github.io/Low-Go-Fast/lang/elixir.html): 66.734 s / 16.586 s. Zero failed attempts: its agent built, tested and matched the output without a single error.
 17. [Gleam](https://tanguy-salmon.github.io/Low-Go-Fast/lang/gleam.html): 86.94 s / 19.953 s. Its type checker flagged 4 mistakes, and no run ever produced a wrong result.
-18. [Python](https://tanguy-salmon.github.io/Low-Go-Fast/lang/python.html): 185.942 s / 186.568 s. The shortest program of 19 (482 lines) and the fewest output tokens of any agent measured (16,988).
-19. [Kujo](https://tanguy-salmon.github.io/Low-Go-Fast/lang/kujo.html): 3399.06 s / 899.39 s. No build step at all: the agent writes, then runs.
+18. [Python](https://tanguy-salmon.github.io/Low-Go-Fast/lang/python.html): 185.942 s / 186.568 s. The shortest program of 19 (482 lines) and the fewest output tokens of any agent (16,988).
+19. [Kujo](https://tanguy-salmon.github.io/Low-Go-Fast/lang/kujo.html): 3399.06 s / 899.39 s. No build step at all: the agent writes, then runs. The price: about 940x the time of C.
 
 ## Read with care
 

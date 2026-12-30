@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.22.1 (30 December 2026)
+
+- Language pages: every one-sentence description now takes two balanced lines.
+
 ## 1.22.0 (30 December 2026)
 
 - Charts: a click keeps a language's coloured border in every chart; click it again (or Escape) to remove it. On the columns, the second click opens the language page.

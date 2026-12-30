@@ -10,7 +10,7 @@
   "name": "Nim",
   "slug": "nim",
   "version": "Nim 2.4.4",
-  "tagline": "742 lines, the shortest program of the first run.",
+  "tagline": "742 lines, the shortest program of the first run, at 4.42 s with bounds checks on.",
   "speed": {
     "rank_1_thread": 9,
     "of": 19,

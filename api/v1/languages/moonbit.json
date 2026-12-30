@@ -10,7 +10,7 @@
   "name": "MoonBit",
   "slug": "moonbit",
   "version": "MoonBit moonc v1.0.0-rc3",
-  "tagline": "Native speed from a young language: 4.09 s, about 1.13x C.",
+  "tagline": "Native speed from a young language: 4.09 s, about 1.13x the time of C.",
   "speed": {
     "rank_1_thread": 7,
     "of": 19,

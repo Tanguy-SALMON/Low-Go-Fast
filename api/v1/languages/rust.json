@@ -10,7 +10,7 @@
   "name": "Rust",
   "slug": "rust",
   "version": "Rust 1.101.0",
-  "tagline": "Five tool calls, the fewest of any agent, and zero compiler errors.",
+  "tagline": "Five tool calls, the fewest of any agent, zero compiler errors, and 3.54 s in release.",
   "speed": {
     "rank_1_thread": 3,
     "of": 19,

@@ -9,7 +9,7 @@ La source de chaque chiffre est indiquée sous les formules. La page de chaque l
 
 ## Blood
 
-- **A.** A checker that argues before the code runs: 12+ errors stopped at compile time, and the output was right as soon as it built.
+- **A.** A strict checker: 12+ errors stopped at compile time, then the output was right at once.
 - **B.** Within 1.26x of the fastest here, with safety checks on.
 - **C.** When the agent wants vectors, it can write them: the std.simd redo ran in 1.19 s (not ranked).
 
@@ -17,7 +17,7 @@ Sources : REPORT.md (Blood : 12+ erreurs, 1re sortie identique au même essai qu
 
 ## C
 
-- **A.** The reference everyone is measured against: 3.79 s, a 37 KB binary and zero compiler errors from its agent.
+- **A.** The reference everyone is measured against: 3.62 s, a 51 KB binary and zero compiler errors from its agent.
 - **B.** Done in 7.1 minutes, the quickest agent of the first run.
 - **C.** Most lines of the first run (1,391) and no bounds checks: fast, if the tests are good.
 
@@ -49,7 +49,7 @@ Sources : REPORT.md (26 748 jetons, le moins du premier passage ; 0 erreur ; sor
 
 ## Kujo
 
-- **A.** No build step at all: the agent writes, then runs.
+- **A.** No build step at all: the agent writes, then runs. The price: about 940x the time of C.
 - **B.** The whole backtest in 691 lines, fewer than C, Go or Rust.
 - **C.** A bytecode VM, about 900x C here: keep it away from heavy loops.
 
@@ -65,7 +65,7 @@ Sources : RESULTS.md (sans optimisation 6,48 s, la meilleure ; 4,54 / 3,53 = 1,2
 
 ## MoonBit
 
-- **A.** Native speed from a young language: 4.09 s, 1.07x the C control of its session.
+- **A.** Native speed from a young language: 4.09 s, about 1.13x the time of C.
 - **B.** A strict, talkative compiler (26 errors, 51 warnings), and no run ever gave a wrong result.
 - **C.** Single-threaded at heart: its library has no threads, so its agent wrote them in C.
 
@@ -73,7 +73,7 @@ Sources : RESULTS.md (4,09 s ; contrôle C 3,84 s ; 4,09 / 3,84 = 1,07 ; threads
 
 ## Nim
 
-- **A.** 742 lines, the shortest program of the first run.
+- **A.** 742 lines, the shortest program of the first run, at 4.42 s with bounds checks on.
 - **B.** One mistake, reported 3 times, then the right output on the 4th try.
 - **C.** Builds in 0.72 s and runs at 1.6x C with bounds checks on.
 
@@ -81,7 +81,7 @@ Sources : RESULTS.md (742 lignes, le plus court des dix du premier passage ; bui
 
 ## Objective-C
 
-- **A.** C speed (3.65 s) with a 77 KB binary.
+- **A.** Fastest of 19 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.
 - **B.** Its agent chose warnings as errors: 18+ errors, all in test code, none in the program.
 - **C.** Right output on the 2nd try, in 9.4 minutes.
 
@@ -97,7 +97,7 @@ Sources : RESULTS.md (545 lignes, après Python 482 ; build 0,54 s ; 10,00 / 3,8
 
 ## Odin
 
-- **A.** Fastest of 19 here (3.53 s), inside a 3% tie at the top.
+- **A.** 3.53 s, second of 19 and within 5% of the fastest, in only 598 lines of code.
 - **B.** 598 lines, the third shortest of 19.
 - **C.** Remember one flag: -o:speed, or the default build is 9x slower.
 
@@ -105,7 +105,7 @@ Sources : RESULTS.md (3,53 s, 1er ; les quatre premiers à 3 % près ; 598 ligne
 
 ## Python
 
-- **A.** The shortest program of 19 (482 lines) and the fewest output tokens of any agent measured (16,988).
+- **A.** The shortest program of 19 (482 lines) and the fewest output tokens of any agent (16,988).
 - **B.** Right output on the first try, with no compiler error and no test failure.
 - **C.** Prototype here, then port: about 48x C, and 8 threads do not help under the GIL.
 
@@ -113,7 +113,7 @@ Sources : RESULTS.md (482 lignes, le plus court ; 185,9 / 3,84 = 48 ; 8 threads 
 
 ## Rust
 
-- **A.** Five tool calls, the fewest of any agent, and zero compiler errors.
+- **A.** Five tool calls, the fewest of any agent, zero compiler errors, and 3.54 s in release.
 - **B.** 4.01 s at opt-level 1, 3.48 s at opt-level 3 (not ranked).
 - **C.** Bounds checks on, and still within 1.14x of the fastest.
 
@@ -121,7 +121,7 @@ Sources : REPORT.md (5 appels d'outils, le moins de tous ; 0 erreur) ; RESULTS.m
 
 ## Sweat
 
-- **A.** Its agent finished in 6.6 minutes with a single compiler error.
+- **A.** Its agent finished in 6.6 minutes, with a single compiler error on the way.
 - **B.** 24.7 s with the official compiler; a patched, unofficial one already does 7.36 s.
 - **C.** Right output on the 3rd try, with 21 attempts in all.
 
@@ -129,7 +129,7 @@ Sources : index.html et REPORT.md (6,6 min, 1 erreur, essai 3, 21 tentatives) ; 
 
 ## Swift
 
-- **A.** Second fastest of 19 (3.59 s) with safety checks on, in 799 lines.
+- **A.** Fourth of 19 (3.59 s) with its safety checks on, in only 799 lines.
 - **B.** Zero compiler errors and the right output on the 2nd try.
 - **C.** Always build release: the debug build took 539 s, 150x slower.
 
@@ -153,7 +153,7 @@ Sources : RESULTS.md (4,69 s sur master, 901 lignes ; 0.5.3 -prod 17,40 s = 3,7 
 
 ## Zig
 
-- **A.** Tied at the top (3.65 s) with safety checks kept on.
+- **A.** 3.65 s, within 8% of the fastest, with all of its safety checks kept on.
 - **B.** Its overflow check caught a real bug: the run stopped instead of writing a wrong number.
 - **C.** Plan for builds: 40.6 s from an empty cache.
 

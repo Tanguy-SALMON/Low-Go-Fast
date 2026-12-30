@@ -10,7 +10,7 @@
   "name": "Objective-C",
   "slug": "objc",
   "version": "Apple clang 21.0.0",
-  "tagline": "Fastest of 19 here (3.37 s), with a 77 KB binary.",
+  "tagline": "Fastest of 19 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.",
   "speed": {
     "rank_1_thread": 1,
     "of": 19,

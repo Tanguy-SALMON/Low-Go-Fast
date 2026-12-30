@@ -10,7 +10,7 @@
   "name": "Blood",
   "slug": "blood",
   "version": "Blood 0.0.22",
-  "tagline": "A checker that argues before the code runs: 12+ errors stopped at compile time, and the output was right as soon as it built.",
+  "tagline": "A strict checker: 12+ errors stopped at compile time, then the output was right at once.",
   "speed": {
     "rank_1_thread": 8,
     "of": 19,

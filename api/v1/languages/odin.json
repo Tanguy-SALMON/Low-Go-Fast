@@ -10,7 +10,7 @@
   "name": "Odin",
   "slug": "odin",
   "version": "Odin dev-2026-12a",
-  "tagline": "3.53 s, second of 19 and within 5% of the fastest.",
+  "tagline": "3.53 s, second of 19 and within 5% of the fastest, in only 598 lines of code.",
   "speed": {
     "rank_1_thread": 2,
     "of": 19,

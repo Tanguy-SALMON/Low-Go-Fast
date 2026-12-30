@@ -10,7 +10,7 @@
   "name": "Kujo",
   "slug": "kujo",
   "version": "Kujo 1.11.0",
-  "tagline": "No build step at all: the agent writes, then runs.",
+  "tagline": "No build step at all: the agent writes, then runs. The price: about 940x the time of C.",
   "speed": {
     "rank_1_thread": 19,
     "of": 19,

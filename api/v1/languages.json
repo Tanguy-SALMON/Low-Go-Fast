@@ -1,7 +1,7 @@
 {
   "name": "Go Low Go Fast",
   "description": "One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1.",
-  "version": "1.22.0",
+  "version": "1.22.1",
   "updated": "2026-12-30",
   "lower_is_better": true,
   "caveats": [
@@ -16,7 +16,7 @@
       "name": "Objective-C",
       "slug": "objc",
       "version": "Apple clang 21.0.0",
-      "tagline": "Fastest of 19 here (3.37 s), with a 77 KB binary.",
+      "tagline": "Fastest of 19 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.",
       "speed": {
         "rank_1_thread": 1,
         "of": 19,
@@ -72,7 +72,7 @@
       "name": "Odin",
       "slug": "odin",
       "version": "Odin dev-2026-12a",
-      "tagline": "3.53 s, second of 19 and within 5% of the fastest.",
+      "tagline": "3.53 s, second of 19 and within 5% of the fastest, in only 598 lines of code.",
       "speed": {
         "rank_1_thread": 2,
         "of": 19,
@@ -116,7 +116,7 @@
       "name": "Rust",
       "slug": "rust",
       "version": "Rust 1.101.0",
-      "tagline": "Five tool calls, the fewest of any agent, and zero compiler errors.",
+      "tagline": "Five tool calls, the fewest of any agent, zero compiler errors, and 3.54 s in release.",
       "speed": {
         "rank_1_thread": 3,
         "of": 19,
@@ -176,7 +176,7 @@
       "name": "Swift",
       "slug": "swift",
       "version": "Apple Swift 6.4.2",
-      "tagline": "Fourth of 19 (3.59 s) with safety checks on, in 799 lines.",
+      "tagline": "Fourth of 19 (3.59 s) with its safety checks on, in only 799 lines.",
       "speed": {
         "rank_1_thread": 4,
         "of": 19,
@@ -296,7 +296,7 @@
       "name": "Zig",
       "slug": "zig",
       "version": "Zig 0.17.1",
-      "tagline": "3.65 s, within 8% of the fastest, with safety checks kept on.",
+      "tagline": "3.65 s, within 8% of the fastest, with all of its safety checks kept on.",
       "speed": {
         "rank_1_thread": 6,
         "of": 19,
@@ -352,7 +352,7 @@
       "name": "MoonBit",
       "slug": "moonbit",
       "version": "MoonBit moonc v1.0.0-rc3",
-      "tagline": "Native speed from a young language: 4.09 s, about 1.13x C.",
+      "tagline": "Native speed from a young language: 4.09 s, about 1.13x the time of C.",
       "speed": {
         "rank_1_thread": 7,
         "of": 19,
@@ -412,7 +412,7 @@
       "name": "Blood",
       "slug": "blood",
       "version": "Blood 0.0.22",
-      "tagline": "A checker that argues before the code runs: 12+ errors stopped at compile time, and the output was right as soon as it built.",
+      "tagline": "A strict checker: 12+ errors stopped at compile time, then the output was right at once.",
       "speed": {
         "rank_1_thread": 8,
         "of": 19,
@@ -472,7 +472,7 @@
       "name": "Nim",
       "slug": "nim",
       "version": "Nim 2.4.4",
-      "tagline": "742 lines, the shortest program of the first run.",
+      "tagline": "742 lines, the shortest program of the first run, at 4.42 s with bounds checks on.",
       "speed": {
         "rank_1_thread": 9,
         "of": 19,
@@ -830,7 +830,7 @@
       "name": "Sweat",
       "slug": "sweat",
       "version": "Sweat 1.2.4",
-      "tagline": "Its agent finished in 6.6 minutes with a single compiler error.",
+      "tagline": "Its agent finished in 6.6 minutes, with a single compiler error on the way.",
       "speed": {
         "rank_1_thread": 15,
         "of": 19,
@@ -1004,7 +1004,7 @@
       "name": "Python",
       "slug": "python",
       "version": "CPython 3.15.3",
-      "tagline": "The shortest program of 19 (482 lines) and the fewest output tokens of any agent measured (16,988).",
+      "tagline": "The shortest program of 19 (482 lines) and the fewest output tokens of any agent (16,988).",
       "speed": {
         "rank_1_thread": 18,
         "of": 19,
@@ -1064,7 +1064,7 @@
       "name": "Kujo",
       "slug": "kujo",
       "version": "Kujo 1.11.0",
-      "tagline": "No build step at all: the agent writes, then runs.",
+      "tagline": "No build step at all: the agent writes, then runs. The price: about 940x the time of C.",
       "speed": {
         "rank_1_thread": 19,
         "of": 19,
