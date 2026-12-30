@@ -1,5 +1,5 @@
 'use strict';
-// Effects after Aceternity UI, rebuilt without libraries: noise banner drift, notch + gooey language search.
+// Effects after Aceternity UI, rebuilt without libraries: noise banner drift, sparkles, navbar menu, notch + gooey language search.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -91,4 +91,51 @@
     bar.append(make('span', 'sep'), b);
   }
   bar.append(tray); document.body.append(bar);
+
+  // sparkles (home banner): small twinkling dots drifting up
+  const home = document.querySelector('#answer.hero');
+  if (home) {
+    const cv = make('canvas', 'sparkles'), g = cv.getContext('2d'); cv.setAttribute('aria-hidden', 'true'); home.append(cv);
+    let w = 0, h = 0, dots = [];
+    const draw = (t) => {
+      g.clearRect(0, 0, w, h); g.fillStyle = '#fff';
+      for (const d of dots) { g.globalAlpha = .15 + .75 * Math.abs(Math.sin(t / d.p + d.o)); g.beginPath(); g.arc(d.x, (d.y - t * d.v % h + h) % h, d.r, 0, 7); g.fill(); }
+    };
+    new ResizeObserver(() => {
+      w = home.clientWidth; h = home.clientHeight; const k = devicePixelRatio || 1; cv.width = w * k; cv.height = h * k; g.setTransform(k, 0, 0, k, 0, 0);
+      dots = Array.from({ length: Math.round(w * h / 2600) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .4 + Math.random() * .9, p: 500 + Math.random() * 1400, o: Math.random() * 7, v: .002 + Math.random() * .008 }));
+      draw(0);
+    }).observe(home);
+    if (!still) requestAnimationFrame(function tick(t) { draw(t); requestAnimationFrame(tick); });
+  }
+
+  // navbar menu: one card that glides under the hovered (or focused) header link
+  const panel = make('div', 'navmenu glass'); panel.hidden = true; document.body.append(panel);
+  const link = (href, title, sub) => { const a = make('a', 'row'); a.href = href; a.append(make('b', '', title), make('span', '', sub)); return a; };
+  const MENUS = {
+    lang: () => [make('div', 'langs')].map((box) => { box.append(...LANGS.slice().sort((a, b) => a[0].localeCompare(b[0])).map(([n, slug, c, icon]) => {
+      const a = make('a'), tile = make('span', 'ico', icon ? null : n[0]); a.href = 'language.html?l=' + slug; tile.style.setProperty('--c', c);
+      if (icon) { const img = make('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
+      a.append(tile, n); return a; })); return box; }),
+    rank: () => [link('index.html#ranking', 'Speed chart', 'Compute seconds, C as the reference'), link('ranking.html', 'Full ranking', 'Every metric, every language')],
+    test: () => [link('test.html', 'How the test works', 'One backtest, same output everywhere'), link('reproduce.html', 'Run it yourself', 'Sources and exact commands')],
+  };
+  const kind = (href) => /^language\.html/.test(href) ? 'lang' : /(^|#)rank/.test(href) ? 'rank' : /^(test|reproduce)\.html/.test(href) ? 'test' : null;
+  let shut;
+  const hide = () => { shut = setTimeout(() => { panel.hidden = true; }, 180); };
+  const show = (a) => {
+    const id = kind(a.getAttribute('href') || ''); clearTimeout(shut); if (!id) { panel.hidden = true; return; }
+    panel.replaceChildren(...MENUS[id]()); panel.hidden = false;
+    const r = a.getBoundingClientRect(), W = panel.offsetWidth;
+    panel.style.left = Math.max(8, Math.min(innerWidth - W - 8, r.left + r.width / 2 - W / 2)) + 'px'; panel.style.top = r.bottom + 10 + 'px';
+  };
+  for (const a of document.querySelectorAll('.top .nav a')) {
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(a); });
+    a.addEventListener('focus', () => show(a));
+    a.addEventListener('pointerleave', hide); a.addEventListener('blur', hide);
+  }
+  panel.addEventListener('pointerenter', () => clearTimeout(shut)); panel.addEventListener('pointerleave', hide);
+  panel.addEventListener('focusin', () => clearTimeout(shut)); panel.addEventListener('focusout', hide);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') panel.hidden = true; });
+  addEventListener('scroll', () => { panel.hidden = true; }, { passive: true });
 })();
