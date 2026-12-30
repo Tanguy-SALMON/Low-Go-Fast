@@ -1,0 +1,16 @@
+{
+ "machine": {
+  "cpu": "Apple M1",
+  "macos": "27.2",
+  "load_before": 1.8369140625
+ },
+ "load_us_first_seen": 85488.4,
+ "load_us": 3238.458,
+ "static_ns": 0.938,
+ "call_ns": 1.252,
+ "process_call_us": 26.38,
+ "memory": {
+  "status": "fails",
+  "evidence": "cycles: no mark c1000: host killed by SIGABRT: mark warm | mark c100 | Failed to create key for local allocator"
+ }
+}

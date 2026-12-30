@@ -1,0 +1,21 @@
+{
+ "machine": {
+  "cpu": "Apple M1",
+  "macos": "27.2",
+  "load_before": 3.70703125
+ },
+ "load_us_first_seen": 490.9,
+ "load_us": 466.167,
+ "static_ns": 9.076,
+ "call_ns": 9.038,
+ "process_call_us": 31.96,
+ "memory": {
+  "status": "fails",
+  "evidence": "100 load/unload cycles: +5,536 KB; 900 more: +7,712 KB; plugin files still mapped: 0. The same 100 plugins kept loaded: +912 KB",
+  "held_100_footprint": 933888,
+  "held_100_rss": 933888,
+  "growth_100": 5668864,
+  "growth_next_900": 7897112,
+  "still_mapped": 0
+ }
+}
