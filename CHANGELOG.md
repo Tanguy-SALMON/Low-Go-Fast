@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.25.0 (30 December 2026)
+
+- Kujo: a second version with --jit, reviewed and not ranked: 103.6 s on 1 thread against 3399 s.
+- notes/: what was learned on optimisation, plugins and the bench machines.
+
 ## 1.24.0 (30 December 2026)
 
 - Plugins page: load and call times of the 19 languages, measured on the Apple M1.
