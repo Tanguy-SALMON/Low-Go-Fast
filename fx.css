@@ -1,14 +1,7 @@
-/* Effects after Aceternity UI (ideas only, rebuilt in plain CSS + fx.js): noise banner (shell.css), card spotlight, and one floating notch in liquid glass that holds the gooey language search.
+/* Effects after Aceternity UI (ideas only, rebuilt in plain CSS + fx.js): noise banner (shell.css), and one floating notch in liquid glass that holds the gooey language search.
    One palette everywhere: orange #FF6700, pink #E8336D, blue #4F6BFF, the same three hues as the banner clouds. */
 :root { --fx-o: #FF6700; --fx-p: #E8336D; --fx-b: #4F6BFF; --fx-ease: cubic-bezier(.16, 1, .3, 1); }
 
-/* card spotlight: a faint warm light and a crisp gradient rim near the pointer */
-.spot { position: relative; isolation: isolate; }
-.spot::after, .spot::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s; }
-.spot::after { z-index: -1; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,103,0,.09), rgba(232,51,109,.04) 45%, transparent 70%); }
-.spot::before { padding: 1px; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), #D95700, #C42659 45%, rgba(63,88,224,.7) 65%, transparent 80%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-.spot:hover::after, .spot:hover::before { opacity: 1; }
 
 /* liquid glass: frosted, a little saturated, a top sheen and a crisp rim lit on two corners; no shadow */
 .glass { background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.1) 50%), rgba(244,244,247,.95);
@@ -60,6 +53,6 @@ main { padding-bottom: 96px; }
 @media (max-width: 640px) { .notch .grp, .notch .sep { display: none; } .goo.open input { width: min(200px, calc(100vw - 110px)); } }
 @media (prefers-reduced-motion: reduce) {
   .notch { animation: none; }
-  .goo, .goo *, .spot::before, .spot::after { transition: none !important; }
+  .goo, .goo * { transition: none !important; }
 }
 @media print { .notch { display: none; } }
