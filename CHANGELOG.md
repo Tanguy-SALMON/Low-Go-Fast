@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.14.0 (30 December 2026)
+
+- Top bar: frosted glass with grain, a little more transparent.
+
 ## 1.13.0 (30 December 2026)
 
 - Language page: the first block says who compiles the language (own compiler, C compiler, LLVM, virtual machine or interpreter).
