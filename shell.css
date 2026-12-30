@@ -234,15 +234,19 @@ body .col.alt .stick { background: linear-gradient(to bottom, var(--hi), var(--c
 @property --y2 { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
 @property --x3 { syntax: '<percentage>'; inherits: false; initial-value: 60%; }
 @property --y3 { syntax: '<percentage>'; inherits: false; initial-value: 60%; }
+@property --hr { syntax: '<number>'; inherits: false; initial-value: 0; }
 body .hero {
-  transition: --x1 6s ease-in-out, --y1 6s ease-in-out, --x2 6s ease-in-out, --y2 6s ease-in-out, --x3 6s ease-in-out, --y3 6s ease-in-out;
+  --c1: #FF6700;
+  --k1: oklch(from var(--c1) l c calc(h + var(--hr))); --k2: oklch(from var(--c1) calc(l - .05) c calc(h - 55 + var(--hr))); --k3: oklch(from var(--c1) calc(l - .08) c calc(h + 215 + var(--hr)));
+  transition: --x1 40s linear, --y1 40s linear, --x2 40s linear, --y2 40s linear, --x3 40s linear, --y3 40s linear, --hr 40s linear;
   background-color: #2A1420;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(rgba(10,10,16,.34), rgba(10,10,16,.34)),
-    radial-gradient(55% 90% at var(--x1) var(--y1), #FF6700, transparent 70%),
-    radial-gradient(55% 90% at var(--x2) var(--y2), #E8336D, transparent 70%),
-    radial-gradient(50% 85% at var(--x3) var(--y3), #4F6BFF, transparent 70%);
+    radial-gradient(55% 90% at var(--x1) var(--y1), var(--k1), transparent 70%),
+    radial-gradient(55% 90% at var(--x2) var(--y2), var(--k2), transparent 70%),
+    radial-gradient(50% 85% at var(--x3) var(--y3), var(--k3), transparent 70%);
   background-blend-mode: overlay, normal, normal, normal, normal;
 }
 body .hero .h-sub, body .hero .h-kv dt { color: rgba(255,255,255,.86); }
+body .hero[data-lang] { --k2: oklch(from var(--c1) calc(l + .12) c calc(h + 30)); --k3: oklch(from var(--c1) calc(l - .2) c calc(h - 30)); }

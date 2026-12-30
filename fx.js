@@ -1,5 +1,5 @@
 'use strict';
-// Effects after Aceternity UI, rebuilt without libraries: noise banner drift, background ripple, text hover outline, card spotlight, notch + gooey language search.
+// Effects after Aceternity UI, rebuilt without libraries: noise banner drift, card spotlight, notch + gooey language search.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -14,39 +14,13 @@
 
   const hero = document.querySelector('.hero');
   if (hero) {
-    // noise background: the three colour clouds of shell.css wander; CSS glides them
+    // noise background: very slow. Every 40 s the clouds move and, away from a language page, the hues shift a little
     if (!still) {
-      const drift = () => { for (const k of ['x1', 'y1', 'x2', 'y2', 'x3', 'y3']) hero.style.setProperty('--' + k, Math.round(Math.random() * 100) + '%'); };
-      setTimeout(drift, 300); setInterval(drift, 7000);
-    }
-    // background ripple: the grid ignores the pointer, so text stays selectable and controls clickable; the hero does the hit test
-    const S = 48, grid = make('div', 'ripple'); grid.setAttribute('aria-hidden', 'true'); grid.style.setProperty('--cell', S + 'px'); hero.prepend(grid);
-    let cols = 1, lit = null;
-    const build = () => {
-      cols = Math.ceil(hero.offsetWidth / S); const n = cols * Math.ceil(hero.offsetHeight / S);
-      grid.style.gridTemplateColumns = `repeat(${cols}, ${S}px)`;
-      if (grid.children.length !== n) grid.replaceChildren(...Array.from({ length: n }, () => make('i')));
-    };
-    new ResizeObserver(build).observe(hero); build();
-    const at = (e) => { const r = hero.getBoundingClientRect(), z = r.width / hero.offsetWidth || 1; return [Math.floor((e.clientX - r.left) / z / S), Math.floor((e.clientY - r.top) / z / S)]; }; // z: CSS zoom on big screens
-    const titles = [...hero.querySelectorAll('h2')];
-    hero.addEventListener('pointermove', (e) => {
-      const [x, y] = at(e), c = grid.children[y * cols + x] || null;
-      if (c !== lit) { lit?.classList.remove('lit'); (lit = c)?.classList.add('lit'); }
-      for (const t of titles) { const r = t.getBoundingClientRect(); t.style.setProperty('--tx', pct(e.clientX, r.left, r.width)); t.style.setProperty('--ty', pct(e.clientY, r.top, r.height)); }
-    });
-    hero.addEventListener('pointerleave', () => { lit?.classList.remove('lit'); lit = null; });
-    hero.addEventListener('click', (e) => {
-      if (still || e.target.closest('a, button, input, select, label, textarea, summary') || String(getSelection())) return;
-      const [x, y] = at(e);
-      [...grid.children].forEach((c, i) => { c.classList.remove('on'); c.style.setProperty('--d', Math.hypot(i % cols - x, Math.floor(i / cols) - y) * 45 + 'ms'); });
-      void grid.offsetWidth;
-      for (const c of grid.children) c.classList.add('on');
-    });
-    // text hover effect: the outline is a copy of the title in ::before, kept in step when a page rewrites the title
-    for (const t of titles) {
-      const sync = () => { t.dataset.text = t.textContent; };
-      t.classList.add('outline'); sync(); new MutationObserver(sync).observe(t, { childList: true, characterData: true, subtree: true });
+      const drift = () => {
+        for (const k of ['x1', 'y1', 'x2', 'y2', 'x3', 'y3']) hero.style.setProperty('--' + k, Math.round(Math.random() * 100) + '%');
+        if (!hero.dataset.lang) hero.style.setProperty('--hr', Math.round(Math.random() * 90 - 45));
+      };
+      setTimeout(drift, 300); setInterval(drift, 40000);
     }
   }
 
