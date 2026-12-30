@@ -92,6 +92,25 @@ td.r, th.r { text-align: right; }
 
 @media (max-width: 640px) { .hero .h-kv { padding: 12px 14px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; } }
+/* agent table */
+#atbl { border-collapse: separate; border-spacing: 0; min-width: 960px; width: 100%; }
+#atbl th { padding: 0; vertical-align: bottom; background: #fff; border-bottom: 1px solid var(--line); }
+#atbl th { white-space: normal; }
+#atbl th button { display: flex; width: 100%; justify-content: flex-end; align-items: flex-end; gap: 4px; padding: 12px 6px 10px; border: 0; background: none; font: 650 10.5px/1.25 var(--font); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); cursor: pointer; text-align: right; white-space: normal; }
+#atbl th.l button { justify-content: flex-start; padding-left: 14px; text-align: left; }
+#atbl th button:hover { color: var(--ink); }
+#atbl th[aria-sort] button { color: var(--hot-ink); box-shadow: inset 0 -2px 0 var(--ember); }
+#atbl .arr { font-size: 9px; opacity: .7; }
+#atbl td { padding: 9px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; background: #fff; }
+#atbl tbody tr:last-child td { border-bottom: 0; }
+#atbl tbody tr:hover td { background: #FFF6F0; }
+#atbl td.on { background: #FAFAFC; font-weight: 650; }
+#atbl td.best span { color: var(--hot-ink); font-weight: 750; }
+#atbl td i { display: block; height: 3px; margin: 5px 0 0 auto; border-radius: 2px; background: linear-gradient(90deg, color-mix(in oklch, var(--c) 45%, #fff), var(--c)); }
+#atbl td.l { position: sticky; left: 0; z-index: 1; padding-left: 14px; font-weight: 600; }
+#atbl .who { display: flex; align-items: center; gap: 9px; }
+#atbl .ico { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; font-size: 11px; font-weight: 700; }
+#atbl .ico img { width: 14px; height: 14px; }
 </style>
 <link rel="stylesheet" href="fx.css">
 </head>
@@ -283,8 +302,35 @@ function drawAgents() {
 for (const [k, label] of [[1, 'Output tokens'], [3, 'Tool calls'], [4, 'Wall time'], [8, 'Attempts'], [9, 'Failed'], [10, 'Compiler errors'], [11, 'Right output at try']]) {
   const b = el('button', null, label); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', () => { am = k; drawAgents(); }); document.getElementById('am').append(b);
 }
-const t = document.getElementById('atbl'), hr = el('tr'); hr.append(el('th', 'l', 'Language'), ...AHEAD.map((h) => el('th', 'r', h))); t.tHead.replaceChildren(hr);
-t.tBodies[0].replaceChildren(...AGENT.slice().sort((a, b) => a[0].localeCompare(b[0])).map((r) => { const tr = el('tr'); tr.append(el('td', 'l', r[0]), ...r.slice(1).map((v, i) => el('td', 'r', num(v, i + 1)))); return tr; }));
+// all agent metrics: sortable; a small bar in each cell, the best of each column in orange
+const t = document.getElementById('atbl');
+let tk = 0, tdir = 1;
+function drawAgentTable(focus) {
+  const hr = el('tr');
+  ['Language', ...AHEAD].forEach((h, k) => {
+    const th = el('th', k ? 'r' : 'l'), b = el('button', null, h);
+    b.type = 'button'; b.append(el('span', 'arr', k === tk ? (tdir > 0 ? '▲' : '▼') : '↕'));
+    if (k === tk) th.setAttribute('aria-sort', tdir > 0 ? 'ascending' : 'descending');
+    b.addEventListener('click', () => { tdir = k === tk ? -tdir : 1; tk = k; drawAgentTable(k); });
+    th.append(b); hr.append(th);
+  });
+  t.tHead.replaceChildren(hr);
+  const rows = AGENT.slice().sort((a, b) => (tk ? (a[tk] - b[tk]) * tdir || a[0].localeCompare(b[0]) : a[0].localeCompare(b[0]) * tdir));
+  t.tBodies[0].replaceChildren(...rows.map((r) => {
+    const [color, icon] = LOOK[r[0]], tr = el('tr'), name = el('td', 'l'), who = el('span', 'who'), tile = el('span', 'ico', icon ? null : r[0][0]);
+    tr.style.setProperty('--c', color);
+    if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
+    who.append(tile, r[0]); name.append(who);
+    tr.append(name, ...r.slice(1).map((v, i) => {
+      const all = AGENT.map((x) => x[i + 1]), td = el('td', 'r' + (v === Math.min(...all) ? ' best' : '') + (i + 1 === tk ? ' on' : '')), bar = el('i');
+      bar.style.width = (v / Math.max(...all) * 100) + '%';
+      td.append(el('span', null, num(v, i + 1)), bar); return td;
+    }));
+    return tr;
+  }));
+  if (focus != null) t.tHead.rows?.[0].cells[focus].firstChild.focus();
+}
+drawAgentTable();
 drawAgents();
 
 // motion: staggered reveal on scroll, bars start when the ranking shows, hero numbers count up to their final text
