@@ -203,7 +203,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.16.0';
+const SITE_VERSION = '1.17.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -352,4 +352,17 @@ const SITE_VERSION = '1.16.0';
     const option = [...pick.options].find((o) => o.textContent === nameOf(item)); if (!option) return;
     clear(); pick.value = option.value; pick.dispatchEvent(new Event('change', { bubbles: true }));
   });
+})();
+
+// top bar: hides while reading down, comes back after a real scroll up (not at the first nudge) or at the top of the page
+(() => {
+  const top = document.querySelector('.top'); if (!top) return;
+  const BACK = 240; // pixels of upward scroll before it shows again
+  let last = scrollY, up = 0;
+  addEventListener('scroll', () => {
+    const y = Math.max(0, scrollY), dy = y - last; last = y;
+    up = dy < 0 ? up - dy : 0;
+    if (y <= top.offsetHeight || up > BACK) top.classList.remove('away');
+    else if (dy > 0) top.classList.add('away');
+  }, { passive: true });
 })();

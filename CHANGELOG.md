@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.17.0 (30 December 2026)
+
+- The top bar hides while you scroll down and comes back after a real scroll up.
+
 ## 1.16.0 (30 December 2026)
 
 - One dither for the whole page: the first block colours the same dots with the language's colour and more contrast.

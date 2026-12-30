@@ -200,3 +200,7 @@ html body .card:not(.hero) { background: url("data:image/svg+xml,%3Csvg xmlns='h
 html body .card:not(.hero) #atbl, html body .card:not(.hero) #atbl th, html body .card:not(.hero) .tablewrap { background: transparent; }
 html body .hero { overflow: clip; }
 html body .hero .dither.lang { inset: auto; }
+/* a keyboard user inside the bar always sees it */
+html body .top { transition: transform .28s ease; }
+html body .top.away:not(:focus-within) { transform: translateY(-101%); }
+@media (prefers-reduced-motion: reduce) { html body .top { transition: none; } }
