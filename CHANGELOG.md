@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.20.2 (30 December 2026)
+
+- Top bar: a finer, softer grain.
+
 ## 1.20.1 (30 December 2026)
 
 - No language is singled out: V is no longer highlighted in the charts and tables.
