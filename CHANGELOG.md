@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.8.0 (30 December 2026)
+
+- Logo with square corners and a visible dithered background; social image redrawn the same way.
+
 ## 1.7.0 (30 December 2026)
 
 - The home banner is a true ordered dither in its three colours.
