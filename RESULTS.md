@@ -189,3 +189,23 @@ Compute seconds, medians of 3 runs, step 16. Lines include comments and blank li
 - **"Threads" on the Erlang VM** are processes run by the VM's schedulers (Elixir: `Task.async_stream`; Gleam: one process per slice of units). Both share the candles read-only through `persistent_term`.
 - **Python** uses `threading` as the specification asks; with the GIL, 8 threads are as slow as 1.
 - **Agents:** same prompt template, effort medium, but model claude-opus-5-5. Effort, errors and tries are in [REPORT.md](REPORT.md#six-languages-added-30-december-2026); session detail in [RESULTS-DETAILS.md](RESULTS-DETAILS.md#six-languages-added-30-december-2026).
+
+## Python, faster variants (not ranked)
+
+[python-fast/](python-fast/) keeps the same four modules and runs them six ways on CPython 3.15.2: interpreted, compiled
+with mypyc or Cython, each with the GIL or free-threaded. `run_mp.py` changes the source (forked processes instead of
+threads), so none of this replaces the ranked CPython figure. Apple M1, step 16, median of 3 rounds, seconds; all 57
+runs wrote the expected output, and the C control took 3.58 to 3.61 s.
+
+| Variant | 1 thread | 8 threads | 8 processes |
+|---|---|---|---|
+| interpreted, GIL | 189.9 | 191.1 | 40.6 |
+| interpreted, free-threaded | 223.1 | 57.8 | 46.7 |
+| mypyc, GIL | 237.0 | 236.7 | 50.1 |
+| mypyc, free-threaded | 263.0 | 70.0 | 55.0 |
+| Cython, GIL | 185.7 | 186.4 | 39.3 |
+| Cython, free-threaded | 215.7 | 63.7 | 46.6 |
+
+- The gain comes from using the 8 cores, not from compiling: Cython saves 2%, mypyc costs 25% on these unchanged sources (cause not investigated).
+- Free-threading makes threads work (57.8 s) but costs 17% on one thread; processes on the GIL build are still faster.
+- The load on the machine reached 52 during one run (195 s for a 47 s variant); the median leaves it out.

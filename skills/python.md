@@ -21,7 +21,7 @@ description: Read before writing or optimising CPython code (CPU-bound loops, th
 - Fix the algorithm first; profile (`profiling.sampling`, `cProfile`, `timeit`) before tuning; `profile` is deprecated in 3.15.
 - Run hot code inside a function; bind fields to locals; avoid tiny helper calls in inner loops.
 - Prefer C-implemented builtins (`sorted`, `map`, `operator`, `functools.reduce`); `''.join(chunks)`, not `+=`.
-- Too slow: compile with mypyc (type annotations make it faster) or Cython, or vectorise in an extension; no gain is published by this repository.
+- Too slow: use the cores first. Measured here (CPython 3.15.2, 1 thread 189.9 s): 8 processes 40.6 s; free-threaded with 8 threads 57.8 s; Cython unchanged sources 185.7 s; mypyc 237.0 s (slower). Details: RESULTS.md.
 - Measured (Apple M1): 185.9 s at 1 thread, 186.6 s at 8 threads (no gain); 51.4x the reference in RESULTS.md.
 
 ## Traps

@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.27.0 (30 December 2026)
+
+- Python: six faster variants (python-fast/: mypyc, Cython, free-threaded, processes) measured on the Apple M1, not ranked.
+
 ## 1.26.0 (30 December 2026)
 
 - New page: Tips & tricks (optimisation and plugins), also as tips.md for an LLM.
