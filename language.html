@@ -182,7 +182,7 @@ let me = bySlug(params.get('l')) || 'V', vs = bySlug(params.get('vs')) || null;
 if (vs === me) vs = null;
 
 function chart(m) {
-  const rows = NAMES.map((n) => [n, val(m, n)]).sort((a, b) => (a[1] == null) - (b[1] == null) || a[1] - b[1]); // n/a last
+  const rows = NAMES.map((n) => [n, val(m, n)]).sort((a, b) => (a[1] == null) - (b[1] == null) || a[1] - b[1] || a[0].localeCompare(b[0])); // n/a last
   const got = rows.map((r) => r[1]).filter((v) => v != null);
   let cap = got[got.length - 1];
   for (let i = got.length - 1; i > 0 && got[i] > 3 * got[i - 1]; i--) cap = got[i - 1]; // cut outliers more than 3x the next one

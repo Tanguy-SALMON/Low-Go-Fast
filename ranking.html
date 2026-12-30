@@ -107,7 +107,7 @@ function drawList() {
   const cRef = ROWS.find((r) => r.base === 'C')[k];
   document.getElementById('title').textContent = state.m.title;
   document.getElementById('sub').textContent = state.m.sub + (state.log ? ' Log scale.' : ' Linear scale.');
-  const rows = ROWS.slice().sort((a, b) => (a[k] == null) - (b[k] == null) || a[k] - b[k]); // n/a last
+  const rows = ROWS.slice().sort((a, b) => (a[k] == null) - (b[k] == null) || a[k] - b[k] || String(a.name ?? a[0]).localeCompare(String(b.name ?? b[0]))); // n/a last
   document.getElementById('list').replaceChildren(...rows.map((r) => {
     const b = el('button', 'bar' + (r.base === 'C' ? ' ref' : '')), rk = rankOf(r, k), lane = el('span', 'lane'), fill = el('span', 'fill'), nm = el('span', 'nm');
     b.type = 'button'; b.setAttribute('aria-pressed', String(r.name === state.sel));

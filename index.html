@@ -71,6 +71,9 @@ td.r, th.r { text-align: right; }
 .plot { position: relative; width: 100%; height: 268px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
 .col .val, .col .stick { position: relative; z-index: 1; }
 .col .val { padding: 0 4px; border-radius: 4px; background: #F5F5F7; }
+#abars .plot::after { display: none; }
+.col.cref { flex: 0 0 52px; }
+.cref .plot span { position: absolute; left: 4px; bottom: calc(var(--ref) + 5px); white-space: pre; font-size: 12px; line-height: 1.25; font-weight: 700; color: var(--hot-ink); }
 .plot::after { content: ''; position: absolute; left: -4px; right: -4px; bottom: var(--ref); border-top: 2px dotted var(--ember); }
 .col .val { font-size: 12px; font-weight: 600; white-space: nowrap; }
 .col .stick { width: 100%; max-width: 44px; border-radius: 6px 6px 3px 3px; background: var(--c); }
@@ -117,7 +120,7 @@ td.r, th.r { text-align: right; }
       <div><dt>Fewest output tokens</dt><dd class="num">Go · 26,748</dd></div>
       <div><dt>Fewest tool calls</dt><dd class="num">Rust · 5</dd></div>
       <div><dt>Done soonest</dt><dd class="num">C · 7.1 min</dd></div>
-      <div><dt>No compiler error</dt><dd>V, Go, Rust, C, Swift, Zig</dd></div>
+      <div><dt>No compiler error</dt><dd>C, Go, Rust, Swift, V, Zig</dd></div>
       <div><dt>Model</dt><dd>claude-opus-5-6, medium</dd></div>
     </dl>
   </section>
@@ -201,12 +204,13 @@ const box = document.getElementById('bars');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function drawBars() {
   const col = { t1: 1, t8: 2, none: 3 }[state.m];
-  const all = SPEED.filter((r) => r[col] != null).sort((a, b) => a[col] - b[col]);
+  const all = SPEED.filter((r) => r[col] != null).sort((a, b) => a[col] - b[col] || a[0].localeCompare(b[0]));
   const med = all.length % 2 ? all[(all.length - 1) / 2][col] : (all[all.length / 2 - 1][col] + all[all.length / 2][col]) / 2;
   const cut = all.filter((r) => r[col] > 3 * med); // an extreme: more than 3 times the median
   const rows = state.ext ? all : all.filter((r) => !cut.includes(r));
   const top = rows[0][col], ref = all.find((r) => r[0] === 'C')[col], H = 240;
   box.style.setProperty('--ref', (H * top / ref) + 'px');
+  const tag = el('div', 'col cref'), tagPlot = el('div', 'plot'); tagPlot.append(el('span', null, 'C ref.\n' + fmt(ref) + ' s')); tag.append(tagPlot);
   box.replaceChildren(...rows.map((r) => {
     const [base] = r[0].split(' · '), [color, icon] = LOOK[base];
     const name = r[0] === 'V' && state.m !== 'none' ? 'V · -prod' : r[0];
@@ -221,7 +225,7 @@ function drawBars() {
     c.addEventListener('click', go); c.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     plot.append(el('div', 'val num', fmt(r[col])), stick); c.append(plot, tile, el('div', 'name', name));
     return c;
-  }));
+  }), tag);
   const hidden = !state.ext && cut.length ? cut.map((r) => r[0]).join(', ') + ' hidden: more than 3 times the median (' + fmt(med) + ' s). ' : '';
   document.getElementById('barnote').textContent = hidden + (state.m === 'none'
     ? 'Without optimisation the order changes completely. Sweat has one build only, and Kujo has no compile step.'
@@ -243,7 +247,7 @@ function drawTable() {
     th.addEventListener('click', () => { sortDir = sortCol === i ? -sortDir : 1; sortCol = i; drawTable(); }); tr.append(th);
   });
   t.tHead.replaceChildren(tr);
-  const rows = SIZE.slice().sort((a, b) => ((a[sortCol] == null) - (b[sortCol] == null) || (typeof a[sortCol] === 'string' ? a[sortCol].localeCompare(b[sortCol]) : a[sortCol] - b[sortCol]) * sortDir)); // n/a rows go last
+  const rows = SIZE.slice().sort((a, b) => ((a[sortCol] == null) - (b[sortCol] == null) || (typeof a[sortCol] === 'string' ? a[sortCol].localeCompare(b[sortCol]) : a[sortCol] - b[sortCol]) * sortDir) || a[0].localeCompare(b[0])); // n/a rows go last
   t.tBodies[0].replaceChildren(...rows.map((r) => {
     const x = el('tr', r[0] === 'V' ? 'dec' : '');
     r.forEach((c, i) => x.append(el('td', i ? 'r' : 'l', c == null ? 'n/a' : i === 1 || i === 2 ? c.toLocaleString('en') : String(c))));
@@ -267,10 +271,10 @@ const AHEAD = ['Output tokens', 'Thinking tokens', 'Tool calls', 'Wall min', 'Mo
 const num = (v, k) => v.toLocaleString('en') + (k === 10 && v >= 12 ? '+' : ''); // Objective-C and Blood error counts are lower bounds
 let am = 1;
 function drawAgents() {
-  const rows = AGENT.slice().sort((a, b) => a[am] - b[am]), low = Math.max(1, rows[0][am]);
+  const rows = AGENT.slice().sort((a, b) => a[am] - b[am] || a[0].localeCompare(b[0])), low = Math.max(1, rows[0][am]);
   document.getElementById('abars').replaceChildren(...rows.map((r) => {
     const [color, icon] = LOOK[r[0]], c = el('div', 'col'), plot = el('div', 'plot'), stick = el('div', 'stick'), tile = el('div', 'ico', icon ? null : r[0][0]);
-    c.style.setProperty('--c', color); stick.style.height = Math.max(3, 240 * (r[am] === 0 ? 1 : Math.min(1, low / r[am]))) + 'px'; c.title = r[0] + ': ' + num(r[am], am);
+    c.style.setProperty('--c', color); stick.style.height = Math.max(3, 240 * (rows[0][am] === 0 ? 1 / (1 + r[am]) : low / r[am])) + 'px'; c.title = r[0] + ': ' + num(r[am], am);
     if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
     plot.append(el('div', 'val num', num(r[am], am)), stick); c.append(plot, tile, el('div', 'name', r[0])); return c;
   }));
@@ -280,7 +284,7 @@ for (const [k, label] of [[1, 'Output tokens'], [3, 'Tool calls'], [4, 'Wall tim
   const b = el('button', null, label); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', () => { am = k; drawAgents(); }); document.getElementById('am').append(b);
 }
 const t = document.getElementById('atbl'), hr = el('tr'); hr.append(el('th', 'l', 'Language'), ...AHEAD.map((h) => el('th', 'r', h))); t.tHead.replaceChildren(hr);
-t.tBodies[0].replaceChildren(...AGENT.map((r) => { const tr = el('tr'); tr.append(el('td', 'l', r[0]), ...r.slice(1).map((v, i) => el('td', 'r', num(v, i + 1)))); return tr; }));
+t.tBodies[0].replaceChildren(...AGENT.slice().sort((a, b) => a[0].localeCompare(b[0])).map((r) => { const tr = el('tr'); tr.append(el('td', 'l', r[0]), ...r.slice(1).map((v, i) => el('td', 'r', num(v, i + 1)))); return tr; }));
 drawAgents();
 
 // motion: staggered reveal on scroll, bars start when the ranking shows, hero numbers count up to their final text
