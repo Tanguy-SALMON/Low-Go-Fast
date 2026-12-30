@@ -70,6 +70,11 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 @media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .who h2 { font-size: 28px; } .bar { grid-template-columns: 20px 78px minmax(0, 1fr) 64px; } }
 .verdict .ver { font-size: 12.5px; color: rgba(255,255,255,.75); }
+/* every language one click away, under the header and sticky with it */
+.strip { flex: 1 0 100%; display: flex; gap: 4px; overflow-x: auto; position: relative; scrollbar-width: none; }
+.strip a { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; border: 1px solid transparent; border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 12.5px; font-weight: 550; background: var(--inset); }
+.strip a:hover { background: var(--hover); }
+.strip a[aria-current] { background: var(--ink); color: #fff; }
 </style>
 <link rel="stylesheet" href="fx.css">
 </head>
@@ -77,11 +82,12 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 <div class="top">
   <div class="brand"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FF4F00'/><stop offset='1' stop-color='%23FFB000'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><rect x='7' y='9' width='18' height='3.5' rx='1.75' fill='white'/><rect x='7' y='14.25' width='13' height='3.5' rx='1.75' fill='white'/><rect x='7' y='19.5' width='9' height='3.5' rx='1.75' fill='white'/></svg>" width="26" height="26" alt=""><div><h1>Go Low Go Fast</h1><p class="tagline">For agents, not for humans</p></div></div>
   <nav class="nav" aria-label="Sections">
-    <a href="index.html">Answer</a>
+    <a href="index.html">← Home</a>
     <a href="ranking.html">Ranking</a>
     <a href="test.html">The test</a>
   </nav>
   <label><span class="sr">Language</span><select id="pick" aria-label="Language"></select></label>
+  <nav class="strip" id="strip" aria-label="All languages"></nav>
 </div>
 
 <main>
@@ -244,9 +250,24 @@ function draw() {
     const s = document.getElementById(id);
     s.replaceChildren(...opts.map((n) => { const o = el('option', null, n || 'Nobody'); o.value = n; o.selected = n === cur; return o; }));
   }
+  const strip = document.getElementById('strip');
+  strip.replaceChildren(...[...NAMES].sort((a, b) => a.localeCompare(b)).map((n) => {
+    const a = el('a'); a.href = 'language.html?l=' + slugOf(n); a.title = n; a.append(tile(n), el('span', null, n));
+    if (n === me) a.setAttribute('aria-current', 'page');
+    a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(n); });
+    return a;
+  }));
+  const cur = strip.querySelector('[aria-current]'); if (cur) strip.scrollLeft = cur.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2;
   const q = new URLSearchParams({ l: slugOf(me) }); if (vs) q.set('vs', slugOf(vs));
   history.replaceState(null, '', '?' + q);
 }
+function go(n) { me = n; if (vs === me) vs = null; draw(); }
+// left and right arrows move to the previous or next language
+addEventListener('keydown', (e) => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
+  const all = [...NAMES].sort((a, b) => a.localeCompare(b));
+  go(all[(all.indexOf(me) + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]);
+});
 document.getElementById('pick').addEventListener('change', (e) => { me = e.target.value; if (vs === me) vs = null; draw(); });
 document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
 draw();
