@@ -1,11 +1,12 @@
 'use strict';
 (() => {
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  // card spotlight: a soft light follows the pointer
-  for (const c of document.querySelectorAll('.card:not(.hero)')) {
-    c.classList.add('spot');
-    c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) / r.width * 100 + '%'); c.style.setProperty('--my', (e.clientY - r.top) / r.height * 100 + '%'); });
-  }
+  // card spotlight: a soft light follows the pointer; delegated, so redrawn cards get it too
+  document.addEventListener('pointermove', (e) => {
+    const c = e.target.closest?.('.card:not(.hero)'); if (!c) return;
+    const r = c.getBoundingClientRect(); c.classList.add('spot');
+    c.style.setProperty('--mx', (e.clientX - r.left) / r.width * 100 + '%'); c.style.setProperty('--my', (e.clientY - r.top) / r.height * 100 + '%');
+  });
   // background ripple: a click on the banner sends a wave through a grid of cells
   const hero = document.querySelector('.hero');
   if (hero) {

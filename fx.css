@@ -21,3 +21,4 @@
 main { padding-bottom: 96px; }
 @media (prefers-reduced-motion: reduce) { .ripple i.on { animation: none; } }
 @media print { .notch, .ripple { display: none; } }
+.hero :is(a, button, select, input, label) { pointer-events: auto; }
