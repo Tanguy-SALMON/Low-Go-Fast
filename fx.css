@@ -124,3 +124,7 @@ html body .goo:not(.open) input { width: 156px; }
 
 /* square everywhere, both themes */
 html body *:not(input[type=radio]), html body *::before, html body *::after { border-radius: 0 !important; }
+
+/* language banner: dither instead of grain, in both themes */
+html body .hero[data-lang] { background-image: none; isolation: isolate; }
+html .hero .dither.lang { display: block; }

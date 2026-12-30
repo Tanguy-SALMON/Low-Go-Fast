@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.3.0 (30 December 2026)
+
+- Language banners: an ordered dither in the colour of the language replaces the grain.
+
 ## 1.2.0 (30 December 2026)
 
 - No rounded corners anywhere.
