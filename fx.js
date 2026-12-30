@@ -141,14 +141,14 @@
   addEventListener('scroll', () => { panel.hidden = true; }, { passive: true });
 })();
 
-// second theme: "dither" style (square corners, animated ordered-dither background) and a day/night switch, both remembered
+// dither style (square corners, animated ordered-dither background) and a day/night switch, remembered
 (() => {
   const root = document.documentElement, top = document.querySelector('.top'); if (!top) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, params = new URLSearchParams(location.search);
   const saved = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; // storage can be blocked
   const keep = (k, v) => { try { localStorage.setItem(k, v); } catch { /* the choice lasts for this page only */ } };
   const state = {
-    style: params.get('style') || saved('style') || 'classic',
+    style: 'dither', // the classic style was removed
     theme: params.get('theme') || saved('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   };
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], CELL = 3, layers = [];
@@ -203,7 +203,7 @@
     el.addEventListener('click', () => { state[key] = state[key] === a ? b : a; keep(key, state[key]); show(); });
     bar.append(el); show();
   };
-  button('style', 'classic', 'dither', 'Classic', 'Dither');
+  root.dataset.style = state.style;
   button('theme', 'light', 'dark', 'Day', 'Night');
   top.querySelector('.brand').after(bar);
   addEventListener('resize', () => draw(performance.now()));
@@ -211,7 +211,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.5.0';
+const SITE_VERSION = '1.6.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -271,7 +271,7 @@ const SITE_VERSION = '1.5.0';
     return list;
   };
   const show = () => {
-    const rows = open ? [...here(), ['/', 'find a language'], ...Object.entries(PAGES).filter(([, [u]]) => u !== file).map(([k, [, name]]) => [k, name]), ['d', 'dither style'], ['n', 'day / night'], ['?', 'hide this help']] : [['?', 'keyboard help']];
+    const rows = open ? [...here(), ['/', 'find a language'], ...Object.entries(PAGES).filter(([, [u]]) => u !== file).map(([k, [, name]]) => [k, name]), ['n', 'day / night'], ['?', 'hide this help']] : [['?', 'keyboard help']];
     panel.replaceChildren(...rows.map(([k, what]) => { const row = document.createElement('div'), kbd = document.createElement('kbd'); kbd.textContent = k; row.append(kbd, what); return row; }));
     panel.classList.toggle('closed', !open);
   };
@@ -283,8 +283,7 @@ const SITE_VERSION = '1.5.0';
     else if (k === 'j' || k === 'k') step(k === 'j' ? 1 : -1);
     else if (PAGES[k] && PAGES[k][0] !== file) location.href = PAGES[k][0];
     else if (k === 'm' || k === 's') { cycle(k === 'm' ? 0 : 1); show(); }
-    else if (k === 'd') document.querySelectorAll('.themes button')[0]?.click();
-    else if (k === 'n') document.querySelectorAll('.themes button')[1]?.click();
+    else if (k === 'n') document.querySelector('.themes button')?.click();
     else if (k === 'c' && document.getElementById('vs')) { e.preventDefault(); document.getElementById('vs').focus(); }
     else if (k === 'Escape') document.activeElement?.blur?.();
     else return;

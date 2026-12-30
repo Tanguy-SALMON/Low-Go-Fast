@@ -154,3 +154,4 @@ html body .hero :focus-visible { outline-color: #fff; }
 .tip span { color: var(--muted); }
 /* the key help steps aside while a chart is pointed at */
 body:has(.has-hl > .hl:hover) .keyhelp { opacity: 0; }
+html body .brand img { image-rendering: pixelated; }
