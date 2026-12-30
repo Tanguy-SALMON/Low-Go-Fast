@@ -14,13 +14,21 @@
 
   const hero = document.querySelector('.hero');
   if (hero) {
-    // noise background: very slow. Every 40 s the clouds move and, away from a language page, the hues shift a little
-    if (!still) {
-      // each light wanders inside its own zone (top right, bottom left, middle), so the composition never collapses
-      const ZONES = { x1: [72, 98], y1: [0, 22], x2: [6, 34], y2: [80, 100], x3: [46, 70], y3: [40, 72] };
-      const drift = () => { for (const [k, [a, b]] of Object.entries(ZONES)) hero.style.setProperty('--' + k, Math.round(a + Math.random() * (b - a)) + '%'); };
-      setTimeout(drift, 300); setInterval(drift, 40000);
-    }
+    // noise background: a new random composition on every visit and every language. The three lights take one third of the
+    // width each (in random order), so they never pile up; height and size are free. Then they wander slowly
+    const rnd = (a, b) => Math.round(a + Math.random() * (b - a));
+    const compose = () => {
+      const thirds = [[2, 30], [36, 66], [70, 98]].sort(() => Math.random() - .5);
+      thirds.forEach(([a, b], i) => {
+        hero.style.setProperty('--x' + (i + 1), rnd(a, b) + '%');
+        hero.style.setProperty('--y' + (i + 1), (Math.random() < .5 ? rnd(-5, 30) : rnd(70, 110)) + '%');
+        hero.style.setProperty('--r' + (i + 1), rnd(40, 70) + '%');
+      });
+    };
+    const place = () => { hero.style.transition = 'none'; compose(); void hero.offsetWidth; hero.style.transition = ''; }; // jump, no glide
+    place();
+    new MutationObserver(place).observe(hero, { attributes: true, attributeFilter: ['data-lang', 'data-vs'] });
+    if (!still) { setTimeout(compose, 300); setInterval(compose, 40000); }
   }
 
   // notch: one glass bar, bottom centre, on every page: the language search, then the page's own chart switches
