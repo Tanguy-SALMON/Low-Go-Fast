@@ -69,20 +69,22 @@ main { gap: 20px; }
 pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .who h2 { font-size: 28px; } .bar { grid-template-columns: 20px 78px minmax(0, 1fr) 64px; } }
-/* official links: a card that tips back on hover while a pin rises above it (after Aceternity's 3D pin) */
-.pin { position: absolute; right: 32px; top: 50%; translate: 0 -50%; width: 268px; perspective: 900px; }
-.pin-card { display: grid; gap: 2px; padding: 8px; border-radius: 16px; background: rgba(8,8,12,.38); border: 1px solid rgba(255,255,255,.16); transform-origin: 50% 100%; transition: transform .5s, border-color .5s; }
-.pin:hover .pin-card, .pin:focus-within .pin-card { transform: rotateX(14deg) scale(.97); border-color: rgba(255,255,255,.42); }
-.pin-card a { display: grid; padding: 5px 10px; border-radius: 10px; text-decoration: none; color: #fff; font-size: 13px; }
-.pin-card a span { font-size: 11px; color: rgba(255,255,255,.65); }
-.pin-card a:hover, .pin-card a:focus-visible { background: rgba(255,255,255,.14); }
-.pin-head { position: absolute; left: 50%; bottom: calc(100% - 6px); width: 1px; height: 0; background: linear-gradient(to top, var(--c1, #fff), transparent); transition: height .5s; pointer-events: none; }
-.pin-head i { position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity .3s; }
-.pin:hover .pin-head, .pin:focus-within .pin-head { height: 26px; }
-.pin:hover .pin-head i, .pin:focus-within .pin-head i { opacity: 1; }
+/* official links: a crisp slab in the language's colour glides to the pointed link, the arrow takes off */
+.pin { position: absolute; right: 32px; top: 50%; translate: 0 -50%; width: 268px; }
+.pin-card { position: relative; isolation: isolate; display: grid; gap: 2px; padding: 8px; border-radius: 16px; background: rgba(8,8,12,.38); border: 1px solid rgba(255,255,255,.16); }
+.pin-card::before { content: ''; position: absolute; z-index: -1; left: 8px; right: 8px; top: 0; height: var(--h, 46px); border-radius: 10px; translate: 0 var(--y, 8px); opacity: 0; scale: .96;
+  border: 1px solid transparent; background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 75%, #fff), var(--c1) 55%, color-mix(in srgb, var(--c1) 75%, #000)) padding-box, linear-gradient(135deg, var(--c1), color-mix(in srgb, var(--c1) 55%, #000)) border-box;
+  transition: translate .38s cubic-bezier(.3,1.5,.5,1), height .25s, opacity .2s, scale .25s; }
+.pin-card:hover::before, .pin-card:focus-within::before { opacity: 1; scale: 1; }
+.pin-card a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 5px 12px; border-radius: 10px; text-decoration: none; color: #fff; font-size: 13px; }
+.pin-card a b, .pin-card a span { grid-column: 1; transition: translate .3s cubic-bezier(.3,1.5,.5,1); }
+.pin-card a span { font-size: 11px; color: rgba(255,255,255,.7); }
+.pin-card a i { grid-area: 1 / 2 / span 2; font-style: normal; font-size: 16px; opacity: .45; transition: translate .3s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
+.pin-card a:is(:hover, :focus-visible) :is(b, span) { translate: 3px 0; color: #fff; }
+.pin-card a:is(:hover, :focus-visible) i { translate: 3px -3px; opacity: 1; }
 .hero .verdict { max-width: min(760px, calc(100% - 300px)); }
 @media (max-width: 900px) { .pin { position: static; translate: none; width: auto; } .hero .verdict { max-width: none; } }
-@media (prefers-reduced-motion: reduce) { .pin-card, .pin-head { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pin-card::before, .pin-card a * { transition: none !important; } }
 ::selection { background: color-mix(in srgb, var(--sel, #FF6700) 40%, #fff); color: #111; }
 .verdict .ver { font-size: 12.5px; color: rgba(255,255,255,.75); }
 /* every language one click away, under the header and sticky with it */
@@ -114,7 +116,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
       <label>Compare with <select id="vs" aria-label="Compare with"></select></label>
     </div>
     <div class="keys" id="keys"></div>
-    <nav class="pin" aria-label="Official links"><span class="pin-head" aria-hidden="true"><i></i></span><div class="pin-card" id="links"></div></nav>
+    <nav class="pin" aria-label="Official links"><div class="pin-card" id="links"></div></nav>
   </section>
 
   <div class="charts" id="charts"></div>
@@ -268,7 +270,9 @@ function draw() {
   if (vs) verdict.append(' ' + ratio(sp, me, vs));
 
   document.getElementById('links').replaceChildren(...LINKS[me].map(([what, url]) => {
-    const a = el('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.append(el('b', null, what), el('span', null, new URL(url).hostname + ' ↗')); return a;
+    const a = el('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; const arrow = el('i', null, '↗'); arrow.setAttribute('aria-hidden', 'true'); a.append(el('b', null, what), el('span', null, new URL(url).hostname), arrow);
+    const glide = () => { a.parentNode.style.setProperty('--y', a.offsetTop + 'px'); a.parentNode.style.setProperty('--h', a.offsetHeight + 'px'); };
+    a.addEventListener('pointerenter', glide); a.addEventListener('focus', glide); return a;
   }));
   document.documentElement.style.setProperty('--sel', LOOK[me][0]); // text selection takes the language's colour
   const banner = document.querySelector('.hero'); banner.dataset.lang = me; banner.style.setProperty('--c1', LOOK[me][0]); if (vs) { banner.dataset.vs = vs; banner.style.setProperty('--c2', LOOK[vs][0]); } else { delete banner.dataset.vs; banner.style.removeProperty('--c2'); } // the banner takes the language's colour
