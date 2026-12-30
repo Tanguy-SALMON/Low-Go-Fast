@@ -213,3 +213,16 @@ body .card:not(.hero), body .card.kpi, body .card.kpi:hover { background: var(--
 body .hero, body .seg, body .seg button, body .seg button[aria-pressed='true'], body .bar .track, body .bar:hover .track, body .bar.v .track, body .bar.v:hover .track, body .btn, body .tablewrap { box-shadow: none; }
 body .col .val { background: var(--panel); }
 body .col .stick { filter: none; }
+
+/* Banner: no stripes. Grain + two warm glows + a 45 degree gradient, after ChromaFlow */
+body .hero {
+  background-color: #16191E;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+    radial-gradient(70% 90% at 100% 0%, rgba(255,153,0,.55), transparent 62%),
+    radial-gradient(55% 80% at 78% 110%, rgba(214,31,92,.38), transparent 65%),
+    linear-gradient(45deg, #111318 0%, #1B1E26 38%, #3A1E22 68%, #8A2F0B 100%);
+  background-blend-mode: soft-light, screen, screen, normal;
+}
+/* not ranked: a dashed outline instead of stripes */
+body .col.alt .stick { background: linear-gradient(to bottom, var(--hi), var(--c) 52%, var(--lo)) border-box; border: 2px dashed #1D1D1F; }
