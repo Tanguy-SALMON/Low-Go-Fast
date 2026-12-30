@@ -140,3 +140,49 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape') panel.hidden = true; });
   addEventListener('scroll', () => { panel.hidden = true; }, { passive: true });
 })();
+
+// second theme: "dither" style (square corners, animated ordered-dither background) and a day/night switch, both remembered
+(() => {
+  const root = document.documentElement, top = document.querySelector('.top'); if (!top) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, params = new URLSearchParams(location.search);
+  const saved = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; // storage can be blocked
+  const keep = (k, v) => { try { localStorage.setItem(k, v); } catch { /* the choice lasts for this page only */ } };
+  const state = {
+    style: params.get('style') || saved('style') || 'classic',
+    theme: params.get('theme') || saved('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+  };
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], CELL = 3, layers = [];
+  const layer = (parent, rgb, cls) => {
+    const cv = document.createElement('canvas'); cv.className = 'dither ' + cls; cv.setAttribute('aria-hidden', 'true'); parent.prepend(cv);
+    layers.push({ cv, g: cv.getContext('2d'), rgb });
+  };
+  const draw = (t) => {
+    for (const { cv, g, rgb } of layers) {
+      const w = Math.ceil(cv.clientWidth / CELL), h = Math.ceil(cv.clientHeight / CELL); if (!w || !h) continue;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const img = g.createImageData(w, h), [r, gg, b, a] = rgb(), s = t / 9000;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = (Math.sin(x / 47 + s) + Math.sin(y / 31 - s * 1.3) + Math.sin((x + y) / 71 + s * .7)) / 6 + .5;
+        if (v * v * 16 > BAYER[(y & 3) * 4 + (x & 3)] + 2) img.data.set([r, gg, b, a], (y * w + x) * 4);
+      }
+      g.putImageData(img, 0, 0);
+    }
+  };
+  layer(document.body, () => state.theme === 'dark' ? [255, 255, 255, 22] : [29, 29, 31, 24], 'page');
+  const hero = document.querySelector('.hero'); if (hero) layer(hero, () => [255, 255, 255, 34], 'in');
+  let last = 0;
+  const tick = (t) => { if (state.style === 'dither' && t - last > 110) { last = t; draw(t); } requestAnimationFrame(tick); };
+
+  const bar = document.createElement('div'); bar.className = 'themes';
+  const button = (key, a, b, labelA, labelB) => {
+    const el = document.createElement('button'); el.type = 'button';
+    const show = () => { root.dataset[key] = state[key]; el.textContent = state[key] === a ? labelB : labelA; el.setAttribute('aria-label', 'Switch to ' + el.textContent); draw(performance.now()); };
+    el.addEventListener('click', () => { state[key] = state[key] === a ? b : a; keep(key, state[key]); show(); });
+    bar.append(el); show();
+  };
+  button('style', 'classic', 'dither', 'Classic', 'Dither');
+  button('theme', 'light', 'dark', 'Day', 'Night');
+  top.querySelector('.brand').after(bar);
+  addEventListener('resize', () => draw(performance.now()));
+  if (!still) requestAnimationFrame(tick);
+})();

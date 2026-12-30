@@ -70,3 +70,31 @@ main { padding-bottom: 96px; }
 @media (prefers-reduced-motion: reduce) { .navmenu { animation: none; transition: none; } }
 .navmenu .ico { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 5px; background: var(--c); color: #fff; font-size: 11px; font-weight: 700; }
 .navmenu .ico img { width: 13px; height: 13px; filter: brightness(0) invert(1); }
+
+/* switches */
+.themes { display: inline-flex; gap: 4px; }
+.themes button { height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9999px; background: var(--card); color: var(--ink); font: 500 12px var(--font); cursor: pointer; }
+.dither { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; image-rendering: pixelated; }
+.dither.in { position: absolute; z-index: 0; }
+
+/* second theme: square and dithered */
+:root[data-style='dither'] .dither { display: block; }
+:root[data-style='dither'] body { background: transparent; isolation: isolate; }
+:root[data-style='dither'] *:not(input[type=radio]), :root[data-style='dither'] *::before, :root[data-style='dither'] *::after { border-radius: 2px !important; }
+
+/* night */
+:root[data-theme='dark'] { color-scheme: dark; --bg: #0B0B0D; --card: #1C1C1F; --inset: #232327; --hover: #2C2C31; --panel: #17171A; --ink: #F5F5F7; --muted: #A1A1A6; --faint: #55555B; --line: rgba(255,255,255,.11); --zero: #2C2C31; --graphite: #3A3A40; }
+:root[data-theme='dark'] body .card:not(.hero), :root[data-theme='dark'] body .tablewrap, :root[data-theme='dark'] body #atbl, :root[data-theme='dark'] body #atbl th, :root[data-theme='dark'] body pre { background: var(--panel); color: var(--ink); }
+:root[data-theme='dark'] body .top { background: rgba(11,11,13,.86); }
+:root[data-theme='dark'] body .top select, :root[data-theme='dark'] body .hero select { background-color: var(--inset); color: var(--ink); }
+:root[data-theme='dark'] body .notch, :root[data-theme='dark'] body .tray, :root[data-theme='dark'] body .navmenu, :root[data-theme='dark'] body .langpop, :root[data-theme='dark'] body .goo-bg i, :root[data-theme='dark'] body .goo input { background-color: #1F1F23; background-image: none; color: var(--ink); border-color: var(--line); }
+:root[data-theme='dark'] body .notch .sep { border-color: rgba(255,255,255,.25); }
+:root[data-theme='dark'] body .notch .grp:hover { background: rgba(255,255,255,.08); }
+:root[data-theme='dark'] body .strip a[aria-current] { background: color-mix(in srgb, var(--sel) 25%, #0B0B0D); color: color-mix(in srgb, var(--sel) 30%, #fff); }
+:root[data-theme='dark'] body #atbl td { background: var(--panel); }
+:root[data-theme='dark'] body #atbl td.on { background: var(--inset); }
+:root[data-theme='dark'] body #atbl tbody tr:hover td, :root[data-theme='dark'] body tbody tr:hover { background: var(--hover); }
+.dither.in { z-index: -1; }
+:root[data-style='dither'] body .hero { isolation: isolate; }
+:root[data-theme='dark'] body .goo label { color: var(--muted); }
+.top .nav { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
