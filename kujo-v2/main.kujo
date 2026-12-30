@@ -1,0 +1,853 @@
+# LangBench strategy backtest in Kujo, second version (../SPEC.md):
+#   kujo run --jit --scheduler-no-timeout main.kujo -- <data_dir> <out_file> <threads> [step]
+#
+# Written for the experimental JIT of Kujo 1.11.0 (see README.md):
+#   - Everything is in one file: functions imported from a module run much slower.
+#   - Hot functions bind with `let` and `mut` (a numbered slot), never `name := value` (a lookup by name).
+#   - Under the JIT an array read costs several times a float operation, so the window loops read a bar
+#     once and use it for several windows. Every window is still summed or scanned in full, oldest bar first.
+#   - Float `==` compares within an epsilon, so no float is ever tested with `==`.
+
+# ---------------------------------------------------------------- loading (SPEC 3)
+
+# The exact f64 powers of ten 1.0 .. 1e15.
+func pow10_table() {
+    mut scale := [1.0]
+    mut p10 := 1
+    for n in 15 {
+        p10 = p10 * 10
+        scale = push(scale, to_float(p10))
+    }
+    return scale
+}
+
+# The JIT leaves a loop that contains `throw` to the VM, which is faster on strings.
+# SPEC 3 exact decimal parse of one column of already validated fields: integer m divided by 10^k.
+func parse_column(rows, column, scale) {
+    mut out := []
+    mut parts := []
+    mut digits := ""
+    mut k := 0
+    mut v := 0.0
+    for row in rows {
+        parts = split(row[column], ".")
+        digits = parts[0]
+        k = 0
+        if len(parts) > 1 {
+            k = len(parts[1])
+            digits = digits + parts[1]
+        }
+        v = to_float(to_int(digits))
+        # "-0" reads as the integer 0: put the sign back.
+        if starts_with(digits, "-") && v >= 0.0 { v = -v }
+        if len(digits) > 15 && len(replace(digits, "-", "")) > 15 { throw("more than 15 digits: " + digits) }
+        if k > 0 { v = v / scale[k] }
+        out = push(out, v)
+    }
+    return out
+}
+
+# Parses the text of one candle file into [O, H, L, C]. Throws on any malformed line.
+func parse_candles(text, name) {
+    # One native scan checks the format of the whole file; the loops below only convert.
+    if !regex_match(text, "^((-?[0-9]+,(-?[0-9]+(\\.[0-9]+)?,){4}[^,\\r\\n]+)?\\r?(\\n|$))*$") { throw(name + ": malformed line") }
+    mut rows := []
+    mut row := []
+    mut ts := 0
+    mut prev := 0
+    for line in split(text, "\n") {
+        # Longer than "\r": not an empty line.
+        if len(line) > 1 {
+            row = split(line, ",")
+            ts = to_int(row[0])
+            if ts <= prev && len(rows) > 0 { throw(name + ": timestamps not increasing at " + row[0]) }
+            prev = ts
+            rows = push(rows, row)
+        }
+    }
+    let scale = pow10_table()
+    return [parse_column(rows, 1, scale), parse_column(rows, 2, scale), parse_column(rows, 3, scale), parse_column(rows, 4, scale)]
+}
+
+# [symbol names, candles per symbol]: every *.csv regular file of dir, in byte order of the name.
+func load_dir(dir) {
+    mut names := []
+    mut candles := []
+    for name in sort(list_dir(dir)) {
+        path := dir + "/" + name
+        if !ends_with(name, ".csv") || !path_is_file(path) { continue }
+        names = push(names, substring(name, 0, len(name) - 4))
+        candles = push(candles, parse_candles(read_file(path), name))
+    }
+    return [names, candles]
+}
+
+# ---------------------------------------------------------------- indicators (SPEC 4)
+
+# Regression slope over n closes in bps of the close per bar (4.4); direct O(n) per bar, eight bars at a time:
+# in one turn of the inner loop a0..a7 each add the term of the same weight for bars i..i+7.
+func slope(c, n, total) {
+    mut out := slice(c, 0, total)
+    let half = to_float(n - 1) / 2.0
+    let sxx = to_float(n * (n * n - 1)) / 12.0
+    let first = -half
+    let stop = total - 7
+    mut i := n - 1
+    mut k := 0
+    mut end := 0
+    mut w := 0.0
+    mut a0 := 0.0
+    mut x0 := 0.0
+    mut a1 := 0.0
+    mut x1 := 0.0
+    mut a2 := 0.0
+    mut x2 := 0.0
+    mut a3 := 0.0
+    mut x3 := 0.0
+    mut a4 := 0.0
+    mut x4 := 0.0
+    mut a5 := 0.0
+    mut x5 := 0.0
+    mut a6 := 0.0
+    mut x6 := 0.0
+    mut a7 := 0.0
+    mut x7 := 0.0
+    while i < stop {
+        k = i - n + 1
+        w = first
+        a0 = 0.0
+        a1 = 0.0
+        a2 = 0.0
+        a3 = 0.0
+        a4 = 0.0
+        a5 = 0.0
+        a6 = 0.0
+        a7 = 0.0
+        x0 = c[k]
+        k += 1
+        x1 = c[k]
+        k += 1
+        x2 = c[k]
+        k += 1
+        x3 = c[k]
+        k += 1
+        x4 = c[k]
+        k += 1
+        x5 = c[k]
+        k += 1
+        x6 = c[k]
+        k += 1
+        end = i + 8
+        while k < end {
+            x7 = c[k]
+            a0 = a0 + w * x0
+            a1 = a1 + w * x1
+            a2 = a2 + w * x2
+            a3 = a3 + w * x3
+            a4 = a4 + w * x4
+            a5 = a5 + w * x5
+            a6 = a6 + w * x6
+            a7 = a7 + w * x7
+            x0 = x1
+            x1 = x2
+            x2 = x3
+            x3 = x4
+            x4 = x5
+            x5 = x6
+            x6 = x7
+            w = w + 1.0
+            k += 1
+        }
+        out[i] = a0 / sxx / c[i] * 10000.0
+        out[i + 1] = a1 / sxx / x0 * 10000.0
+        out[i + 2] = a2 / sxx / x1 * 10000.0
+        out[i + 3] = a3 / sxx / x2 * 10000.0
+        out[i + 4] = a4 / sxx / x3 * 10000.0
+        out[i + 5] = a5 / sxx / x4 * 10000.0
+        out[i + 6] = a6 / sxx / x5 * 10000.0
+        out[i + 7] = a7 / sxx / x6 * 10000.0
+        i += 8
+    }
+    while i < total {
+        k = i - n + 1
+        a0 = 0.0
+        w = first
+        while k <= i {
+            x0 = c[k]
+            a0 = a0 + w * x0
+            w = w + 1.0
+            k += 1
+        }
+        out[i] = a0 / sxx / x0 * 10000.0
+        i += 1
+    }
+    return out
+}
+
+# Highest high of the previous b bars, bar i excluded (4.5); direct O(b) scan per bar, six bars at a time.
+# The bars that only some of the six windows contain come before and after the inner loop.
+func highest(h, b, total) {
+    mut out := slice(h, 0, total)
+    let stop = total - 5
+    mut i := b
+    mut k := 0
+    mut x := 0.0
+    mut m0 := 0.0
+    mut m1 := 0.0
+    mut m2 := 0.0
+    mut m3 := 0.0
+    mut m4 := 0.0
+    mut m5 := 0.0
+    while i < stop {
+        k = i - b
+        x = h[k]
+        m0 = x
+        x = h[k + 1]
+        if x > m0 { m0 = x }
+        m1 = x
+        x = h[k + 2]
+        if x > m0 { m0 = x }
+        if x > m1 { m1 = x }
+        m2 = x
+        x = h[k + 3]
+        if x > m0 { m0 = x }
+        if x > m1 { m1 = x }
+        if x > m2 { m2 = x }
+        m3 = x
+        x = h[k + 4]
+        if x > m0 { m0 = x }
+        if x > m1 { m1 = x }
+        if x > m2 { m2 = x }
+        if x > m3 { m3 = x }
+        m4 = x
+        k += 5
+        m5 = h[k]
+        while k < i {
+            x = h[k]
+            if x > m0 { m0 = x }
+            if x > m1 { m1 = x }
+            if x > m2 { m2 = x }
+            if x > m3 { m3 = x }
+            if x > m4 { m4 = x }
+            if x > m5 { m5 = x }
+            k += 1
+        }
+        out[i] = m0
+        x = h[i]
+        if x > m1 { m1 = x }
+        if x > m2 { m2 = x }
+        if x > m3 { m3 = x }
+        if x > m4 { m4 = x }
+        if x > m5 { m5 = x }
+        out[i + 1] = m1
+        x = h[i + 1]
+        if x > m2 { m2 = x }
+        if x > m3 { m3 = x }
+        if x > m4 { m4 = x }
+        if x > m5 { m5 = x }
+        out[i + 2] = m2
+        x = h[i + 2]
+        if x > m3 { m3 = x }
+        if x > m4 { m4 = x }
+        if x > m5 { m5 = x }
+        out[i + 3] = m3
+        x = h[i + 3]
+        if x > m4 { m4 = x }
+        if x > m5 { m5 = x }
+        out[i + 4] = m4
+        x = h[i + 4]
+        if x > m5 { m5 = x }
+        out[i + 5] = m5
+        i += 6
+    }
+    while i < total {
+        k = i - b
+        m0 = h[k]
+        while k < i {
+            x = h[k]
+            if x > m0 { m0 = x }
+            k += 1
+        }
+        out[i] = m0
+        i += 1
+    }
+    return out
+}
+
+# Lowest low of the previous b bars, same shape as highest().
+func lowest(l, b, total) {
+    mut out := slice(l, 0, total)
+    let stop = total - 5
+    mut i := b
+    mut k := 0
+    mut x := 0.0
+    mut m0 := 0.0
+    mut m1 := 0.0
+    mut m2 := 0.0
+    mut m3 := 0.0
+    mut m4 := 0.0
+    mut m5 := 0.0
+    while i < stop {
+        k = i - b
+        x = l[k]
+        m0 = x
+        x = l[k + 1]
+        if x < m0 { m0 = x }
+        m1 = x
+        x = l[k + 2]
+        if x < m0 { m0 = x }
+        if x < m1 { m1 = x }
+        m2 = x
+        x = l[k + 3]
+        if x < m0 { m0 = x }
+        if x < m1 { m1 = x }
+        if x < m2 { m2 = x }
+        m3 = x
+        x = l[k + 4]
+        if x < m0 { m0 = x }
+        if x < m1 { m1 = x }
+        if x < m2 { m2 = x }
+        if x < m3 { m3 = x }
+        m4 = x
+        k += 5
+        m5 = l[k]
+        while k < i {
+            x = l[k]
+            if x < m0 { m0 = x }
+            if x < m1 { m1 = x }
+            if x < m2 { m2 = x }
+            if x < m3 { m3 = x }
+            if x < m4 { m4 = x }
+            if x < m5 { m5 = x }
+            k += 1
+        }
+        out[i] = m0
+        x = l[i]
+        if x < m1 { m1 = x }
+        if x < m2 { m2 = x }
+        if x < m3 { m3 = x }
+        if x < m4 { m4 = x }
+        if x < m5 { m5 = x }
+        out[i + 1] = m1
+        x = l[i + 1]
+        if x < m2 { m2 = x }
+        if x < m3 { m3 = x }
+        if x < m4 { m4 = x }
+        if x < m5 { m5 = x }
+        out[i + 2] = m2
+        x = l[i + 2]
+        if x < m3 { m3 = x }
+        if x < m4 { m4 = x }
+        if x < m5 { m5 = x }
+        out[i + 3] = m3
+        x = l[i + 3]
+        if x < m4 { m4 = x }
+        if x < m5 { m5 = x }
+        out[i + 4] = m4
+        x = l[i + 4]
+        if x < m5 { m5 = x }
+        out[i + 5] = m5
+        i += 6
+    }
+    while i < total {
+        k = i - b
+        m0 = l[k]
+        while k < i {
+            x = l[k]
+            if x < m0 { m0 = x }
+            k += 1
+        }
+        out[i] = m0
+        i += 1
+    }
+    return out
+}
+
+# The two EMAs, the ATR, the RSI (SPEC 4.1 to 4.3) and the simulation (SPEC 5), one pass over the bars.
+# No position can open before bar `warm`, so the bars before it only feed the indicators.
+func simulate(o, h, l, c, sl, hh, ll, p, warm, xor4) {
+    let total = len(c)
+    let last = total - 1
+    if last <= warm { return [0, 0, 0.0, 3421674724, 2216829733] }
+    let fast = p[0]
+    let slow = p[1]
+    let rn = p[5]
+    let hold = p[9]
+    let smin = to_float(p[3]) / 100.0
+    let nsmin = -smin
+    let rsi_hi = to_float(p[6])
+    let rsi_lo = to_float(100 - p[6])
+    let ks = to_float(p[7]) / 10.0
+    let kt = to_float(p[8]) / 10.0
+    let af = 2.0 / to_float(fast + 1)
+    let az = 2.0 / to_float(slow + 1)
+    let nf = to_float(rn)
+    let n1 = to_float(rn - 1)
+
+    # Indicator values at bar `warm`.
+    let ag_al = rsi_start(c, rn, warm)
+    mut ef := ema_start(c, fast, af, warm)
+    mut es := ema_start(c, slow, az, warm)
+    mut at := atr_start(h, l, c, warm)
+    mut ag := ag_al[0]
+    mut al := ag_al[1]
+
+    mut side := 0
+    mut ei := 0
+    mut entry := 0.0
+    mut stop := 0.0
+    mut target := 0.0
+    mut trades := 0
+    mut wins := 0
+    mut net := 0.0
+    mut hash := [3421674724, 2216829733]
+
+    mut t := warm
+    mut hit := false
+    mut px := 0.0
+    mut op := 0.0
+    mut hi := 0.0
+    mut lo := 0.0
+    mut cl := c[warm]
+    mut pc := 0.0
+    mut r := 0.0
+    mut d := 0.0
+    mut g := 0.0
+    mut m := 0.0
+    while t < total {
+        if t > warm {
+            pc = cl
+            op = o[t]
+            hi = h[t]
+            lo = l[t]
+            cl = c[t]
+            ef = ef + af * (cl - ef)
+            es = es + az * (cl - es)
+            r = hi - lo
+            d = hi - pc
+            if d < 0.0 { d = -d }
+            if d > r { r = d }
+            d = lo - pc
+            if d < 0.0 { d = -d }
+            if d > r { r = d }
+            at = (at * 13.0 + r) / 14.0
+            d = cl - pc
+            g = 0.0
+            m = 0.0
+            if d > 0.0 { g = d }
+            if d < 0.0 { m = -d }
+            ag = (ag * n1 + g) / nf
+            al = (al * n1 + m) / nf
+        }
+        # ag and al are never negative, so !(x > 0.0) is the exact test for zero.
+        if al > 0.0 { r = 100.0 - 100.0 / (1.0 + ag / al) }
+        else if ag > 0.0 { r = 100.0 }
+        else { r = 50.0 }
+
+        # Step 1: manage the open position (stop gap, stop, target gap, target, time or end).
+        if side != 0 {
+            hit = true
+            if side == 1 {
+                if op <= stop { px = op }
+                else if lo <= stop { px = stop }
+                else if op >= target { px = op }
+                else if hi >= target { px = target }
+                else if t - ei + 1 >= hold || t == last { px = cl }
+                else { hit = false }
+            } else {
+                if op >= stop { px = op }
+                else if hi >= stop { px = stop }
+                else if op <= target { px = op }
+                else if lo <= target { px = target }
+                else if t - ei + 1 >= hold || t == last { px = cl }
+                else { hit = false }
+            }
+            if hit {
+                if side == 1 { d = px - entry }
+                else { d = entry - px }
+                d = d / entry * 10000.0 - 10.0
+                trades += 1
+                if d > 0.0 { wins += 1 }
+                net = net + d
+                hash = hash_trade(hash, ei, t, side, xor4)
+                side = 0
+            }
+        }
+        # Step 2: signal on the close of bar t, filled at the next open.
+        if side == 0 && t < last && at > 0.0 {
+            m = sl[t]
+            if ef > es && m > smin && r < rsi_hi && cl > hh[t] { side = 1 }
+            else if ef < es && m < nsmin && r > rsi_lo && cl < ll[t] { side = -1 }
+            if side != 0 {
+                ei = t + 1
+                entry = o[ei]
+                if side == 1 {
+                    stop = entry - ks * at
+                    target = entry + kt * at
+                } else {
+                    stop = entry + ks * at
+                    target = entry - kt * at
+                }
+            }
+        }
+        t += 1
+    }
+    return [trades, wins, net, hash[0], hash[1]]
+}
+
+# EMA(n) at bar `to` (`to` >= n - 1).
+func ema_start(c, n, alpha, to) {
+    mut s := 0.0
+    mut x := 0.0
+    mut i := 0
+    while i < n {
+        x = c[i]
+        s = s + x
+        i += 1
+    }
+    mut e := s / to_float(n)
+    while i <= to {
+        x = c[i]
+        e = e + alpha * (x - e)
+        i += 1
+    }
+    return e
+}
+
+# Wilder ATR(14) at bar `to` (`to` >= 14).
+func atr_start(h, l, c, to) {
+    mut hi := 0.0
+    mut lo := 0.0
+    mut pc := c[0]
+    mut r := 0.0
+    mut d := 0.0
+    mut a := 0.0
+    mut i := 1
+    while i <= to {
+        hi = h[i]
+        lo = l[i]
+        r = hi - lo
+        d = hi - pc
+        if d < 0.0 { d = -d }
+        if d > r { r = d }
+        d = lo - pc
+        if d < 0.0 { d = -d }
+        if d > r { r = d }
+        if i > 14 { a = (a * 13.0 + r) / 14.0 }
+        else {
+            a = a + r
+            if i == 14 { a = a / 14.0 }
+        }
+        pc = c[i]
+        i += 1
+    }
+    return a
+}
+
+# [average gain, average loss] of the Wilder RSI(n) at bar `to` (`to` >= n).
+func rsi_start(c, n, to) {
+    let nf = to_float(n)
+    let n1 = to_float(n - 1)
+    mut ag := 0.0
+    mut al := 0.0
+    mut d := 0.0
+    mut g := 0.0
+    mut m := 0.0
+    mut i := 1
+    while i <= to {
+        d = c[i] - c[i - 1]
+        g = 0.0
+        m = 0.0
+        if d > 0.0 { g = d }
+        if d < 0.0 { m = -d }
+        if i > n {
+            ag = (ag * n1 + g) / nf
+            al = (al * n1 + m) / nf
+        } else {
+            ag = ag + g
+            al = al + m
+            if i == n {
+                ag = ag / nf
+                al = al / nf
+            }
+        }
+        i += 1
+    }
+    return [ag, al]
+}
+
+# FNV-1a 64 of one trade (SPEC 8.3). Kujo integers stop on overflow and wrapping_mul() is a slow native call,
+# so the hash is held as two 32-bit halves [high, low]. Prime = 2^40 + 435.
+func hash_trade(hash, ei, t, side, xor4) {
+    mut hi := hash[0]
+    mut lo := hash[1]
+    mut v := ei
+    mut k := 0
+    mut a := 0
+    mut b := 0
+    while k < 17 {
+        if v > 0 {
+            a = lo % 16
+            b = lo / 16 % 16
+            lo = lo - a - b * 16 + xor4[a * 16 + v % 16] + xor4[b * 16 + v / 16 % 16] * 16
+            v = v / 256
+        }
+        a = lo * 435
+        hi = (hi * 435 + a / 4294967296 + lo % 16777216 * 256) % 4294967296
+        lo = a % 4294967296
+        k += 1
+        if k == 8 { v = t }
+        if k == 16 {
+            if side == 1 { v = 1 }
+            else { v = 2 }
+        }
+    }
+    return [hi, lo]
+}
+
+func xor4_table() {
+    mut a := []
+    for i in 256 { a = push(a, bit_xor(i / 16, i % 16)) }
+    return a
+}
+
+# ---------------------------------------------------------------- grid, units and workers (SPEC 6, 7)
+
+# The 2304 settings; each is [fast, slow, slope_len, slope_min_c, brk, rsi_n, rsi_hi, kstop_t, ktgt_t, hold].
+func build_grid() {
+    mut g := []
+    for fast in [5, 10, 20] {
+        for slow in [50, 100, 200] {
+            for sn in [20, 40] {
+                for smin in [10, 40] {
+                    for brk in [20, 40] {
+                        for rn in [9, 14] {
+                            for rhi in [70, 80] {
+                                for ks in [15, 25] {
+                                    for kt in [20, 40] {
+                                        for hold in [60, 240] {
+                                            g = push(g, [fast, slow, sn, smin, brk, rn, rhi, ks, kt, hold])
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return g
+}
+
+# One unit: recomputes every indicator, then runs the simulation. Returns [trades, wins, net, hash high, hash low].
+func run_unit(candles, p, xor4) {
+    let o = candles[0]
+    let h = candles[1]
+    let l = candles[2]
+    let c = candles[3]
+    let total = len(c)
+    mut warm := p[1] - 1
+    for w in [p[0] - 1, 14, p[5], p[2] - 1, p[4]] {
+        if w > warm { warm = w }
+    }
+    let sl = slope(c, p[2], total)
+    let hh = highest(h, p[4], total)
+    let ll = lowest(l, p[4], total)
+    return simulate(o, h, l, c, sl, hh, ll, p, warm, xor4)
+}
+
+# A worker: takes unit numbers from a shared counter until the list is done.
+# Returns [[position, trades, wins, net, hash], ...].
+func work(candles, grid, units, counter) {
+    nsym := len(candles)
+    total := len(units)
+    xor4 := xor4_table()
+    mut done := []
+    loop {
+        i := shared_add_int(counter, 1) - 1
+        if i >= total { break }
+        u := units[i]
+        r := run_unit(candles[u % nsym], grid[u / nsym], xor4)
+        done = push(done, [i, r[0], r[1], r[2], bit_or(bit_shl(r[3], 32), r[4])])
+    }
+    return done
+}
+
+# ---------------------------------------------------------------- output (SPEC 8) and command line (SPEC 1)
+
+func fail(message) { throw(message) }
+
+# True when the sign bit is set, -0.0 included (only its text form tells it from 0.0).
+func sign_set(x) {
+    if x < 0.0 { return true }
+    if x > 0.0 { return false }
+    return starts_with(to_string(x), "-")
+}
+
+# The 64 bits of a normal or zero f64 as a signed i64; every *2 and /2 step is exact.
+func f64_bits(x) {
+    mut e := 1075
+    mut a := x
+    mut sign := 0
+    if sign_set(x) {
+        a = -x
+        sign = bit_shl(1, 63)
+    }
+    if !(a > 0.0) { return sign }
+    while a >= 9007199254740992.0 {
+        a = a / 2.0
+        e += 1
+    }
+    while a < 4503599627370496.0 {
+        a = a * 2.0
+        e = e - 1
+    }
+    # In its own function: the JIT cannot compile one that contains `throw` and retries it on every call.
+    if e <= 0 || e >= 2047 { fail("f64_bits: value outside the normal range") }
+    return bit_or(sign, (e - 1) * 4503599627370496 + to_int(a))
+}
+
+# FNV-1a 64 offset basis 0xcbf29ce484222325 as a signed i64 (Kujo has no unsigned integers).
+func fnv_offset() { return -3750763034362895579 }
+
+# One FNV-1a step: xor the byte, then multiply by the FNV prime with 64-bit wrap-around.
+func fnv_byte(h, x) { return wrapping_mul(bit_xor(h, x), 1099511628211) }
+
+# Feeds the 8 little-endian bytes of v into h.
+func fnv_u64(h, v) {
+    mut x := h
+    mut b := 0
+    while b < 64 {
+        x = fnv_byte(x, bit_and(bit_shr(v, b), 255))
+        b += 8
+    }
+    return x
+}
+
+# 16 lowercase hex digits of a 64-bit pattern.
+func hex16(v) {
+    digits := "0123456789abcdef"
+    mut out := ""
+    mut sh := 60
+    while sh >= 0 {
+        d := bit_and(bit_shr(v, sh), 15)
+        out = out + substring(digits, d, d + 1)
+        sh = sh - 4
+    }
+    return out
+}
+
+func usage() {
+    eprint("usage: kujo run main.kujo -- <data_dir> <out_file> <threads> [step]   (threads >= 1, step >= 1)")
+    exit(2)
+}
+
+func arg_int(s) {
+    if !regex_match(s, "^[+]?[0-9]{1,18}$") { usage() }
+    v := to_int(replace(s, "+", ""))
+    if v < 1 { usage() }
+    return v
+}
+
+# Seconds with 3 decimals from a performance_now() difference in milliseconds.
+func secs(ms) {
+    return format_fixed(ms / 1000.0, 3)
+}
+
+# N workers = N-1 language tasks plus the main script, all taking units from the shared counter.
+# The main script works too because its cooperative scheduler has a fixed 120 s deadline that starts at the
+# first suspending await: awaiting only after the unit list is empty keeps that wait to the last units.
+# Kujo admits at most 16 tasks.
+func run_workers(candles, grid, units, workers) {
+    mut handles := []
+    extra := workers - 1
+    for n in extra {
+        handles = push(handles, spawn_task(func () { return work(candles, grid, units, "next_unit") }))
+    }
+    # The main share comes first; the awaits that follow only wait for the units still in flight.
+    mut all := [work(candles, grid, units, "next_unit")]
+    for hd in handles {
+        all = push(all, await await_task(hd))
+    }
+    return all
+}
+
+func main() {
+    argv := args()
+    if len(argv) != 3 && len(argv) != 4 { usage() }
+    threads := arg_int(argv[2])
+    mut step := 1
+    if len(argv) == 4 { step = arg_int(argv[3]) }
+
+    t0 := performance_now()
+    data := load_dir(argv[0])
+    names := data[0]
+    candles := data[1]
+    t1 := performance_now()
+
+    nsym := len(names)
+    mut bars := 0
+    for s in candles { bars += len(s[3]) }
+    grid := build_grid()
+    mut units := []
+    mut sid := 0
+    while sid < len(grid) {
+        if sid % step == 0 {
+            for k in nsym { units = push(units, sid * nsym + k) }
+        }
+        sid += 1
+    }
+    total := len(units)
+
+    t2 := performance_now()
+    shared_set("next_unit", 0)
+    mut batches := []
+    if threads == 1 {
+        batches = [work(candles, grid, units, "next_unit")]
+    } else {
+        mut workers := threads
+        if workers > 17 {
+            eprint("note: Kujo admits 16 concurrent tasks; using 17 workers (16 tasks and the main script)")
+            workers = 17
+        }
+        batches = run_workers(candles, grid, units, workers)
+    }
+    mut slots := []
+    for i in total { slots = push(slots, null) }
+    for batch in batches {
+        for r in batch { slots[r[0]] = r }
+    }
+    t3 := performance_now()
+
+    mut lines := ["sid,symbol,fast,slow,slope_len,slope_min_c,brk,rsi_n,rsi_hi,kstop_t,ktgt_t,hold,trades,wins,net_bps,net_bits,hash"]
+    mut trades := 0
+    mut wins := 0
+    mut tn := 0.0
+    mut th := fnv_offset()
+    mut i := 0
+    while i < total {
+        let u = units[i]
+        let r = slots[i]
+        let row = u / nsym
+        mut line := to_string(row) + "," + names[u % nsym]
+        for v in grid[row] { line = line + "," + to_string(v) }
+        let net = r[3]
+        line = line + "," + to_string(r[1]) + "," + to_string(r[2]) + "," + format_fixed(net, 6) + "," + hex16(f64_bits(net)) + "," + hex16(r[4])
+        lines = push(lines, line)
+        trades += r[1]
+        wins += r[2]
+        tn = tn + net
+        th = fnv_u64(th, r[4])
+        i += 1
+    }
+    write_file(argv[1], join(lines, "\n") + "\n", true)
+    t4 := performance_now()
+
+    print("lang=kujo build=none threads=" + to_string(threads))
+    print("symbols=" + to_string(nsym) + " bars=" + to_string(bars) + " settings=" + to_string(len(grid)) + " units=" + to_string(total))
+    print("trades=" + to_string(trades) + " wins=" + to_string(wins) + " net_bps=" + format_fixed(tn, 6) + " net_bits=" + hex16(f64_bits(tn)) + " hash=" + hex16(th))
+    print("load_s=" + secs(t1 - t0) + " compute_s=" + secs(t3 - t2) + " write_s=" + secs(t4 - t3))
+}
+
+main()

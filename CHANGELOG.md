@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.12.1 (30 December 2026)
+
+- kujo-v2/: a faster Kujo backtest, work in progress: not verified, not timed, not in the ranking.
+
 ## 1.12.0 (30 December 2026)
 
 - New page, Plugins: which language can load, reload and remove plugins while the application runs, feature by feature; the same list on each language page.

@@ -1,0 +1,124 @@
+# Tests for main.kujo, which must stay one file: run them joined, from this folder.
+#   { sed '$d' main.kujo; cat tests.kujo; } > /tmp/kujo-tests.kujo
+#   kujo run --jit /tmp/kujo-tests.kujo -- <data_dir> <expected/step16.txt>
+
+func check(label, got, want) {
+    if got != want { throw("FAIL " + label + ": got " + to_string(got) + ", want " + to_string(want)) }
+    print("ok " + label)
+}
+
+func check_rejected(label, text) {
+    mut rejected := false
+    try { parse_candles(text, label) } except e { rejected = true }
+    check("rejects " + label, rejected, true)
+}
+
+# Exact comparison: `==` on floats uses an epsilon.
+func same_floats(a, b, start) {
+    mut i := start
+    while i < len(b) {
+        if a[i] < b[i] || a[i] > b[i] { return false }
+        i += 1
+    }
+    return len(a) == len(b)
+}
+
+# The window formulas of SPEC 4.4 and 4.5, one bar at a time.
+func plain_windows(c, n) {
+    let sxx = to_float(n * (n * n - 1)) / 12.0
+    mut s := slice(c, 0, len(c))
+    mut top := slice(c, 0, len(c))
+    mut bot := slice(c, 0, len(c))
+    mut i := 0
+    mut j := 0
+    mut acc := 0.0
+    mut hi := 0.0
+    mut lo := 0.0
+    while i < len(c) {
+        if i >= n - 1 {
+            acc = 0.0
+            j = 0
+            while j < n {
+                acc = acc + (to_float(j) - to_float(n - 1) / 2.0) * c[i - n + 1 + j]
+                j += 1
+            }
+            s[i] = acc / sxx / c[i] * 10000.0
+        }
+        if i >= n {
+            hi = c[i - n]
+            lo = c[i - n]
+            j = i - n + 1
+            while j < i {
+                if c[j] > hi { hi = c[j] }
+                if c[j] < lo { lo = c[j] }
+                j += 1
+            }
+            top[i] = hi
+            bot[i] = lo
+        }
+        i += 1
+    }
+    return [s, top, bot]
+}
+
+func tests() {
+    # SPEC 8.4 formatting vectors (decimals built by one exact division).
+    check("fmt 0.0078125", format_fixed(0.0078125, 6), "0.007812")
+    check("fmt -0.0078125", format_fixed(-0.0078125, 6), "-0.007812")
+    check("fmt 2.5e-7", format_fixed(25.0 / 100000000.0, 6), "0.000000")
+    check("fmt -2.5e-7", format_fixed(-25.0 / 100000000.0, 6), "-0.000000")
+    check("fmt 5e-7", format_fixed(5.0 / 10000000.0, 6), "0.000000")
+    check("fmt 1.5e-6", format_fixed(15.0 / 10000000.0, 6), "0.000002")
+    check("fmt 123.4567885", format_fixed(1234567885.0 / 10000000.0, 6), "123.456789")
+    check("fmt -0.0", format_fixed(-1.0 * 0.0, 6), "-0.000000")
+    check("fmt 1/3", format_fixed(1.0 / 3.0, 6), "0.333333")
+
+    check("bits 1.0", hex16(f64_bits(1.0)), "3ff0000000000000")
+    check("bits -2.0", hex16(f64_bits(-2.0)), "c000000000000000")
+    check("bits -0.0", hex16(f64_bits(-1.0 * 0.0)), "8000000000000000")
+    check("fnv 'a'", hex16(fnv_byte(fnv_offset(), 97)), "af63dc4c8601ec8c")
+
+    # The two-halves hash of a trade against the one-byte-at-a-time FNV-1a.
+    for trade in [[0, 0, 1], [255, 256, 2], [64753, 64754, 1], [16777215, 16777216, 2]] {
+        parts := hash_trade([3421674724, 2216829733], trade[0], trade[1], trade[2], xor4_table())
+        want := fnv_byte(fnv_u64(fnv_u64(fnv_offset(), trade[0]), trade[1]), trade[2])
+        check("trade hash " + to_string(trade), hex16(bit_or(bit_shl(parts[0], 32), parts[1])), hex16(want))
+    }
+
+    good := parse_candles("1,-0.1,-0,3.25,4,x\r\n\n7,1,2,3,5.50,y", "good")
+    check("parse -0.1", hex16(f64_bits(good[0][0])), "bfb999999999999a")
+    check("parse -0", hex16(f64_bits(good[1][0])), "8000000000000000")
+    check("parse 5.50", hex16(f64_bits(good[3][1])), "4016000000000000")
+    check_rejected("5 fields", "1,2,3,4,5\n")
+    check_rejected("7 fields", "1,2,3,4,5,6,7\n")
+    check_rejected("empty volume", "1,2,3,4,5,\n")
+    check_rejected("bad character", "1,2,3,4x,5,6\n")
+    check_rejected("16 digits", "1,2,3,4,1234567890.123456,6\n")
+    check_rejected("equal timestamps", "1,2,3,4,5,6\n1,2,3,4,5,6\n")
+
+    argv := args()
+    data := load_dir(argv[0])
+    c := data[1][0][3]
+    # Lengths around the tile sizes, so every tail length is covered.
+    for bars in [10, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57] {
+        for n in [20, 40] {
+            some := slice(c, 0, bars)
+            want := plain_windows(some, n)
+            ok := same_floats(slope(some, n, bars), want[0], n - 1) && same_floats(highest(some, n, bars), want[1], n) && same_floats(lowest(some, n, bars), want[2], n)
+            check("windows bars=" + to_string(bars) + " n=" + to_string(n), ok, true)
+        }
+    }
+
+    # First unit of the expected file (sid 0, first symbol) recomputed from the candles.
+    check("grid size", len(build_grid()), 2304)
+    r := run_unit(data[1][0], build_grid()[0], xor4_table())
+    row := split(split(read_file(argv[1]), "\n")[1], ",")
+    check("unit 0 trades", to_string(r[0]), row[12])
+    check("unit 0 wins", to_string(r[1]), row[13])
+    check("unit 0 net_bps", format_fixed(r[2], 6), row[14])
+    check("unit 0 net_bits", hex16(f64_bits(r[2])), row[15])
+    check("unit 0 hash", hex16(bit_or(bit_shl(r[3], 32), r[4])), row[16])
+    print("all tests passed")
+}
+
+tests()
