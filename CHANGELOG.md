@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.11.2 (30 December 2026)
+
+- Home banner: dark dither from grey to dark red, so the white text reads.
+
 ## 1.11.1 (30 December 2026)
 
 - Softer hover: the other bars barely fade, no outline or dots on the hovered column, the card stays.

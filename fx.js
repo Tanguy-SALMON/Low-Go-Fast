@@ -173,17 +173,17 @@
     const one = hex('--c1') || [255, 103, 0], two = hex('--c2') || one;
     const ramp = (c) => [[.14, 0], [.3, 0], [.5, 0], [.74, 0], [1, 0], [1, .28], [1, .55]].map(([k, white]) => c.map((v) => v * k + (255 - v * k) * white));
     const a = ramp(one), b = ramp(two), last = a.length - 1;
-    const trio = hero.dataset.lang ? null : ['#FF6700', '#E8336D', '#4F6BFF'].map((c) => ramp([1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)))); // home: one colour per light
+    // home: charcoal grey to dark red, dark everywhere so the white text stays readable
+    const dusk = hero.dataset.lang ? null : ['#141416', '#1D1D20', '#27262A', '#30252A', '#3F1C23', '#52151D', '#661019'].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
     const lights = [1, 2, 3].map((i) => [num('--x' + i), num('--y' + i), num('--r' + i) || .55]);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const img = g.createImageData(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let v = .1; const part = lights.map(([lx, ly, r]) => { const dx = (x / w - lx) / r, dy = (y / h - ly) / .95, q = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)); v += q * .62; return q * q + .02; });
+      let v = .1; for (const [lx, ly, r] of lights) { const dx = (x / w - lx) / r, dy = (y / h - ly) / .95; v += Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)) * .62; }
       const threshold = (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
-      const p = Math.min(1, v * (.3 + .7 * x / w)) * last, i = Math.min(last - 1, Math.floor(p)); // calmer on the left, where the text is
+      const p = Math.min(1, dusk ? .75 * x / w + .25 * v : v * (.3 + .7 * x / w)) * last, i = Math.min(last - 1, Math.floor(p)); // calmer on the left, where the text is
       let stops = x / w > threshold ? b : a;
-      if (trio) { let pickAt = (BAYER[(x & 3) * 4 + (y & 3)] + .5) / 16 * (part[0] + part[1] + part[2]), n = 0; while (n < 2 && pickAt > part[n]) pickAt -= part[n++]; stops = trio[n]; }
-      const c = stops[p - i > threshold ? i + 1 : i], o = (y * w + x) * 4;
+      const c = (dusk || stops)[p - i > threshold ? i + 1 : i], o = (y * w + x) * 4;
       img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
     }
     g.putImageData(img, 0, 0);
@@ -202,7 +202,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.11.1';
+const SITE_VERSION = '1.11.2';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
