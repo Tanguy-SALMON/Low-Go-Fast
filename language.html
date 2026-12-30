@@ -86,6 +86,8 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 @media (max-width: 900px) { .pin { position: static; translate: none; width: auto; } .hero .verdict { max-width: none; } }
 @media (prefers-reduced-motion: reduce) { .pin-card::before, .pin-card a * { transition: none !important; } }
 ::selection { background: color-mix(in srgb, var(--sel, #FF6700) 40%, #fff); color: #111; }
+.pitch { margin: 0; max-width: min(760px, calc(100% - 300px)); font-size: 17px; line-height: 1.45; font-weight: 560; color: #fff; }
+@media (max-width: 900px) { .pitch { max-width: none; } }
 .verdict .ver { font-size: 12.5px; color: rgba(255,255,255,.75); }
 /* every language one click away, under the header and sticky with it */
 .strip { flex: 0 0 calc(100% + 22px); margin: 0 -11px; justify-content: space-between; display: flex; gap: 4px; overflow-x: auto; position: relative; scrollbar-width: none; }
@@ -117,6 +119,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 <main>
   <section class="card hero">
     <div class="who"><span class="ico" id="tile"></span><h2 id="name"></h2></div>
+    <p class="pitch" id="pitch"></p>
     <p class="verdict" id="verdict"></p>
     <div class="filters">
       <label>Compare with <select id="vs" aria-label="Compare with"></select></label>
@@ -161,6 +164,28 @@ const SIZE = [
 const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
   Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'],
   Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'] };
+// why use it for vibe coding: three options per language (TAGLINES.md); `use` picks the one shown
+const TAGLINE = {
+  Blood: { use: 'A', A: "A checker that argues before the code runs: 12+ errors stopped at compile time, and the output was right as soon as it built.", B: "Within 1.26x of the fastest here, with safety checks on.", C: "When the agent wants vectors, it can write them: the std.simd redo ran in 1.19 s (not ranked)." },
+  C: { use: 'A', A: "The reference everyone is measured against: 3.79 s, a 37 KB binary and zero compiler errors from its agent.", B: "Done in 7.1 minutes, the quickest agent of the first run.", C: "Most lines of the first run (1,391) and no bounds checks: fast, if the tests are good." },
+  Elixir: { use: 'A', A: "Zero failed attempts: its agent built, tested and matched the output without a single error.", B: "Right output on the 2nd try, with 1 warning and no compiler error.", C: "Not for raw number crunching (about 17x C), but 8 VM processes cut 66.7 s to 16.6 s." },
+  Gleam: { use: 'A', A: "Its type checker flagged 4 mistakes, and no run ever produced a wrong result.", B: "One build, nothing to tune: gleam export erlang-shipment and ship.", C: "Slow on tight float loops here (86.9 s): pick it for the Erlang VM, not for raw arithmetic." },
+  Go: { use: 'A', A: "Fewest output tokens of the first run (26,748) and zero compiler errors.", B: "A clean build in 1.47 s keeps every agent loop short.", C: "Right output on the 2nd try; about 2x slower than C on this test." },
+  Kujo: { use: 'A', A: "No build step at all: the agent writes, then runs.", B: "The whole backtest in 691 lines, fewer than C, Go or Rust.", C: "A bytecode VM, about 900x C here: keep it away from heavy loops." },
+  Lisp: { use: 'A', A: "Fast even without optimisation: 6.48 s, the best unoptimised build by far.", B: "Within 1.3x of the fastest with only the light optimisation setting.", C: "Its 3 compiler errors were all in the build script, none in the Lisp program." },
+  MoonBit: { use: 'A', A: "Native speed from a young language: 4.09 s, 1.07x the C control of its session.", B: "A strict, talkative compiler (26 errors, 51 warnings), and no run ever gave a wrong result.", C: "Single-threaded at heart: its library has no threads, so its agent wrote them in C." },
+  Nim: { use: 'A', A: "742 lines, the shortest program of the first run.", B: "One mistake, reported 3 times, then the right output on the 4th try.", C: "Builds in 0.72 s and runs at 1.6x C with bounds checks on." },
+  "Objective-C": { use: 'A', A: "C speed (3.65 s) with a 77 KB binary.", B: "Its agent chose warnings as errors: 18+ errors, all in test code, none in the program.", C: "Right output on the 2nd try, in 9.4 minutes." },
+  OCaml: { use: 'A', A: "545 lines, the second shortest of 19, and the right output on the 3rd try.", B: "Done in 6.4 minutes; its 2 build errors were one dune setting, seen twice.", C: "Native code built in 0.54 s, about 2.6x C here without flambda." },
+  Odin: { use: 'A', A: "Fastest of 19 here (3.53 s), inside a 3% tie at the top.", B: "598 lines, the third shortest of 19.", C: "Remember one flag: -o:speed, or the default build is 9x slower." },
+  Python: { use: 'A', A: "The shortest program of 19 (482 lines) and the fewest output tokens of any agent measured (16,988).", B: "Right output on the first try, with no compiler error and no test failure.", C: "Prototype here, then port: about 48x C, and 8 threads do not help under the GIL." },
+  Rust: { use: 'A', A: "Five tool calls, the fewest of any agent, and zero compiler errors.", B: "4.01 s at opt-level 1, 3.48 s at opt-level 3 (not ranked).", C: "Bounds checks on, and still within 1.14x of the fastest." },
+  Sweat: { use: 'A', A: "Its agent finished in 6.6 minutes with a single compiler error.", B: "24.7 s with the official compiler; a patched, unofficial one already does 7.36 s.", C: "Right output on the 3rd try, with 21 attempts in all." },
+  Swift: { use: 'A', A: "Second fastest of 19 (3.59 s) with safety checks on, in 799 lines.", B: "Zero compiler errors and the right output on the 2nd try.", C: "Always build release: the debug build took 539 s, 150x slower." },
+  TypeScript: { use: 'A', A: "The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.", B: "Compiles in 0.15 s, the quickest of the 16 measured builds.", C: "About 2.7x C on Node.js, and worker threads give 5x on 8 threads." },
+  V: { use: 'A', A: "C-like speed (4.69 s on V master) in 901 lines, with zero compiler errors from its agent.", B: "Build from master with -prod: release 0.5.3 is 3.7x slower on this test.", C: "Quick to write, but 6 compiler bugs turned up along the way." },
+  Zig: { use: 'A', A: "Tied at the top (3.65 s) with safety checks kept on.", B: "Its overflow check caught a real bug: the run stopped instead of writing a wrong number.", C: "Plan for builds: 40.6 s from an empty cache." },
+};
 const REPO = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
 // official links, checked 2026-12-30: [what, url]; a missing X account is left out
 const GH = 'https://github.com/', X = 'https://x.com/';
@@ -281,6 +306,7 @@ function draw() {
   document.title = me + ' · Go Low Go Fast';
   const t = document.getElementById('tile'); t.replaceWith(Object.assign(tile(me), { id: 'tile' }));
   document.getElementById('name').textContent = me;
+  document.getElementById('pitch').textContent = TAGLINE[me][TAGLINE[me].use];
   const sp = METRICS[0], [k, of] = rank(sp, me), x = val(sp, me), c = val(sp, 'C');
   const verdict = document.getElementById('verdict');
   const big = (s) => el('b', null, s);
