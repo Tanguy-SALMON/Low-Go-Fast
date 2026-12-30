@@ -156,6 +156,7 @@ const SIZE = [
   ['Rust', 1112, 585, 29, 0.53], ['Blood', 871, 470, 33, 0.58], ['Lisp', 863, 40966, 137, 0.32], ['V', 901, 1148, 37, 4.68],
   ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21],
   ['MoonBit', 995, 704, 25, 3.80], ['OCaml', 545, 1476, 47, 0.54], ['TypeScript', 676, null, 153, 0.15], ['Elixir', 735, null, 715, 0.85], ['Gleam', 1249, null, 683, 0.48], ['Python', 482, null, 113, null],
+  ['Sweat', 798, 208, 28, 0.06],
 ];
 // colour and icon per language; a letter tile where no icon exists
 const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
@@ -179,7 +180,7 @@ const TAGLINE = {
   Rust: { use: 'A', A: "Five tool calls, the fewest of any agent, and zero compiler errors.", B: "4.01 s at opt-level 1, 3.48 s at opt-level 3 (not ranked).", C: "Bounds checks on, and still within 1.14x of the fastest." },
   Sweat: { use: 'A', A: "Its agent finished in 6.6 minutes with a single compiler error.", B: "24.7 s with the official compiler; a patched, unofficial one already does 7.36 s.", C: "Right output on the 3rd try, with 21 attempts in all." },
   Swift: { use: 'A', A: "Second fastest of 19 (3.59 s) with safety checks on, in 799 lines.", B: "Zero compiler errors and the right output on the 2nd try.", C: "Always build release: the debug build took 539 s, 150x slower." },
-  TypeScript: { use: 'A', A: "The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.", B: "Compiles in 0.15 s, the quickest of the 16 measured builds.", C: "About 2.7x C on Node.js, and worker threads give 5x on 8 threads." },
+  TypeScript: { use: 'A', A: "The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.", B: "Compiles in 0.15 s: the agent never waits for the build.", C: "About 2.7x C on Node.js, and worker threads give 5x on 8 threads." },
   V: { use: 'A', A: "C-like speed (4.69 s on V master) in 901 lines, with zero compiler errors from its agent.", B: "Build from master with -prod: release 0.5.3 is 3.7x slower on this test.", C: "Quick to write, but 6 compiler bugs turned up along the way." },
   Zig: { use: 'A', A: "Tied at the top (3.65 s) with safety checks kept on.", B: "Its overflow check caught a real bug: the run stopped instead of writing a wrong number.", C: "Plan for builds: 40.6 s from an empty cache." },
 };

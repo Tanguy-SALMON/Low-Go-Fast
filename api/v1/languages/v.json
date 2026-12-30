@@ -4,6 +4,7 @@
     "One agent and one run per language: agent figures describe this run, not a law.",
     "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
     "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.",
     "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
   ],
   "name": "V",
@@ -40,6 +41,9 @@
     "first_identical_output_try": 2,
     "cache_read_tokens": 649310
   },
+  "notes": [
+    "Speed is V master running v2/. Source lines, binary size, memory, build time and agent figures come from the first run (v/, custom flags)."
+  ],
   "build_command": "v -prod -o bin/langbench-prod .",
   "build_note": "V master e4c91e9: -prod, V's only optimised mode.",
   "links": [

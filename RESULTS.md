@@ -124,7 +124,7 @@ Optimised build. Build time is a clean build on a busy Mac, so only a rough guid
 | Gleam | 1249 | n/a | 683 | 0.48 |
 | Python | 482 | n/a | 113 | n/a |
 
-¹ From V's first, custom build. Sweat was not measured here. Gleam, Elixir, TypeScript and Python make no single binary (n/a): they run on the Erlang VM, Node.js and CPython. Python has no build step.
+¹ From V's first, custom build. Gleam, Elixir, TypeScript and Python make no single binary (n/a): they run on the Erlang VM, Node.js and CPython. Python has no build step.
 
 ## Is it fair?
 

@@ -4,6 +4,7 @@
     "One agent and one run per language: agent figures describe this run, not a law.",
     "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
     "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.",
     "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
   ],
   "name": "Odin",
@@ -24,6 +25,7 @@
     "clean_build_s": 2.21
   },
   "agent": null,
+  "notes": [],
   "build_command": "odin build src -o:speed -define:BUILD=speed -out:build/speed/langbench",
   "build_note": "Odin dev-2026-12a. RESULTS-DETAILS.md names the ranked build -o:speed; the full line is from odin/README.md.",
   "links": [

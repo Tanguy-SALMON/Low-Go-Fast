@@ -12,21 +12,27 @@ const AGENT = new Function('return ' + home.slice(home.indexOf('[', home.indexOf
 const today = new Date().toISOString().slice(0, 10);
 
 const ADDED = ['Gleam', 'Elixir', 'OCaml', 'MoonBit', 'TypeScript', 'Python'];
+const NOTES = {
+  V: ['Speed is V master running v2/. Source lines, binary size, memory, build time and agent figures come from the first run (v/, custom flags).'],
+  Sweat: ['Its agent hand-tuned two loops, a step the others were not asked to take: these times are those of a tuned program.'],
+};
 const ranked = SPEED.filter((r) => !r[4]).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
 const caveats = [
   'One agent and one run per language: agent figures describe this run, not a law.',
   'Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.',
   'Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.',
+  'Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.',
   'Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties.',
 ];
 const languages = ranked.map(([name, t1, t8, debug], i) => {
-  const [, lines = null, kb = null, mb = null, build = null] = SIZE.find((r) => r[0] === name) ?? []; // Sweat was not measured
+  const [, lines = null, kb = null, mb = null, build = null] = SIZE.find((r) => r[0] === name) ?? [];
   const a = AGENT.find((r) => r[0] === name), slug = INFO[name][0], tag = TAGLINE[name];
   return {
     name, slug, version: VERSION[name], tagline: tag[tag.use],
-    speed: { rank_1_thread: i + 1, of: ranked.length, compute_s_1_thread: t1, compute_s_8_threads: t8, compute_s_debug_1_thread: debug },
+    speed: { rank_1_thread: 1 + ranked.filter((r) => r[1] < t1).length, of: ranked.length, compute_s_1_thread: t1, compute_s_8_threads: t8, compute_s_debug_1_thread: debug },
     size: { source_lines: lines, binary_kb: kb, memory_mb: mb, clean_build_s: build },
     agent: a ? { model: ADDED.includes(name) ? 'claude-opus-5-5' : 'claude-opus-5-6', effort: 'medium', output_tokens: a[1], thinking_tokens: a[2], tool_calls: a[3], wall_min: a[4], model_min: a[5], requests: a[6], tries: a[7], attempts: a[8], failed: a[9], compiler_errors: a[10], compiler_errors_is_lower_bound: ['Objective-C', 'Blood'].includes(name), first_identical_output_try: a[11], cache_read_tokens: a[12] } : null,
+    notes: NOTES[name] ?? [],
     build_command: INFO[name][2], build_note: INFO[name][3],
     links: LINKS[name].map(([label, url]) => ({ label, url })),
     urls: { page: `${BASE}lang/${slug}.html`, interactive: `${BASE}language.html?l=${slug}`, json: `${BASE}api/v1/languages/${slug}.json`, source: `${REPO}/tree/main/${INFO[name][1][0][0]}`, source_zip: `${BASE}sources/${slug}.zip` },
@@ -53,6 +59,7 @@ const rows = (l) => [
   ['Version', l.version], ['Speed rank, 1 thread', `${l.speed.rank_1_thread} of ${l.speed.of}`], ['Compute time, 1 thread', na(l.speed.compute_s_1_thread, ' s')], ['Compute time, 8 threads', na(l.speed.compute_s_8_threads, ' s')],
   ['Peak memory', na(l.size.memory_mb, ' MB')], ['Binary size', na(l.size.binary_kb, ' KB')], ['Source lines', na(l.size.source_lines)], ['Clean build', na(l.size.clean_build_s, ' s')],
   ...(l.agent ? [['Agent model', `${l.agent.model}, ${l.agent.effort}`], ['Agent output tokens', na(l.agent.output_tokens)], ['Agent tool calls', na(l.agent.tool_calls)], ['Agent wall time', na(l.agent.wall_min, ' min')], ['Compiler errors', na(l.agent.compiler_errors) + (l.agent.compiler_errors_is_lower_bound ? '+' : '')]] : [['Agent figures', 'not recorded']]),
+  ...l.notes.map((n) => ['Note', n]),
   ['Build command', l.build_command],
 ];
 for (const l of languages) {

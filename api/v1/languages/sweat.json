@@ -4,6 +4,7 @@
     "One agent and one run per language: agent figures describe this run, not a law.",
     "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
     "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.",
     "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
   ],
   "name": "Sweat",
@@ -18,10 +19,10 @@
     "compute_s_debug_1_thread": null
   },
   "size": {
-    "source_lines": null,
-    "binary_kb": null,
-    "memory_mb": null,
-    "clean_build_s": null
+    "source_lines": 798,
+    "binary_kb": 208,
+    "memory_mb": 28,
+    "clean_build_s": 0.06
   },
   "agent": {
     "model": "claude-opus-5-6",
@@ -40,6 +41,9 @@
     "first_identical_output_try": 3,
     "cache_read_tokens": 1987092
   },
+  "notes": [
+    "Its agent hand-tuned two loops, a step the others were not asked to take: these times are those of a tuned program."
+  ],
   "build_command": "sweat build . --release -o bin/backtest-light",
   "build_note": "Sweat 1.2.4. The line is from sweat/README.md.",
   "links": [

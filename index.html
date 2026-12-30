@@ -12,15 +12,15 @@
 <title>Go Low Go Fast · Agentic Benchmark</title>
 <link rel="alternate" type="application/json" href="api/v1/languages.json" title="Benchmark data (JSON)">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
-<meta name="description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest written in 19 languages.">
+<meta name="description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).">
 <link rel="canonical" href="https://tanguy-salmon.github.io/Low-Go-Fast/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#FF6700">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Go Low Go Fast">
-<meta property="og:title" content="Go Low Go Fast · Agentic Benchmark"><meta property="og:description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest written in 19 languages.">
+<meta property="og:title" content="Go Low Go Fast · Agentic Benchmark"><meta property="og:description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).">
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "Go Low Go Fast \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest written in 19 languages.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "Go Low Go Fast benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest written in 19 languages.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "Go Low Go Fast \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "Go Low Go Fast benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
 <link rel="stylesheet" href="shell.css">
 <style>
 /* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows).
@@ -113,6 +113,18 @@ td.r, th.r { text-align: right; }
 #atbl .who { display: flex; align-items: center; gap: 9px; }
 #atbl .ico { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; font-size: 11px; font-weight: 700; }
 #atbl .ico img { width: 14px; height: 14px; }
+.langpop dt { white-space: nowrap; }
+.langpop { position: fixed; z-index: 40; width: 250px; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid color-mix(in srgb, var(--c) 45%, #fff); pointer-events: none; }
+.langpop[hidden] { display: none; }
+.langpop .head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.langpop .head div { display: grid; line-height: 1.3; }
+.langpop .head span { font-size: 11px; color: var(--muted); }
+.langpop .ico { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--c); color: #fff; font-weight: 700; }
+.langpop .ico img { width: 17px; height: 17px; filter: brightness(0) invert(1); }
+.langpop dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 0; font-size: 12px; }
+.langpop dt { color: var(--muted); }
+.langpop dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.langpop p { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
 </style>
 <link rel="stylesheet" href="fx.css">
 </head>
@@ -213,7 +225,7 @@ const SPEED = [
 const SIZE = [
   ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.33], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 37, 26, 0.32],
   ['Rust', 1112, 585, 29, 0.53], ['Blood', 871, 470, 33, 0.58], ['Lisp', 863, 40966, 137, 0.32], ['V', 901, 1148, 37, 4.68],
-  ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21], ['Sweat', null, null, null, null],
+  ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21], ['Sweat', 798, 208, 28, 0.06],
   ['MoonBit', 995, 704, 25, 3.80], ['OCaml', 545, 1476, 47, 0.54], ['TypeScript', 676, null, 153, 0.15], ['Elixir', 735, null, 715, 0.85], ['Gleam', 1249, null, 683, 0.48], ['Python', 482, null, 113, null],
 ];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -225,6 +237,30 @@ const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'],
   Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'],
   Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'] };
 
+// a column opens its language page, and shows a card while pointed at or focused
+function opens(c, n) {
+  const go = () => window.open('language.html?l=' + (n === 'Objective-C' ? 'objc' : n.toLowerCase()), '_blank', 'noopener');
+  c.style.cursor = 'pointer'; c.tabIndex = 0; c.setAttribute('role', 'link'); c.dataset.n = n;
+  c.addEventListener('click', go); c.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  for (const ev of ['pointerenter', 'focus']) c.addEventListener(ev, () => card(c, n));
+  for (const ev of ['pointerleave', 'blur']) c.addEventListener(ev, () => { pop.hidden = true; });
+}
+const pop = document.createElement('div'); pop.className = 'langpop'; pop.hidden = true; pop.setAttribute('role', 'tooltip'); document.body.append(pop);
+addEventListener('scroll', () => { pop.hidden = true; }, { passive: true, capture: true });
+function card(c, n) {
+  const ranked = SPEED.filter((r) => !r[4]).sort((a, b) => a[1] - b[1]), s = SPEED.find((r) => r[0] === n), z = SIZE.find((r) => r[0] === n) || [], a = AGENT.find((r) => r[0] === n);
+  const show = (v, u) => v == null ? 'n/a' : v.toLocaleString('en') + u, [color, icon] = LOOK[n];
+  const head = el('div', 'head'), tile = el('span', 'ico', icon ? null : n[0]), who = el('div'), dl = el('dl');
+  if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
+  who.append(el('b', null, n), el('span', null, VERSION[n])); head.append(tile, who);
+  for (const [k, v] of [['Speed, 1 thread', show(s[1], ' s') + ' · #' + (ranked.indexOf(s) + 1) + ' of ' + ranked.length], ['Speed, 8 threads', show(s[2], ' s')], ['Memory', show(z[3], ' MB')],
+    ['Output tokens', a ? show(a[1], '') : 'not recorded'], ['Tool calls', a ? show(a[3], '') : 'not recorded'], ['Compiler errors', a ? num(a[10], 10, n) : 'not recorded']]) dl.append(el('dt', null, k), el('dd', null, v));
+  pop.replaceChildren(head, dl, el('p', null, 'Click to open the ' + n + ' page'));
+  pop.style.setProperty('--c', color); pop.hidden = false;
+  const r = c.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  const x = r.right + 10 + w <= innerWidth - 8 ? r.right + 10 : r.left - w - 10; // beside the column, never over its value
+  pop.style.left = Math.max(8, x) + 'px'; pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top + 20)) + 'px';
+}
 const box = document.getElementById('bars');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function drawBars() {
@@ -241,13 +277,10 @@ function drawBars() {
     const name = r[0] === 'V' && state.m !== 'none' ? 'V · -prod' : r[0];
     const c = el('div', 'col' + (base === 'V' ? ' v' : '') + (r[4] ? ' alt' : ''));
     c.style.setProperty('--c', color);
-    c.title = name + ': ' + fmt(r[col]) + ' s, ' + (r[col] / ref).toFixed(2) + 'x the time of C' + (r[4] ? ' (not ranked)' : '');
     const plot = el('div', 'plot'), stick = el('div', 'stick'), tile = el('div', 'ico', icon ? null : base[0]);
     stick.style.height = Math.max(3, H * top / r[col]) + 'px'; // taller = faster
     if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
-    c.style.cursor = 'pointer'; c.tabIndex = 0; c.setAttribute('role', 'link');
-    const go = () => window.open('language.html?l=' + (base === 'Objective-C' ? 'objc' : base.toLowerCase()), '_blank', 'noopener');
-    c.addEventListener('click', go); c.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    opens(c, base);
     plot.append(el('div', 'val num', fmt(r[col])), stick); c.append(plot, tile, el('div', 'name', name));
     return c;
   }), tag);
@@ -305,7 +338,7 @@ function drawAgents() {
   const rows = AGENT.slice().sort((a, b) => a[am] - b[am] || a[0].localeCompare(b[0])), low = Math.max(1, rows[0][am]);
   document.getElementById('abars').replaceChildren(...rows.map((r) => {
     const [color, icon] = LOOK[r[0]], c = el('div', 'col'), plot = el('div', 'plot'), stick = el('div', 'stick'), tile = el('div', 'ico', icon ? null : r[0][0]);
-    c.style.setProperty('--c', color); stick.style.height = Math.max(3, 240 * (rows[0][am] === 0 ? 1 / (1 + r[am]) : low / r[am])) + 'px'; c.title = r[0] + ': ' + num(r[am], am, r[0]);
+    c.style.setProperty('--c', color); stick.style.height = Math.max(3, 240 * (rows[0][am] === 0 ? 1 / (1 + r[am]) : low / r[am])) + 'px'; opens(c, r[0]);
     if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
     plot.append(el('div', 'val num', num(r[am], am, r[0])), stick); c.append(plot, tile, el('div', 'name', r[0])); return c;
   }));

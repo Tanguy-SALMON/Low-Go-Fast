@@ -7,7 +7,7 @@
 1. [Odin](https://tanguy-salmon.github.io/Low-Go-Fast/lang/odin.html): 3.534 s / 0.66 s. Fastest of 19 here (3.53 s), inside a 3% tie at the top.
 2. [Swift](https://tanguy-salmon.github.io/Low-Go-Fast/lang/swift.html): 3.585 s / 0.69 s. Second fastest of 19 (3.59 s) with safety checks on, in 799 lines.
 3. [Objective-C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/objc.html): 3.645 s / 0.68 s. C speed (3.65 s) with a 77 KB binary.
-4. [Zig](https://tanguy-salmon.github.io/Low-Go-Fast/lang/zig.html): 3.645 s / 0.69 s. Tied at the top (3.65 s) with safety checks kept on.
+3. [Zig](https://tanguy-salmon.github.io/Low-Go-Fast/lang/zig.html): 3.645 s / 0.69 s. Tied at the top (3.65 s) with safety checks kept on.
 5. [C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/c.html): 3.79 s / 0.72 s. The reference everyone is measured against: 3.79 s, a 37 KB binary and zero compiler errors from its agent.
 6. [Rust](https://tanguy-salmon.github.io/Low-Go-Fast/lang/rust.html): 4.012 s / 0.77 s. Five tool calls, the fewest of any agent, and zero compiler errors.
 7. [MoonBit](https://tanguy-salmon.github.io/Low-Go-Fast/lang/moonbit.html): 4.089 s / 0.803 s. Native speed from a young language: 4.09 s, 1.07x the C control of its session.
@@ -29,6 +29,7 @@
 - One agent and one run per language: agent figures describe this run, not a law.
 - Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.
 - Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.
+- Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.
 - Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties.
 
 ## Data

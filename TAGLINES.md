@@ -138,7 +138,7 @@ Sources : RESULTS.md (3,59 s, 2e ; 799 lignes ; debug 539 s, 150 fois) ; REPORT.
 ## TypeScript
 
 - **A.** The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.
-- **B.** Compiles in 0.15 s, the quickest of the 16 measured builds.
+- **B.** Compiles in 0.15 s: the agent never waits for the build.
 - **C.** About 2.7x C on Node.js, and worker threads give 5x on 8 threads.
 
 Sources : REPORT.md (4,0 min, le plus court de tous les agents mesurés ; 3 essais ; 0 erreur) ; RESULTS.md (build 0,15 s, le plus court des 16 builds mesurés ; 10,55 / 3,84 = 2,7 ; 10,55 / 2,06 = 5,1).

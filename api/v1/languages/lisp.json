@@ -4,6 +4,7 @@
     "One agent and one run per language: agent figures describe this run, not a law.",
     "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
     "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.",
     "Builds are not all at the same optimisation level (see RESULTS-DETAILS.md). Differences of about 3% are ties."
   ],
   "name": "Lisp",
@@ -40,6 +41,7 @@
     "first_identical_output_try": 4,
     "cache_read_tokens": 2879424
   },
+  "notes": [],
   "build_command": "sbcl --dynamic-space-size 16GB --script build.lisp light",
   "build_note": "SBCL 2.6.11: (speed 1, safety 1).",
   "links": [
