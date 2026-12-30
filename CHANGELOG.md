@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.23.1 (30 December 2026)
+
+- Size, memory and build time measured for the production builds that changed (C, Objective-C, Rust, Blood, Nim, Lisp) and for V's current -prod build.
+
 ## 1.23.0 (30 December 2026)
 
 - skills/: one page per language for an LLM (build commands, usual mistakes, speed, traps, checks), linked from each language page and llms.txt.

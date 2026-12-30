@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Full ranking \u00b7 Go Low Go Fast", "description": "Programming languages ranked on compute time, peak memory, binary size, source lines and build time, with C as the reference.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.23.0">
+<link rel="stylesheet" href="shell.css?v=1.23.1">
 <style>
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
 .list { display: grid; gap: 4px; position: relative; }
@@ -38,7 +38,7 @@
 @media (max-width: 640px) { .bar { grid-template-columns: 26px 96px minmax(0, 1fr) 70px; gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.23.0">
+<link rel="stylesheet" href="fx.css?v=1.23.1">
 </head>
 <body>
 <div class="top">
@@ -71,9 +71,9 @@ const SPEED = [
 ];
 // name, source lines, binary KB, memory MB (1 thread), build s
 const SIZE = [
-  ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.33], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 37, 26, 0.32],
-  ['Rust', 1112, 585, 29, 0.53], ['Blood', 871, 470, 33, 0.58], ['Lisp', 863, 40966, 137, 0.32], ['V', 901, 1148, 37, 4.68],
-  ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21],
+  ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.38], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 53, 26, 0.45],
+  ['Rust', 1112, 572, 29, 0.78], ['Blood', 871, 519, 33, 0.69], ['Lisp', 863, 41032, 137, 0.41], ['V', 901, 247, 32, 2.86],
+  ['Nim', 742, 178, 47, 0.96], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21],
   ['MoonBit', 995, 704, 25, 3.80], ['OCaml', 545, 1476, 47, 0.54], ['TypeScript', 676, null, 153, 0.15], ['Elixir', 735, null, 715, 0.85], ['Gleam', 1249, null, 683, 0.48], ['Python', 482, null, 113, null],
   ['Sweat', 798, 208, 28, 0.06],
 ];
@@ -150,6 +150,6 @@ for (const b of document.querySelectorAll('#scale button')) b.addEventListener('
 });
 drawList(); drawDetail();
 </script>
-<script src="fx.js?v=1.23.0"></script>
+<script src="fx.js?v=1.23.1"></script>
 </body>
 </html>

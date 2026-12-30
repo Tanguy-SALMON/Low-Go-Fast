@@ -10,7 +10,7 @@
   "name": "C",
   "slug": "c",
   "version": "Apple clang 21.0.0",
-  "tagline": "The reference everyone is measured against: 3.62 s, a 51 KB binary and zero compiler errors from its agent.",
+  "tagline": "The reference everyone is measured against: 3.62 s, a 53 KB binary and zero compiler errors from its agent.",
   "speed": {
     "rank_1_thread": 5,
     "of": 19,
@@ -20,9 +20,9 @@
   },
   "size": {
     "source_lines": 1391,
-    "binary_kb": 37,
+    "binary_kb": 53,
     "memory_mb": 26,
-    "clean_build_s": 0.32
+    "clean_build_s": 0.45
   },
   "agent": {
     "model": "claude-opus-5-6",

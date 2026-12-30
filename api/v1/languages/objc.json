@@ -22,7 +22,7 @@
     "source_lines": 1081,
     "binary_kb": 77,
     "memory_mb": 46,
-    "clean_build_s": 0.33
+    "clean_build_s": 0.38
   },
   "agent": {
     "model": "claude-opus-5-6",

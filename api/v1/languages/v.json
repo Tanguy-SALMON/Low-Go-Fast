@@ -20,9 +20,9 @@
   },
   "size": {
     "source_lines": 901,
-    "binary_kb": 1148,
-    "memory_mb": 37,
-    "clean_build_s": 4.68
+    "binary_kb": 247,
+    "memory_mb": 32,
+    "clean_build_s": 2.86
   },
   "agent": {
     "model": "claude-opus-5-6",

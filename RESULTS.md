@@ -68,7 +68,19 @@ Measured again on the M1, 3 rounds, output identical, with a C control at 3.79 s
 | OCaml dune dev (debug view) | 9.93 | 1.79 |
 | MoonBit `--debug` (debug view) | 17.06 | 3.10 |
 
-Size, memory and build time were not measured again for these builds.
+Size, memory and build time of the builds that changed (30 December 2026). Memory: peak at 1 thread on the M1, 3 runs, output identical. Build: median of 3 clean builds on the M5.
+
+| Language | Binary KB | Memory MB | Build s |
+|---|---|---|---|
+| C | 53 | 26 | 0.45 |
+| Objective-C | 77 | 46 | 0.38 |
+| Rust | 572 | 29 | 0.78 |
+| Blood | 519 | 33 | 0.69 |
+| Nim | 178 | 47 | 0.96 |
+| Lisp | 41032 | 137 | 0.41 |
+| V (`-prod`, current code) | 247 | 32 | 2.86 |
+
+The other languages' production build did not change. The table "Size, memory and build time" below shows the earlier builds.
 
 ## What to take away
 

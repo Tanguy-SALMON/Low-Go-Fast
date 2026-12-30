@@ -8,7 +8,7 @@
 2. [Odin](https://tanguy-salmon.github.io/Low-Go-Fast/lang/odin.html): 3.534 s / 0.66 s. 3.53 s, second of 19 and within 5% of the fastest, in only 598 lines of code.
 3. [Rust](https://tanguy-salmon.github.io/Low-Go-Fast/lang/rust.html): 3.544 s / 0.671 s. Five tool calls, the fewest of any agent, zero compiler errors, and 3.54 s in release.
 4. [Swift](https://tanguy-salmon.github.io/Low-Go-Fast/lang/swift.html): 3.585 s / 0.69 s. Fourth of 19 (3.59 s) with its safety checks on, in only 799 lines.
-5. [C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/c.html): 3.617 s / 0.678 s. The reference everyone is measured against: 3.62 s, a 51 KB binary and zero compiler errors from its agent.
+5. [C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/c.html): 3.617 s / 0.678 s. The reference everyone is measured against: 3.62 s, a 53 KB binary and zero compiler errors from its agent.
 6. [Zig](https://tanguy-salmon.github.io/Low-Go-Fast/lang/zig.html): 3.645 s / 0.69 s. 3.65 s, within 8% of the fastest, with all of its safety checks kept on.
 7. [MoonBit](https://tanguy-salmon.github.io/Low-Go-Fast/lang/moonbit.html): 4.089 s / 0.803 s. Native speed from a young language: 4.09 s, about 1.13x the time of C.
 8. [Blood](https://tanguy-salmon.github.io/Low-Go-Fast/lang/blood.html): 4.11 s / 0.773 s. A strict checker: 12+ errors stopped at compile time, then the output was right at once.
@@ -41,7 +41,7 @@
 - Peak memory: 46 MB
 - Binary size: 77 KB
 - Source lines: 1,081
-- Clean build: 0.33 s
+- Clean build: 0.38 s
 - Agent model: claude-opus-5-6, medium
 - Agent output tokens: 34,664
 - Agent tool calls: 6
@@ -74,9 +74,9 @@
 - Compute time, 1 thread: 3.544 s
 - Compute time, 8 threads: 0.671 s
 - Peak memory: 29 MB
-- Binary size: 585 KB
+- Binary size: 572 KB
 - Source lines: 1,112
-- Clean build: 0.53 s
+- Clean build: 0.78 s
 - Agent model: claude-opus-5-6, medium
 - Agent output tokens: 28,166
 - Agent tool calls: 5
@@ -114,9 +114,9 @@
 - Compute time, 1 thread: 3.617 s
 - Compute time, 8 threads: 0.678 s
 - Peak memory: 26 MB
-- Binary size: 37 KB
+- Binary size: 53 KB
 - Source lines: 1,391
-- Clean build: 0.32 s
+- Clean build: 0.45 s
 - Agent model: claude-opus-5-6, medium
 - Agent output tokens: 37,082
 - Agent tool calls: 8
@@ -173,9 +173,9 @@
 - Compute time, 1 thread: 4.11 s
 - Compute time, 8 threads: 0.773 s
 - Peak memory: 33 MB
-- Binary size: 470 KB
+- Binary size: 519 KB
 - Source lines: 871
-- Clean build: 0.58 s
+- Clean build: 0.69 s
 - Agent model: claude-opus-5-6, medium
 - Agent output tokens: 32,954
 - Agent tool calls: 27
@@ -192,10 +192,10 @@
 - Speed rank, 1 thread: 9 of 19
 - Compute time, 1 thread: 4.423 s
 - Compute time, 8 threads: 0.823 s
-- Peak memory: 46 MB
+- Peak memory: 47 MB
 - Binary size: 178 KB
 - Source lines: 742
-- Clean build: 0.72 s
+- Clean build: 0.96 s
 - Agent model: claude-opus-5-6, medium
 - Agent output tokens: 29,762
 - Agent tool calls: 10
@@ -213,9 +213,9 @@
 - Compute time, 1 thread: 4.542 s
 - Compute time, 8 threads: 0.862 s
 - Peak memory: 137 MB
-- Binary size: 40,966 KB
+- Binary size: 41,032 KB
 - Source lines: 863
-- Clean build: 0.32 s
+- Clean build: 0.41 s
 - Agent model: claude-opus-5-6, medium
 - Agent output tokens: 53,816
 - Agent tool calls: 33
@@ -231,10 +231,10 @@
 - Speed rank, 1 thread: 11 of 19
 - Compute time, 1 thread: 4.691 s
 - Compute time, 8 threads: 0.88 s
-- Peak memory: 37 MB
-- Binary size: 1,148 KB
+- Peak memory: 32 MB
+- Binary size: 247 KB
 - Source lines: 901
-- Clean build: 4.68 s
+- Clean build: 2.86 s
 - Agent model: claude-opus-5-6, medium
 - Agent output tokens: 29,595
 - Agent tool calls: 13

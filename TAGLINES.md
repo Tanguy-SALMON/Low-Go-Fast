@@ -17,7 +17,7 @@ Sources : REPORT.md (Blood : 12+ erreurs, 1re sortie identique au même essai qu
 
 ## C
 
-- **A.** The reference everyone is measured against: 3.62 s, a 51 KB binary and zero compiler errors from its agent.
+- **A.** The reference everyone is measured against: 3.62 s, a 53 KB binary and zero compiler errors from its agent.
 - **B.** Done in 7.1 minutes, the quickest agent of the first run.
 - **C.** Most lines of the first run (1,391) and no bounds checks: fast, if the tests are good.
 
@@ -75,7 +75,7 @@ Sources : RESULTS.md (4,09 s ; contrôle C 3,84 s ; 4,09 / 3,84 = 1,07 ; threads
 
 - **A.** 742 lines, the shortest program of the first run, at 4.42 s with bounds checks on.
 - **B.** One mistake, reported 3 times, then the right output on the 4th try.
-- **C.** Builds in 0.72 s and runs at 1.6x C with bounds checks on.
+- **C.** Builds in 0.96 s and runs at 1.6x C with bounds checks on.
 
 Sources : RESULTS.md (742 lignes, le plus court des dix du premier passage ; build 0,72 s ; 6,23 / 3,79 = 1,6 ; contrôle de bornes actif) ; REPORT.md (une erreur vue 3 fois, sortie juste à l'essai 4).
 
