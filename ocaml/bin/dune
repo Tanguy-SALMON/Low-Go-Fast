@@ -1,0 +1,9 @@
+(executable
+ (name main)
+ (public_name backtest)
+ (libraries backtest))
+
+(rule
+ (with-stdout-to
+  build_info.ml
+  (echo "let profile = \"%{profile}\"\n")))

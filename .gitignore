@@ -7,3 +7,4 @@ bin/
 *.fasl
 !rust-tips/src/bin/
 !rust-tips/Cargo.lock
+!ocaml/bin/
