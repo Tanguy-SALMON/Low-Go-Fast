@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.11.4 (30 December 2026)
+
+- The logo and the site name lead home; on a language page the browser's Back button returns to the previous language.
+
 ## 1.11.3 (30 December 2026)
 
 - Language page: a click on a bar selects that language; comparing stays in the "compare with" menu.

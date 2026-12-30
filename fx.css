@@ -178,3 +178,4 @@ html body .strip a:hover, html body .strip a.hl { border-color: var(--hc, var(--
 .tip .why { border-top: 1px solid var(--line); padding-top: 6px; color: var(--ink); }
 
 #charts .bars .bar { cursor: pointer; }
+a.brand { color: inherit; text-decoration: none; }

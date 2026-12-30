@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/language.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Language by language \u00b7 Go Low Go Fast", "description": "See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.11.3">
+<link rel="stylesheet" href="shell.css?v=1.11.4">
 <style>
 :root { --ember: #FF6700; --amber: #FFB000; --hot: var(--ember); --hot-ink: #C2410C; }
 main { gap: 20px; }
@@ -99,11 +99,11 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 @media (max-width: 640px) { .strip { flex-wrap: wrap; justify-content: center; } }
 .ico img { display: block; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.11.3">
+<link rel="stylesheet" href="fx.css?v=1.11.4">
 </head>
 <body>
 <div class="top">
-  <div class="brand"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>Go Low Go Fast</h1><p class="tagline">Bench for agentic programming</p></div></div>
+  <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>Go Low Go Fast</h1><p class="tagline">Bench for agentic programming</p></div></a>
   <nav class="nav" aria-label="Sections">
     <a href="index.html">← Home</a>
     <a href="ranking.html">Ranking</a>
@@ -348,17 +348,19 @@ function draw() {
   const q = new URLSearchParams({ l: slugOf(me) }); if (vs) q.set('vs', slugOf(vs));
   history.replaceState(null, '', '?' + q);
 }
-function go(n) { me = n; if (vs === me) vs = null; draw(); }
+// picking a language adds a history entry (draw writes its address), so the browser's Back button works
+function go(n) { if (n !== me) history.pushState(null, ''); me = n; if (vs === me) vs = null; draw(); }
+addEventListener('popstate', () => { const q = new URLSearchParams(location.search); me = bySlug(q.get('l')) || me; vs = bySlug(q.get('vs')) || null; draw(); });
 // left and right arrows move to the previous or next language
 addEventListener('keydown', (e) => {
   if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
   const all = [...NAMES].sort((a, b) => a.localeCompare(b));
   go(all[(all.indexOf(me) + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]);
 });
-document.getElementById('pick').addEventListener('change', (e) => { me = e.target.value; if (vs === me) vs = null; draw(); });
+document.getElementById('pick').addEventListener('change', (e) => go(e.target.value));
 document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
 draw();
 </script>
-<script src="fx.js?v=1.11.3"></script>
+<script src="fx.js?v=1.11.4"></script>
 </body>
 </html>
