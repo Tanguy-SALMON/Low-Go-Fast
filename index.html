@@ -219,6 +219,9 @@ function drawBars() {
     const plot = el('div', 'plot'), stick = el('div', 'stick'), tile = el('div', 'ico', icon ? null : base[0]);
     stick.style.height = Math.max(3, H * top / r[col]) + 'px'; // taller = faster
     if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
+    c.style.cursor = 'pointer'; c.tabIndex = 0; c.setAttribute('role', 'link');
+    const go = () => window.open('language.html?l=' + (base === 'Objective-C' ? 'objc' : base.toLowerCase()), '_blank', 'noopener');
+    c.addEventListener('click', go); c.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     plot.append(el('div', 'val num', fmt(r[col])), stick); c.append(plot, tile, el('div', 'name', name));
     return c;
   }));
