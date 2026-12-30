@@ -119,7 +119,7 @@ Rust's incremental setting does not change run speed, but cuts a rebuild after a
 | Blood, rewritten with vector instructions | 1.19 | fastest of all, but no other language used vectors |
 | the same without vectors | 3.15 | the fair comparison: would rank first (other session) |
 | Sweat with a patched compiler | 7.36 | not an official release |
-| Kujo, second version ([kujo-v2/](kujo-v2/README.md)), `--jit` (experimental) | 103.6 | 23.1 s on 8 threads; 33x faster than the ranked 3399 s; not ranked |
+| Kujo, second version ([kujo-v2/](kujo-v2/README.md)), `--jit` (experimental) | 103.6 | 23.1 s on 8 threads; 33x faster than the ranked 3399 s, but 9x faster than the first version merged into one file (922 s); loops tiled by hand; not ranked |
 | V before a compiler fix (0.5.3 `-prod`) | 17.40 | fixed on V master: 4.69, the ranked figure |
 
 ## Without optimisation
