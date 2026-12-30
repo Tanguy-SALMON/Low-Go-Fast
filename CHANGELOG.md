@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.1.0 (30 December 2026)
+
+- Departure Mono (MIT), self-hosted, on every page.
+
 ## 1.0.0 (30 December 2026)
 
 First versioned release.

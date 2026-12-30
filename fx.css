@@ -108,3 +108,16 @@ main { padding-bottom: 96px; }
 .sitefoot .about span { max-width: 280px; }
 .sitefoot .ver { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; }
 @media (max-width: 640px) { .sitefoot { grid-template-columns: 1fr 1fr; padding-inline: 14px; } .sitefoot .about { grid-column: 1 / -1; } }
+
+/* Departure Mono (MIT, fonts/LICENSE), as on kujolang.ai. One weight only, so no synthetic bold: it would blur the pixels */
+@font-face { font-family: 'Departure Mono'; src: url('fonts/DepartureMono-Regular.woff2') format('woff2'); font-display: swap; }
+:root { --font: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+html, html body, html body * { font-family: var(--font) !important; font-synthesis: none; letter-spacing: 0 !important; }
+html body .who h2 { font-size: 33px; }
+html body .strip { gap: 2px; }
+html body .strip a { font-size: 11px; padding: 6px 7px; gap: 5px; }
+html body .strip a { padding: 6px 5px; gap: 4px; }
+html body .goo input { font-size: 11px; width: 138px; }
+html body .goo.open input { width: min(200px, calc(100vw - 110px)); }
+html body .top .nav a { padding: 0 9px; font-size: 11px; }
+html body .goo:not(.open) input { width: 156px; }
