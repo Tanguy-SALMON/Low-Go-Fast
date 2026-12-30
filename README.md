@@ -4,6 +4,8 @@
 
 **[Visit the page](https://tanguy-salmon.github.io/Low-Go-Fast/)**
 
+The test explained in detail: [the second page](https://tanguy-salmon.github.io/Low-Go-Fast/test.html) (`test.html`).
+
 One compute-heavy strategy backtest, written from scratch in thirteen languages from the same specification, to compare speed,
 memory, build time and code size. Every implementation must produce a results file byte-identical to `expected/`.
 
