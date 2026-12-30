@@ -1,0 +1,241 @@
+<!doctype html>
+<!--
+  Low Go Fast: one page per language, language.html?l=rust (optional &vs=go to compare). Template, no server, no network.
+  Data: SPEED, SIZE and LOOK copied exactly from index.html; build commands from RESULTS-DETAILS.md (Odin, Sweat and Kujo lines from their own READMEs).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FF4F00'/><stop offset='1' stop-color='%23FFB000'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><rect x='7' y='9' width='18' height='3.5' rx='1.75' fill='white'/><rect x='7' y='14.25' width='13' height='3.5' rx='1.75' fill='white'/><rect x='7' y='19.5' width='9' height='3.5' rx='1.75' fill='white'/></svg>">
+<title>Low Go Fast · Language</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+:root { --ember: #FF6700; --amber: #FFB000; --hot: var(--ember); --hot-ink: #C2410C; }
+main { gap: 20px; }
+.card:not(.hero) { background: linear-gradient(180deg, #F8F8FA, #F3F3F6); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.03), 0 14px 32px -20px rgba(0,0,0,.14); }
+@media (min-width: 641px) { .card { padding: 24px; } }
+.card h2 { font-weight: 620; letter-spacing: -.015em; }
+.nav a:not([aria-current]):hover { background: var(--hover); }
+
+/* banner: same dark glass as index.html */
+.hero { position: relative; overflow: hidden;
+  background-image: repeating-linear-gradient(115deg, transparent 0 26px, rgba(255,255,255,.022) 26px 28px), radial-gradient(90% 80% at 100% 0%, rgba(255,103,0,.12), transparent 60%), linear-gradient(180deg, #181C21, var(--deep));
+  box-shadow: 0 0 0 1px var(--deep-line), inset 0 1px 0 rgba(255,255,255,.06), 0 24px 48px -24px rgba(0,0,0,.5); }
+.hero::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(to right, transparent 8%, var(--ember) 45%, var(--amber) 70%, transparent 92%); opacity: .85; }
+.who { display: flex; align-items: center; gap: 14px; }
+.who h2 { font-size: 34px; font-weight: 720; letter-spacing: -.04em; }
+.verdict { margin: 0; font-size: 16px; line-height: 1.5; color: var(--on-deep); max-width: 760px; }
+.verdict b { color: #FF9900; font-weight: 650; }
+.hero label { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--on-deep-muted); }
+.keys { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.hero .keys { color: var(--on-deep-muted); }
+.keys span { display: inline-flex; align-items: center; gap: 6px; }
+.keys i { width: 14px; height: 8px; border-radius: 2px; background: var(--c); }
+
+/* icon tile, as in index.html */
+.ico { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 5px; background: var(--c); color: #fff; font-size: 11px; font-weight: 700; }
+.ico img { width: 13px; height: 13px; filter: brightness(0) invert(1); }
+.who .ico { width: 48px; height: 48px; border-radius: 12px; font-size: 24px; }
+.who .ico img { width: 30px; height: 30px; }
+
+/* one question per card: horizontal bars, shortest first, lower is better */
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.bars { display: grid; gap: 2px; margin: 0; }
+.bar { display: grid; grid-template-columns: 20px 92px minmax(0, 1fr) 74px; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 8px; }
+.bar .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .v { text-align: right; white-space: nowrap; }
+.bar.me, .bar.vs { background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); }
+.bar.me .nm, .bar.me .v, .bar.vs .nm, .bar.vs .v { font-weight: 700; }
+.bar.ref .nm, .bar.ref .v { color: var(--hot-ink); font-weight: 600; }
+.bar.na .v { color: var(--muted); }
+.lane { position: relative; height: 10px; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; min-width: 2px; border-radius: 3px; background: var(--c); }
+.fill.over::after { content: ''; position: absolute; right: 10px; top: -3px; bottom: -3px; width: 4px; background: #F5F5F7; transform: skewX(-25deg); } /* off-scale cut */
+.answer { font-size: 13px; }
+.answer b { font-weight: 650; }
+
+.get { display: flex; flex-wrap: wrap; gap: 8px; }
+.get a { text-decoration: none; }
+pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .who h2 { font-size: 28px; } .bar { grid-template-columns: 20px 78px minmax(0, 1fr) 64px; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FF4F00'/><stop offset='1' stop-color='%23FFB000'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><rect x='7' y='9' width='18' height='3.5' rx='1.75' fill='white'/><rect x='7' y='14.25' width='13' height='3.5' rx='1.75' fill='white'/><rect x='7' y='19.5' width='9' height='3.5' rx='1.75' fill='white'/></svg>" width="26" height="26" alt=""><h1>Low Go Fast</h1></div>
+  <nav class="nav" aria-label="Sections">
+    <a href="index.html">Answer</a>
+    <a href="ranking.html">Ranking</a>
+    <a href="test.html">The test</a>
+  </nav>
+  <label><span class="sr">Language</span><select id="pick" aria-label="Language"></select></label>
+</div>
+
+<main>
+  <section class="card hero">
+    <div class="who"><span class="ico" id="tile"></span><div><p class="eyebrow">Language</p><h2 id="name"></h2></div></div>
+    <p class="verdict" id="verdict"></p>
+    <div class="filters">
+      <label>Compare with <select id="vs" aria-label="Compare with"></select></label>
+    </div>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <div class="charts" id="charts"></div>
+
+  <section class="card">
+    <header><div><h2>Where is the code, and how do I run the test myself?</h2><p>The source folder on GitHub, the whole repository, the candle data, and the build command that was timed.</p></div></header>
+    <div class="get" id="get"></div>
+    <div><p class="eyebrow">Build command (from the language folder)</p></div>
+    <pre id="cmd"></pre>
+    <p class="muted" id="cmdnote"></p>
+  </section>
+
+  <div class="foot">
+    <p>Apple M1, step 16, compute seconds. Lower is better on every chart. A cut bar is off the scale; its number is still exact. n/a: not measured or does not apply.</p>
+    <p>Every figure and caveat: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a>. What the test computes: <a href="test.html">the test</a>.</p>
+  </div>
+</main>
+
+<script>
+'use strict';
+// name, 1 thread, 8 threads, debug build 1 thread (null = none), true = shown but not ranked (another session)
+const SPEED = [
+  ['Swift', 3.585, 0.69, 539.20], ['Objective-C', 3.645, 0.68, 17.45], ['Zig', 3.645, 0.69, 20.12], ['C', 3.790, 0.72, 17.60],
+  ['Odin', 3.534, 0.66, null], ['Rust', 4.012, 0.77, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Blood', 4.463, 0.86, 27.57], ['Lisp', 4.539, 0.86, 6.48], ['V', 4.691, 0.88, 61.59], ['V · default', 61.586, 11.315, null, true],
+  ['Nim', 6.233, 1.18, 43.70], ['Go', 7.927, 1.36, 19.05], ['Sweat', 24.71, 4.67, null], ['Kujo', 3399.06, 899.39, null],
+];
+// name, source lines, binary KB, memory MB (1 thread), build s
+const SIZE = [
+  ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.33], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 37, 26, 0.32],
+  ['Rust', 1112, 585, 29, 0.53], ['Blood', 871, 470, 33, 0.58], ['Lisp', 863, 40966, 137, 0.32], ['V', 901, 1148, 37, 4.68],
+  ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21],
+];
+// colour and icon per language; a letter tile where no icon exists
+const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
+  Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'] };
+const REPO = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
+// slug for ?l=, source folders [path, what it is], build command of the ranked figure, where it comes from
+const INFO = {
+  C: ['c', [['c', '']], 'make light', 'Apple clang 21.0.0: -O1 -std=c17 -ffp-contract=off -pthread, plus warning flags (see the Makefile).'],
+  'Objective-C': ['objc', [['objc', '']], 'make light', 'Apple clang 21.0.0: -O1 -std=c17 -fobjc-arc -fmodules -ffp-contract=off.'],
+  Swift: ['swift', [['swift', '']], 'swift build -c release', 'Apple Swift 6.4.2: -O, whole module.'],
+  Zig: ['zig', [['zig', '']], 'zig build -Dcpu=apple_m1 -Doptimize=safe --prefix zig-out/light', 'Zig 0.17.1, ReleaseSafe.'],
+  Odin: ['odin', [['odin', '']], 'odin build src -o:speed -define:BUILD=speed -out:build/speed/langbench', 'Odin dev-2026-12a. RESULTS-DETAILS.md names the ranked build -o:speed; the full line is from odin/README.md.'],
+  Rust: ['rust', [['rust', '']], 'cargo build --profile light', 'Rust 1.101.0: release with opt-level 1.'],
+  Blood: ['blood', [['blood', ''], ['blood-v2', 'redo with std.simd, not ranked']], 'blood build langbench.light.main --opt 1 -o bin/langbench-light', 'Blood 0.0.22.'],
+  Lisp: ['lisp', [['lisp', '']], 'sbcl --dynamic-space-size 16GB --script build.lisp light', 'SBCL 2.6.11: (speed 1, safety 1).'],
+  V: ['v', [['v2', 'ranked code'], ['v', 'first run, custom parameters']], 'v -prod -o bin/langbench-prod .', "V master e4c91e9: -prod, V's only optimised mode."],
+  Nim: ['nim', [['nim', '']], 'nim c --nimcache:build/cache/none -o:build/none/langbench src/langbench.nim', 'Nim 2.4.4. RESULTS-DETAILS.md gives this line for the none build; the ranked light build is "the same for light with -d:release", and nim.cfg sets clang -O1.'],
+  Go: ['go', [['go', '']], 'go build -o bin/langbench-light ./cmd/langbench', 'Go 1.23.6, default optimisation.'],
+  Sweat: ['sweat', [['sweat', '']], 'sweat build . --release -o bin/backtest-light', 'Sweat 1.2.4. The line is from sweat/README.md.'],
+  Kujo: ['kujo', [['kujo', '']], '../bin/kujo run main.kujo -- ../../data ../step16.out 8 16', 'Kujo 1.11.0: no build step, a bytecode VM run with kujo run and no flags. The line is from kujo/README.md.'],
+};
+// one question per chart; speed rows from SPEED, the rest from SIZE (column c); tpl says the ratio in words, {a} is the larger value
+const METRICS = [
+  { q: 'How fast on one thread?', t: 1, c: 1, u: ' s', tpl: '{a} takes {r} times as long as {b} on one thread.' },
+  { q: 'How fast on 8 threads?', t: 1, c: 2, u: ' s', tpl: '{a} takes {r} times as long as {b} on 8 threads.' },
+  { q: 'How much memory does it use?', c: 3, u: ' MB', tpl: '{a} needs {r} times the memory of {b}.', note: 'Peak memory at 1 thread.' },
+  { q: 'How big is the program?', c: 2, u: ' KB', tpl: "{a}'s program is {r} times the size of {b}'s.", note: 'Binary of the optimised build.' },
+  { q: 'How much code was written?', c: 1, u: ' lines', tpl: '{a} needs {r} times as many lines as {b}.', note: 'Source lines, tests left out.' },
+  { q: 'How long does a clean build take?', c: 4, u: ' s', tpl: '{a} takes {r} times as long to build as {b}.', note: 'On a busy Mac: a rough guide only.' },
+];
+const NAMES = SPEED.filter((r) => !r[4]).map((r) => r[0]); // ranked rows only
+const ORANGE = 'var(--ember)';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = (v) => Number.isInteger(v) || v >= 100 ? Math.round(v).toLocaleString('en') : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+const val = (m, n) => { const r = (m.t ? SPEED : SIZE).find((x) => x[0] === n); return r && r[m.c] != null ? r[m.c] : null; };
+const color = (n) => n === 'C' ? ORANGE : LOOK[n][0];
+const slugOf = (n) => INFO[n][0];
+const bySlug = (s) => NAMES.find((n) => slugOf(n) === s);
+function tile(n, cls) {
+  const t = el('span', cls || 'ico', LOOK[n][1] ? null : n[0]);
+  t.style.setProperty('--c', LOOK[n][0]);
+  if (LOOK[n][1]) { const i = el('img'); i.src = 'icons/' + LOOK[n][1] + '.svg'; i.alt = ''; t.append(i); }
+  return t;
+}
+const nth = (k) => k + (['th', 'st', 'nd', 'rd'][k] || 'th'); // k is at most 13, so 11th to 13th fall through to 'th'
+// rank among measured languages: 1 + how many are strictly lower (ties share a rank)
+function rank(m, n) { const v = val(m, n), all = NAMES.map((x) => val(m, x)).filter((x) => x != null); return v == null ? null : [1 + all.filter((x) => x < v).length, all.length]; }
+function ratio(m, a, b) {
+  const x = val(m, a), y = val(m, b);
+  if (x == null || y == null) return 'No comparison with ' + b + ': n/a.';
+  if (Math.abs(x / y - 1) < 0.02) return a + ' and ' + b + ' are level (within 2%).';
+  const [hi, lo] = x > y ? [a, b] : [b, a];
+  return m.tpl.replace('{a}', hi).replace('{b}', lo).replace('{r}', fmt(Math.max(x, y) / Math.min(x, y)));
+}
+
+const params = new URLSearchParams(location.search);
+let me = bySlug(params.get('l')) || 'V', vs = bySlug(params.get('vs')) || null;
+if (vs === me) vs = null;
+
+function chart(m) {
+  const rows = NAMES.map((n) => [n, val(m, n)]).sort((a, b) => (a[1] == null) - (b[1] == null) || a[1] - b[1]); // n/a last
+  const got = rows.map((r) => r[1]).filter((v) => v != null);
+  let cap = got[got.length - 1];
+  for (let i = got.length - 1; i > 0 && got[i] > 3 * got[i - 1]; i--) cap = got[i - 1]; // cut outliers more than 3x the next one
+  const card = el('section', 'card'), head = el('header'), hd = el('div');
+  hd.append(el('h2', null, m.q), el('p', null, 'Lower is better. ' + (m.note || 'Compute seconds, Apple M1.')));
+  head.append(hd);
+  const list = el('div', 'bars');
+  list.setAttribute('role', 'list');
+  for (const [n, v] of rows) {
+    const b = el('div', 'bar' + (n === me ? ' me' : '') + (n === vs ? ' vs' : '') + (n === 'C' ? ' ref' : '') + (v == null ? ' na' : ''));
+    b.setAttribute('role', 'listitem');
+    const lane = el('div', 'lane');
+    if (v != null) {
+      const f = el('div', 'fill' + (v > cap ? ' over' : ''));
+      f.style.setProperty('--c', n === me || n === vs || n === 'C' ? color(n) : 'var(--faint)');
+      f.style.width = Math.min(100, 100 * v / cap) + '%';
+      lane.append(f);
+    }
+    b.append(tile(n), el('span', 'nm', n), lane, el('span', 'v num', v == null ? 'n/a' : fmt(v) + m.u));
+    list.append(b);
+  }
+  const ans = el('p', 'answer'), v = val(m, me), rk = rank(m, me);
+  if (v == null) ans.append(el('b', null, me + ': n/a'), ', not measured or does not apply.');
+  else ans.append(el('b', null, me + ': ' + fmt(v) + m.u + ', ' + nth(rk[0]) + ' of ' + rk[1] + '.'), ' ' + (me === 'C' ? 'C is the orange reference.' : ratio(m, me, 'C')) + (vs ? ' ' + ratio(m, me, vs) : ''));
+  card.append(head, list, ans);
+  return card;
+}
+
+function draw() {
+  document.title = me + ' · Low Go Fast';
+  const t = document.getElementById('tile'); t.replaceWith(Object.assign(tile(me), { id: 'tile' }));
+  document.getElementById('name').textContent = me;
+  const sp = METRICS[0], [k, of] = rank(sp, me), x = val(sp, me), c = val(sp, 'C');
+  const verdict = document.getElementById('verdict');
+  const big = (s) => el('b', null, s);
+  verdict.replaceChildren(me + ' ranks ', big(nth(k) + ' of ' + of), ' on one thread (' + fmt(x) + ' s). ');
+  if (me === 'C') verdict.append('It is the reference every other language is measured against.');
+  else if (Math.abs(x / c - 1) < 0.02) verdict.append('It is level with C.');
+  else verdict.append('It ', big(x < c ? 'is ' + fmt(c / x) + ' times faster than C' : 'takes ' + fmt(x / c) + ' times as long as C'), '.');
+  if (vs) verdict.append(' ' + ratio(sp, me, vs));
+
+  const keys = document.getElementById('keys'), key = (n, label) => { const s = el('span'), i = el('i'); i.style.setProperty('--c', color(n)); s.append(i, label); return s; };
+  keys.replaceChildren(key(me, me), ...(vs ? [key(vs, vs)] : []), ...(me !== 'C' && vs !== 'C' ? [key('C', 'C, the reference')] : []));
+
+  document.getElementById('charts').replaceChildren(...METRICS.map(chart));
+
+  const [, dirs, cmd, note] = INFO[me], get = document.getElementById('get');
+  const link = (href, text, hot) => { const a = el('a', 'btn' + (hot ? ' hot' : ''), text); a.href = href; return a; };
+  get.replaceChildren(...dirs.map(([d, what], i) => link(REPO + '/tree/main/' + d, 'Source: ' + d + '/' + (what ? ' (' + what + ')' : ''), i === 0)),
+    link(REPO + '/archive/refs/heads/main.zip', 'Whole repository (.zip)'), link('candles.zip', 'Test data: candles.zip'), link('test.html', 'How the test works'));
+  document.getElementById('cmd').textContent = cmd;
+  document.getElementById('cmdnote').textContent = note;
+
+  for (const [id, cur, opts] of [['pick', me, NAMES], ['vs', vs || '', [''].concat(NAMES.filter((n) => n !== me))]]) {
+    const s = document.getElementById(id);
+    s.replaceChildren(...opts.map((n) => { const o = el('option', null, n || 'Nobody'); o.value = n; o.selected = n === cur; return o; }));
+  }
+  const q = new URLSearchParams({ l: slugOf(me) }); if (vs) q.set('vs', slugOf(vs));
+  history.replaceState(null, '', '?' + q);
+}
+document.getElementById('pick').addEventListener('change', (e) => { me = e.target.value; if (vs === me) vs = null; draw(); });
+document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
+draw();
+</script>
+</body>
+</html>

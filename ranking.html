@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- Design: advanced. Metric switch, linear or log scale, and a detail panel per language with its rank on every metric. Data copied from index.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Go Fast · Ranking</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+:root { --hot: #FF6700; --hot-ink: #C2410C; }
+.list { display: grid; gap: 4px; position: relative; }
+.bar { display: grid; grid-template-columns: 34px 150px minmax(0, 1fr) 92px; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.bar:hover { background: var(--hover); }
+.bar[aria-pressed='true'] { background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); }
+.bar .rk { font-weight: 700; color: var(--muted); }
+.bar .nm { display: flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .lane { position: relative; height: 14px; }
+.bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c); transition: width .35s; }
+.bar .lane::after { content: ''; position: absolute; top: -6px; bottom: -6px; left: var(--ref, -10px); border-left: 2px dotted var(--hot); }
+.bar .v { text-align: right; font-weight: 600; }
+.bar.ref .nm, .bar.ref .v { color: var(--hot-ink); font-weight: 700; }
+.ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--c); color: #fff; font-size: 12px; font-weight: 700; flex: none; }
+.ico img { width: 14px; height: 14px; filter: brightness(0) invert(1); }
+.detail h2 { display: flex; align-items: center; gap: 10px; }
+.detail .kv dd b { color: var(--hot-ink); }
+@media (max-width: 640px) { .bar { grid-template-columns: 26px 96px minmax(0, 1fr) 70px; gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><h1>Low Go Fast</h1></div>
+  <nav class="nav" aria-label="Pages"><a href="index.html">Home</a><a href="ranking.html" aria-current="page">Full ranking</a><a href="language.html">Languages</a><a href="test.html">The test</a></nav>
+  <span class="pill"><i></i>Apple M1 · lower is better</span>
+</div>
+<main>
+  <div class="filters">
+    <div class="seg" role="group" aria-label="Metric" id="metric"></div>
+    <div class="seg" role="group" aria-label="Scale" id="scale">
+      <button type="button" data-s="lin" aria-pressed="false">Linear</button>
+      <button type="button" data-s="log" aria-pressed="true">Log</button>
+    </div>
+  </div>
+  <div class="split">
+    <section class="card">
+      <header><div><h2 id="title"></h2><p id="sub"></p></div></header>
+      <div class="list" id="list" aria-live="polite"></div>
+      <p class="muted">The orange dotted line is C, the reference. Rows marked "–" are shown but not ranked. Click a row for its details.</p>
+    </section>
+    <aside class="card detail" id="detail" aria-live="polite"></aside>
+  </div>
+</main>
+<script>
+'use strict';
+// name, 1 thread, 8 threads, debug build 1 thread (null = none), true = shown but not ranked
+const SPEED = [
+  ['Swift', 3.585, 0.69, 539.20], ['Objective-C', 3.645, 0.68, 17.45], ['Zig', 3.645, 0.69, 20.12], ['C', 3.790, 0.72, 17.60],
+  ['Odin', 3.534, 0.66, null], ['Rust', 4.012, 0.77, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Blood', 4.463, 0.86, 27.57], ['Lisp', 4.539, 0.86, 6.48], ['V', 4.691, 0.88, 61.59], ['V · default', 61.586, 11.315, null, true],
+  ['Nim', 6.233, 1.18, 43.70], ['Go', 7.927, 1.36, 19.05], ['Sweat', 24.71, 4.67, null], ['Kujo', 3399.06, 899.39, null],
+];
+// name, source lines, binary KB, memory MB (1 thread), build s
+const SIZE = [
+  ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.33], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 37, 26, 0.32],
+  ['Rust', 1112, 585, 29, 0.53], ['Blood', 871, 470, 33, 0.58], ['Lisp', 863, 40966, 137, 0.32], ['V', 901, 1148, 37, 4.68],
+  ['Nim', 742, 178, 46, 0.72], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21],
+];
+const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
+  Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'] };
+const METRICS = [
+  { k: 't1', label: 'Speed', unit: 's', title: 'Compute time, 1 thread', sub: 'Seconds for 1,008 strategy tests.' },
+  { k: 't8', label: '8 threads', unit: 's', title: 'Compute time, 8 threads', sub: 'Seconds for the same tests on 8 threads.' },
+  { k: 'mem', label: 'Memory', unit: 'MB', title: 'Memory', sub: 'Peak memory on 1 thread, MB.' },
+  { k: 'bin', label: 'Binary size', unit: 'KB', title: 'Binary size', sub: 'Optimised binary, KB.' },
+  { k: 'loc', label: 'Source lines', unit: 'lines', title: 'Source lines', sub: 'Lines of code for the same program.' },
+  { k: 'build', label: 'Build time', unit: 's', title: 'Build time', sub: 'Clean build on a busy Mac: a rough guide only.' },
+];
+// one row per language: speed rows joined with their size row by name (flagged rows have no size figures)
+const ROWS = SPEED.map(([name, t1, t8, , alt]) => {
+  const s = alt ? null : SIZE.find((x) => x[0] === name);
+  return { name, base: name.split(' · ')[0], alt: !!alt, t1, t8, loc: s ? s[1] : null, bin: s ? s[2] : null, mem: s ? s[3] : null, build: s ? s[4] : null };
+});
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = (v) => v == null ? 'n/a' : Number.isInteger(v) || v >= 1000 ? Math.round(v).toLocaleString('en') : v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+const rankOf = (r, k) => r.alt || r[k] == null ? null : ROWS.filter((x) => !x.alt && x[k] != null && x[k] < r[k]).length + 1; // ties share a rank
+const tile = (base) => {
+  const [color, icon] = LOOK[base], t = el('span', 'ico', icon ? null : base[0]);
+  t.style.setProperty('--c', base === 'C' ? 'var(--hot)' : color);
+  if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; t.append(img); }
+  return t;
+};
+const state = { m: METRICS[0], log: true, sel: 'C' };
+
+function drawList() {
+  const k = state.m.k, have = ROWS.filter((r) => r[k] != null), vals = have.map((r) => r[k]);
+  const max = Math.max(...vals), lo = Math.min(...vals) / 2; // log axis starts at half the smallest value so the best bar is visible
+  const pos = (v) => 100 * (state.log ? Math.log(v / lo) / Math.log(max / lo) : v / max);
+  const cRef = ROWS.find((r) => r.base === 'C')[k];
+  document.getElementById('title').textContent = state.m.title;
+  document.getElementById('sub').textContent = state.m.sub + (state.log ? ' Log scale.' : ' Linear scale.');
+  const rows = ROWS.slice().sort((a, b) => (a[k] == null) - (b[k] == null) || a[k] - b[k]); // n/a last
+  document.getElementById('list').replaceChildren(...rows.map((r) => {
+    const b = el('button', 'bar' + (r.base === 'C' ? ' ref' : '')), rk = rankOf(r, k), lane = el('span', 'lane'), fill = el('span', 'fill'), nm = el('span', 'nm');
+    b.type = 'button'; b.setAttribute('aria-pressed', String(r.name === state.sel));
+    b.style.setProperty('--c', r.base === 'C' ? 'var(--hot)' : LOOK[r.base][0]);
+    if (cRef != null) lane.style.setProperty('--ref', pos(cRef) + '%');
+    fill.style.width = r[k] == null ? '0' : Math.max(0.5, pos(r[k])) + '%';
+    lane.append(fill); nm.append(tile(r.base), r.name);
+    b.append(el('span', 'rk num', rk ? String(rk) : '–'), nm, lane, el('span', 'v num', r[k] == null ? 'n/a' : fmt(r[k]) + ' ' + state.m.unit));
+    b.addEventListener('click', () => { state.sel = r.name; drawList(); drawDetail(); });
+    return b;
+  }));
+}
+function drawDetail() {
+  const r = ROWS.find((x) => x.name === state.sel), c = ROWS.find((x) => x.base === 'C'), h = el('h2'), dl = el('dl', 'kv num');
+  h.append(tile(r.base), r.name);
+  for (const m of METRICS) {
+    const rk = rankOf(r, m.k), dd = el('dd');
+    if (r[m.k] == null) dd.textContent = 'n/a';
+    else {
+      dd.append(fmt(r[m.k]) + ' ' + m.unit + '  ');
+      dd.append(el('b', '', rk ? '#' + rk : 'not ranked'));
+      if (r.base !== 'C' && c[m.k] != null) dd.append(', ' + (r[m.k] / c[m.k]).toFixed(2) + 'x C');
+    }
+    dl.append(el('dt', '', m.title), dd);
+  }
+  document.getElementById('detail').replaceChildren(h, dl, el('p', 'muted', r.alt ? 'Shown but not ranked: measured in another session or with another setting.' : 'Rank among the measured languages; lower is better on every metric.'));
+}
+const seg = document.getElementById('metric');
+for (const m of METRICS) {
+  const b = el('button', '', m.label); b.type = 'button'; b.setAttribute('aria-pressed', String(m === state.m));
+  b.addEventListener('click', () => { state.m = m; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === b)); drawList(); });
+  seg.append(b);
+}
+for (const b of document.querySelectorAll('#scale button')) b.addEventListener('click', () => {
+  state.log = b.dataset.s === 'log'; for (const x of document.querySelectorAll('#scale button')) x.setAttribute('aria-pressed', String(x === b)); drawList();
+});
+drawList(); drawDetail();
+</script>
+</body>
+</html>
