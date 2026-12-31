@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/language.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Language by language \u00b7 Go Low Go Fast", "description": "See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.27.0">
+<link rel="stylesheet" href="shell.css?v=1.28.0">
 <style>
 :root { --ember: #FF6700; --amber: #FFB000; --hot: var(--ember); --hot-ink: #C2410C; }
 main { gap: 20px; }
@@ -99,7 +99,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 @media (max-width: 640px) { .strip { flex-wrap: wrap; justify-content: center; } }
 .ico img { display: block; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.27.0">
+<link rel="stylesheet" href="fx.css?v=1.28.0">
 </head>
 <body>
 <div class="top">
@@ -147,12 +147,12 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
   </section>
 
   <div class="foot">
-    <p>Apple M1, step 16, compute seconds. Lower is better on every chart. A cut bar is off the scale; its number is still exact. n/a: not measured or does not apply.</p>
+    <p>Apple M1, step 16, compute seconds. A cut bar is off the scale; its number is still exact. n/a: not measured or does not apply.</p>
     <p>Every figure and caveat: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a>. What the test computes: <a href="test.html">the test</a>.</p>
   </div>
 </main>
 
-<script src="plugins-data.js?v=1.27.0"></script>
+<script src="plugins-data.js?v=1.28.0"></script>
 <script>
 'use strict';
 // name, production build 1 thread, 8 threads, debug build 1 thread (null = not measured); languages with one build repeat it
@@ -265,12 +265,12 @@ const INFO = {
 };
 // one question per chart; speed rows from SPEED, the rest from SIZE (column c); tpl says the ratio in words, {a} is the larger value
 const METRICS = [
-  { q: 'How fast on one thread?', t: 1, c: 1, u: ' s', tpl: '{a} takes {r} times as long as {b} on one thread.' },
-  { q: 'How fast on 8 threads?', t: 1, c: 2, u: ' s', tpl: '{a} takes {r} times as long as {b} on 8 threads.' },
-  { q: 'How much memory does it use?', c: 3, u: ' MB', tpl: '{a} needs {r} times the memory of {b}.', note: 'Peak memory at 1 thread.' },
-  { q: 'How big is the program?', c: 2, u: ' KB', tpl: "{a}'s program is {r} times the size of {b}'s.", note: 'Binary of the optimised build.' },
-  { q: 'How much code was written?', c: 1, u: ' lines', tpl: '{a} needs {r} times as many lines as {b}.', note: 'Source lines, tests left out.' },
-  { q: 'How long does it take to build from scratch?', c: 4, u: ' s', tpl: '{a} takes {r} times as long to build as {b}.', note: 'A “clean build” compiles the whole program from scratch, reusing nothing from an earlier build, with the optimised settings used for production. Timed on a busy Mac: a rough guide only.' },
+  { q: 'How fast on one thread?', best: 'Less time', t: 1, c: 1, u: ' s', tpl: '{a} takes {r} times as long as {b} on one thread.' },
+  { q: 'How fast on 8 threads?', best: 'Less time', t: 1, c: 2, u: ' s', tpl: '{a} takes {r} times as long as {b} on 8 threads.' },
+  { q: 'How much memory does it use?', best: 'Less memory', c: 3, u: ' MB', tpl: '{a} needs {r} times the memory of {b}.', note: 'Peak memory at 1 thread.' },
+  { q: 'How big is the program?', best: 'A smaller binary', c: 2, u: ' KB', tpl: "{a}'s program is {r} times the size of {b}'s.", note: 'Binary of the optimised build.' },
+  { q: 'How much code was written?', best: 'Fewer lines', c: 1, u: ' lines', tpl: '{a} needs {r} times as many lines as {b}.', note: 'Source lines, tests left out.' },
+  { q: 'How long does it take to build from scratch?', best: 'A shorter build', c: 4, u: ' s', tpl: '{a} takes {r} times as long to build as {b}.', note: 'A “clean build” compiles the whole program from scratch, reusing nothing from an earlier build, with the optimised settings used for production. Timed on a busy Mac: a rough guide only.' },
 ];
 const NAMES = SPEED.filter((r) => !r[4]).map((r) => r[0]); // ranked rows only
 const ORANGE = 'var(--ember)';
@@ -307,7 +307,7 @@ function chart(m) {
   let cap = got[got.length - 1];
   for (let i = got.length - 1; i > 0 && got[i] > 3 * got[i - 1]; i--) cap = got[i - 1]; // cut outliers more than 3x the next one
   const card = el('section', 'card'), head = el('header'), hd = el('div');
-  hd.append(el('h2', null, m.q), el('p', null, 'Lower is better. ' + (m.note || 'Compute seconds, Apple M1.')));
+  hd.append(el('h2', null, m.q), el('p', null, m.note || 'Compute seconds, Apple M1.'), el('p', 'wins', '✓ ' + m.best + ' is better · shortest bar = best'));
   head.append(hd);
   const list = el('div', 'bars');
   list.setAttribute('role', 'list');
@@ -410,6 +410,6 @@ document.getElementById('pick').addEventListener('change', (e) => go(e.target.va
 document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
 draw();
 </script>
-<script src="fx.js?v=1.27.0"></script>
+<script src="fx.js?v=1.28.0"></script>
 </body>
 </html>

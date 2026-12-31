@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.28.0 (31 December 2026)
+
+- Every chart now says what wins (fewer tokens, less time, less memory...).
+- First chart of the home page: the brushed metal effect on the columns is removed.
+
 ## 1.27.0 (30 December 2026)
 
 - Python: six faster variants (python-fast/: mypyc, Cython, free-threaded, processes) measured on the Apple M1, not ranked.

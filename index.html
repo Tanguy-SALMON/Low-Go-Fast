@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "Go Low Go Fast \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "Go Low Go Fast benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
-<link rel="stylesheet" href="shell.css?v=1.27.0">
+<link rel="stylesheet" href="shell.css?v=1.28.0">
 <style>
 /* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows).
    Muted rule: orange only for V, the key numbers and one soft glow (V's lane); everything else is calm grays. */
@@ -124,7 +124,7 @@ td.r, th.r { text-align: right; }
 .langpop dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .langpop p { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.27.0">
+<link rel="stylesheet" href="fx.css?v=1.28.0">
 </head>
 <body>
 <div class="top">
@@ -159,7 +159,7 @@ td.r, th.r { text-align: right; }
   </section>
 
   <section class="card" id="agents">
-    <header><div><h2>What each agent spent</h2><p>Lower is better: a taller column means less. One agent and one run per language, so read it as this run, not as a law.</p></div></header>
+    <header><div><h2>What each agent spent</h2><p>One agent and one run per language, so read it as this run, not as a law.</p><p class="wins" id="abest"></p></div></header>
     <div class="seg" role="group" aria-label="Agent metric" id="am"></div>
     <div class="bars" id="abars"></div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="All agent metrics"><table class="num" id="atbl"><thead></thead><tbody></tbody></table></div>
@@ -167,7 +167,7 @@ td.r, th.r { text-align: right; }
   </section>
 
   <section class="card" id="ranking">
-    <header><div><h2>Speed ranking</h2><p>Compute seconds for 1,008 strategy tests. A taller column is faster; the number is the time in seconds. Orange dotted line = C, the reference. Two builds of each language: production (strongest optimisation, safety checks kept) and debug (optimisation off).</p></div></header>
+    <header><div><h2>Speed ranking</h2><p>Compute seconds for 1,008 strategy tests. The number is the time in seconds. Orange dotted line = C, the reference. Two builds of each language: production (strongest optimisation, safety checks kept) and debug (optimisation off).</p><p class="wins">✓ Less time is better · tallest column = fastest</p></div></header>
     <div class="filters">
       <div class="seg" role="group" aria-label="Build" id="mode">
         <button type="button" data-m="t1" aria-pressed="true">Production · 1 thread</button>
@@ -184,7 +184,7 @@ td.r, th.r { text-align: right; }
   </section>
 
   <section class="card" id="size">
-    <header><div><h2>Versions, size, memory and build time</h2><p>Optimised build. Click a column to sort. Build time: a “clean build” compiles the whole program from scratch, reusing nothing from an earlier build, with the optimised settings used for production. Timed on a busy Mac: a rough guide only.</p></div></header>
+    <header><div><h2>Versions, size, memory and build time</h2><p>Optimised build. Click a column to sort. Build time: a “clean build” compiles the whole program from scratch, reusing nothing from an earlier build, with the optimised settings used for production. Timed on a busy Mac: a rough guide only.</p><p class="wins">✓ Lower is better: fewer lines, smaller binary, less memory, shorter build</p></div></header>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Size, memory and build time"><table class="num" id="tbl"><thead></thead><tbody></tbody></table></div>
     <p class="muted">C, Objective-C, Rust, Blood, Nim, Lisp and V were measured again with their production builds on 30 December 2026: memory on the M1, build time on the M5. Kujo has no binary and no build step: it runs as a bytecode interpreter (n/a). Gleam and Elixir run on the Erlang VM, TypeScript on Node.js and Python on CPython: no single binary (n/a); Python has no build step. The six added were timed on 30 December 2026 with a C control.</p>
   </section>
@@ -329,6 +329,7 @@ const AGENT = [
 const AHEAD = ['Output tokens', 'Thinking tokens', 'Tool calls', 'Wall min', 'Model min', 'Requests', 'Tries', 'Attempts', 'Failed', 'Compiler errors', 'Right output at try', 'Cache read'];
 const num = (v, k, n) => v.toLocaleString('en') + (k === 10 && ['Objective-C', 'Blood'].includes(n) ? '+' : ''); // their error counts are lower bounds
 let am = 1;
+const BEST = { 1: 'Fewer output tokens', 3: 'Fewer tool calls', 4: 'Less wall time', 8: 'Fewer attempts', 9: 'Fewer failures', 10: 'Fewer compiler errors', 11: 'An earlier try' };
 function drawAgents() {
   const rows = AGENT.slice().sort((a, b) => a[am] - b[am] || a[0].localeCompare(b[0])), low = Math.max(1, rows[0][am]);
   document.getElementById('abars').replaceChildren(...rows.map((r) => {
@@ -337,6 +338,7 @@ function drawAgents() {
     if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
     plot.append(el('div', 'val num', num(r[am], am, r[0])), stick); c.append(plot, tile, el('div', 'name', r[0])); return c;
   }));
+  document.getElementById('abest').textContent = '✓ ' + BEST[am] + ' is better · tallest column = best';
   for (const b of document.getElementById('am').children) b.setAttribute('aria-pressed', String(+b.dataset.k === am));
 }
 for (const [k, label] of [[1, 'Output tokens'], [3, 'Tool calls'], [4, 'Wall time'], [8, 'Attempts'], [9, 'Failed'], [10, 'Compiler errors'], [11, 'Right output at try']]) {
@@ -394,6 +396,6 @@ if (!still) {
   }
 }
 </script>
-<script src="fx.js?v=1.27.0"></script>
+<script src="fx.js?v=1.28.0"></script>
 </body>
 </html>

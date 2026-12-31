@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Full ranking \u00b7 Go Low Go Fast", "description": "Programming languages ranked on compute time, peak memory, binary size, source lines and build time, with C as the reference.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.27.0">
+<link rel="stylesheet" href="shell.css?v=1.28.0">
 <style>
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
 .list { display: grid; gap: 4px; position: relative; }
@@ -38,7 +38,7 @@
 @media (max-width: 640px) { .bar { grid-template-columns: 26px 96px minmax(0, 1fr) 70px; gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.27.0">
+<link rel="stylesheet" href="fx.css?v=1.28.0">
 </head>
 <body>
 <div class="top">
@@ -56,7 +56,7 @@
   </div>
   <div class="split">
     <section class="card">
-      <header><div><h2 id="title"></h2><p id="sub"></p></div></header>
+      <header><div><h2 id="title"></h2><p id="sub"></p><p class="wins" id="best"></p></div></header>
       <div class="list" id="list" aria-live="polite"></div>
       <p class="muted">The orange dotted line is C, the reference. Rows marked "–" are shown but not ranked. Click a row for its details.</p>
     </section>
@@ -81,12 +81,12 @@ const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'],
   Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'],
   Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'] };
 const METRICS = [
-  { k: 't1', label: 'Speed', unit: 's', title: 'Compute time, 1 thread', sub: 'Seconds for 1,008 strategy tests.' },
-  { k: 't8', label: '8 threads', unit: 's', title: 'Compute time, 8 threads', sub: 'Seconds for the same tests on 8 threads.' },
-  { k: 'mem', label: 'Memory', unit: 'MB', title: 'Memory', sub: 'Peak memory on 1 thread, MB.' },
-  { k: 'bin', label: 'Binary size', unit: 'KB', title: 'Binary size', sub: 'Optimised binary, KB.' },
-  { k: 'loc', label: 'Source lines', unit: 'lines', title: 'Source lines', sub: 'Lines of code for the same program.' },
-  { k: 'build', label: 'Build time', unit: 's', title: 'Build time', sub: 'A “clean build” compiles the whole program from scratch, reusing nothing from an earlier build, with the optimised settings used for production. Timed on a busy Mac: a rough guide only.' },
+  { k: 't1', best: 'Less time', label: 'Speed', unit: 's', title: 'Compute time, 1 thread', sub: 'Seconds for 1,008 strategy tests.' },
+  { k: 't8', best: 'Less time', label: '8 threads', unit: 's', title: 'Compute time, 8 threads', sub: 'Seconds for the same tests on 8 threads.' },
+  { k: 'mem', best: 'Less memory', label: 'Memory', unit: 'MB', title: 'Memory', sub: 'Peak memory on 1 thread, MB.' },
+  { k: 'bin', best: 'A smaller binary', label: 'Binary size', unit: 'KB', title: 'Binary size', sub: 'Optimised binary, KB.' },
+  { k: 'loc', best: 'Fewer lines', label: 'Source lines', unit: 'lines', title: 'Source lines', sub: 'Lines of code for the same program.' },
+  { k: 'build', best: 'A shorter build', label: 'Build time', unit: 's', title: 'Build time', sub: 'A “clean build” compiles the whole program from scratch, reusing nothing from an earlier build, with the optimised settings used for production. Timed on a busy Mac: a rough guide only.' },
 ];
 // one row per language: speed rows joined with their size row by name (flagged rows have no size figures)
 const ROWS = SPEED.map(([name, t1, t8, , alt]) => {
@@ -110,6 +110,7 @@ function drawList() {
   const pos = (v) => 100 * (state.log ? Math.log(v / lo) / Math.log(max / lo) : v / max);
   const cRef = ROWS.find((r) => r.base === 'C')[k];
   document.getElementById('title').textContent = state.m.title;
+  document.getElementById('best').textContent = '✓ ' + state.m.best + ' is better · shortest bar = best';
   document.getElementById('sub').textContent = state.m.sub + (state.log ? ' Log scale.' : ' Linear scale.');
   const rows = ROWS.slice().sort((a, b) => (a[k] == null) - (b[k] == null) || a[k] - b[k] || String(a.name ?? a[0]).localeCompare(String(b.name ?? b[0]))); // n/a last
   document.getElementById('list').replaceChildren(...rows.map((r) => {
@@ -150,6 +151,6 @@ for (const b of document.querySelectorAll('#scale button')) b.addEventListener('
 });
 drawList(); drawDetail();
 </script>
-<script src="fx.js?v=1.27.0"></script>
+<script src="fx.js?v=1.28.0"></script>
 </body>
 </html>
