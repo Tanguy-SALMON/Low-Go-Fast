@@ -1,0 +1,5 @@
+write_file("quit09.kujo", "export func value() { exit(3) }", true)
+from quit09 import value
+delete_file("quit09.kujo")
+try { value() } except err { print("caught") }
+print("host still running")

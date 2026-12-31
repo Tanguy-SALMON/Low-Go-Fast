@@ -1,0 +1,5 @@
+# Forms that do work.
+workers := 3
+extra := workers - 1
+for n in extra { print("variable " + to_string(n)) }
+for n in (workers - 1) { print("parentheses " + to_string(n)) }

@@ -1,0 +1,3 @@
+# LANGUAGE_SPEC.md: for_stmt = "for" identifier "in" expression block
+workers := 3
+for n in workers - 1 { print(n) }

@@ -1,0 +1,10 @@
+# A task that keeps one core busy for argv[0] seconds, awaited by the main script.
+func busy(ms) {
+    t0 := performance_now()
+    mut n := 0
+    while performance_now() - t0 < ms { n += 1 }
+    return "task finished"
+}
+ms := to_int(args()[0]) * 1000
+h := spawn_task(func () { return busy(ms) })
+print(await await_task(h))

@@ -1,0 +1,7 @@
+print("0.1 + 0.2 == 0.3        " + to_string(0.1 + 0.2 == 0.3))
+print("1.0 == 0.99999999999999988" + to_string(1.0 == 1.0 - 0.00000000000000012))
+tiny := 1.0 / 100000000000000000000.0
+print("1e-20 == 0.0            " + to_string(tiny == 0.0))
+print("1e-20 == 2e-20          " + to_string(tiny == tiny * 2.0))
+print("1e-20 < 2e-20           " + to_string(tiny < tiny * 2.0))
+print("1e-20 > 0.0             " + to_string(tiny > 0.0))

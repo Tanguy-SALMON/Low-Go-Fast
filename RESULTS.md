@@ -206,6 +206,6 @@ runs wrote the expected output, and the C control took 3.58 to 3.61 s.
 | Cython, GIL | 185.7 | 186.4 | 39.3 |
 | Cython, free-threaded | 215.7 | 63.7 | 46.6 |
 
-- The gain comes from using the 8 cores, not from compiling: Cython saves 2%, mypyc costs 25% on these unchanged sources (cause not investigated).
+- The gain comes from using the 8 cores, not from compiling: Cython saves 2%, mypyc costs 25% on these unchanged sources (cause: the hot functions have no type annotations; an annotated copy of the indicator module alone ran in 11.2 s against 18.8 s interpreted on a step-96 run on the M5, same output; the sources were not changed).
 - Free-threading makes threads work (57.8 s) but costs 17% on one thread; processes on the GIL build are still faster.
 - The load on the machine reached 52 during one run (195 s for a 47 s variant); the median leaves it out.

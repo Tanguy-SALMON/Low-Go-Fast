@@ -2,6 +2,12 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.29.0 (31 December 2026)
+
+- notes/kujo-issues.md: Kujo problems reproduced with scripts, including wrong values with --jit.
+- Phone width: compiler line, language names and model names are no longer cut.
+- Plugins page and notes: why Swift, Zig and OCaml load in about 70 ms; why the mypyc build is slower.
+
 ## 1.28.0 (31 December 2026)
 
 - Every chart now says what wins (fewer tokens, less time, less memory...).

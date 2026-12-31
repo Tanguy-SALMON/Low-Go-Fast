@@ -1,0 +1,11 @@
+# Expected: 6 (what --interpreter prints).
+func sum(a, n) {
+    mut s := 0.0
+    mut i := 0
+    while i < n {
+        s = s + a[i]
+        i += 1
+    }
+    return s
+}
+print(sum([1.0, 2.0, 3.0], 3))

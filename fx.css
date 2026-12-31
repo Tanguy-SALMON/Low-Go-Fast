@@ -218,3 +218,5 @@ html body .hero .skill { margin: 0; font-size: 13px; }
 .hero .skill a { color: #fff; background: rgba(0,0,0,.45); padding: 3px 8px; }
 /* what wins, written on every chart */
 html body p.wins { display: inline-block; margin: 8px 0 0; padding: 4px 10px; border-radius: 6px; background: #1D1D1F; color: #fff !important; font-size: 13px; font-weight: 700; line-height: 1.4; }
+/* phone: the compiler line wraps instead of widening the banner */
+@media (max-width: 640px) { html body .chain b { white-space: normal; } }

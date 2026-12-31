@@ -31,6 +31,10 @@
 - Output cut or filtered by `grep` makes error counts lower bounds.
 - Loaded-machine results can invent effects: a 13 to 14% incremental slowdown on the M5 did not show on the idle M1.
 
+## Causes checked on 31 December 2026
+- Lisp plugin test `memory_freed` fails about 1 run in 8: GC noise passes the 512 KB floor in `plugins/run.py` by a few bytes; no plugin file stays mapped, so no leak. Threshold left as is.
+- macOS checks every newly copied dylib at first load (about 40 to 60 ms on an M5, any language); the same file or a hard link loads in under 1 ms (Go about 4 ms).
+
 ## C with TCC (30 December 2026)
 - V's bundled TCC 0.9.28rc (arm64 macOS) does not build the C version: `src/report.c` uses a 128-bit integer type, which TCC lacks. The source was not changed, so there is no TCC figure.
 - TCC also needs its own headers passed by hand: `-B<tcc>/lib -I<tcc>/lib/include -I<SDK>/usr/include`.

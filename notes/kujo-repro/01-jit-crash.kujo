@@ -1,0 +1,8 @@
+# The same fault as our program met it: the stale s is an array, so grid[s] fails. Expected: [5, 50].
+func main() {
+    for s in [[1], [2]] { }
+    grid := [[5, 50], [10, 100]]
+    s := 0
+    print(grid[s])
+}
+main()

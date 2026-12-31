@@ -37,7 +37,7 @@ Sources: [RESULTS.md](../RESULTS.md), [RESULTS-DETAILS.md](../RESULTS-DETAILS.md
 | Elixir | `MIX_ENV=prod mix release` | 66.73 | no optimisation levels; nothing else tried | [elixir](../skills/elixir.md) |
 | Gleam | `export erlang-shipment` | 86.94 | no optimisation levels; nothing else tried | [gleam](../skills/gleam.md) |
 | Python 3.15.3 | `python3`, default GIL build | 185.94 | 8 threads 186.57; free-threaded and JIT not tried | [python](../skills/python.md) |
-| Kujo | two files; one bundled file | 3399.06; 922.09 | 3.7x, identical output. 8 threads 899.39; 380.90. `--auto-jit` no gain, `--jit` crashes | [kujo](../skills/kujo.md) |
+| Kujo | two files; one bundled file | 3399.06; 922.09 | 3.7x, identical output. 8 threads 899.39; 380.90. `--auto-jit` no gain, `--jit` crashes (bug, [kujo-issues](kujo-issues.md): it can also give wrong values) | [kujo](../skills/kujo.md) |
 
 ## Source changes (not build settings)
 

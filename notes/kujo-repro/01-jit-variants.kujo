@@ -1,0 +1,48 @@
+# Every line should end with 10.
+func other_name() {
+    for q in [1, 2] { }
+    s := 10
+    return s
+}
+func mut_again() {
+    for s in [1, 2] { }
+    mut s := 10
+    return s
+}
+func declared_before() {
+    mut s := 0
+    for s in [1, 2] { }
+    s = 10
+    return s
+}
+func in_while() {
+    for s in [1, 2] { }
+    mut i := 0
+    mut last := 0
+    while i < 3 {
+        s := 10
+        last = s
+        i += 1
+    }
+    return last
+}
+func range_loop() {
+    for s in 3 { }
+    s := 10
+    return s
+}
+func hot(n) {
+    mut bad := 0
+    mut i := 0
+    while i < n {
+        if range_loop() != 10 { bad += 1 }
+        i += 1
+    }
+    return bad
+}
+print("other name          " + to_string(other_name()))
+print("mut s := 10         " + to_string(mut_again()))
+print("s declared before   " + to_string(declared_before()))
+print("s := inside a while " + to_string(in_while()))
+print("for s in 3          " + to_string(range_loop()))
+print("wrong answers in 20000 calls (expected 0): " + to_string(hot(20000)))

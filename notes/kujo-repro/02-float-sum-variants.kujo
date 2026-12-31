@@ -1,0 +1,68 @@
+# Usage: kujo run 02-float-sum-variants.kujo -- <case 0..7>. One case per run: the error is not caught by try.
+func ints(a, n) {
+    mut s := 0
+    mut i := 0
+    while i < n {
+        s = s + a[i]
+        i += 1
+    }
+    return s
+}
+func plain(a, n) {
+    mut s := 0.0
+    mut i := 0
+    while i < n {
+        s = s + a[i]
+        i += 1
+    }
+    return s
+}
+func with_local(a, n) {
+    mut s := 0.0
+    mut i := 0
+    while i < n {
+        v := a[i]
+        s = s + v
+        i += 1
+    }
+    return s
+}
+func plus_equals(a, n) {
+    mut s := 0.0
+    mut i := 0
+    while i < n {
+        s += a[i]
+        i += 1
+    }
+    return s
+}
+func swapped(a, n) {
+    mut s := 0.0
+    mut i := 0
+    while i < n {
+        s = a[i] + s
+        i += 1
+    }
+    return s
+}
+func for_in(a, n) {
+    mut s := 0.0
+    for i in n { s = s + a[i] }
+    return s
+}
+func attempt(name, f, a) {
+    try { print(name + ": " + to_string(f(a, len(a)))) } except err { print(name + ": caught: " + to_string(err.message)) }
+}
+which := to_int(args()[0])
+if which == 0 {
+    mut d := {}
+    for i in 3 { d[i] = i + 1 }
+    attempt("dictionary of ints", ints, d)
+}
+if which == 1 { attempt("int array", ints, [1, 2, 3]) }
+if which == 2 { attempt("float array", plain, [1.0, 2.0, 3.0]) }
+if which == 3 { attempt("float array, element in a local first", with_local, [1.0, 2.0, 3.0]) }
+if which == 4 { attempt("float array, s += a[i]", plus_equals, [1.0, 2.0, 3.0]) }
+if which == 5 { attempt("float array, s = a[i] + s", swapped, [1.0, 2.0, 3.0]) }
+if which == 6 { attempt("float array, for i in n", for_in, [1.0, 2.0, 3.0]) }
+if which == 7 { attempt("control: ordinary index error", func (a, n) { return a[9] }, [1.0]) }

@@ -17,7 +17,7 @@ description: Use before writing, reviewing or speeding up Kujo (.kujo) code.
 ## Speed
 - Bundle modules into one file: 3399 to 922 s on 1 thread, 899 to 381 s on 8 (Apple M1, identical output, one run each).
 - Declare `mut` once before a hot loop, assign inside: `:=` in the body was about 3x slower on one loop.
-- `--auto-jit` gave nothing here; `--jit` crashed.
+- `--auto-jit` gave nothing here; `--jit` crashed on the first version. `--jit` and `--auto-jit` can give wrong values with no error when a loop variable name is declared again (see notes/kujo-issues.md): compare every output with the plain run.
 - Threads: `spawn_task(func () { ... })` then `await await_task(h)`; these run on several cores (mini data 4.35 to 1.37 s on 8).
 - Give the main script its own share of work, then await.
 ## Traps
@@ -30,7 +30,7 @@ description: Use before writing, reviewing or speeding up Kujo (.kujo) code.
 - `spawn { }` is detached: no join, exit does not wait. Use `spawn_task` for results.
 - `0`, `0.0`, `""`, `[]`, `{}` are falsey; `"false"` is truthy.
 - Call depth is limited to 256. Source files are limited to 1,048,576 bytes.
-- Plugins: `import` takes a written name, not a path; it re-runs only if file size or date (whole seconds) changed.
+- Plugins: `import` takes a written name, not a path; it re-runs when the file changes (same-size rewrites within a second were seen; 200 of 200).
 - Plugins: an error is catchable, `exit()` ends the host; permissions (`--untrusted`, `--allow-*`) cover the whole process.
 ## Check before saying done
 ```sh

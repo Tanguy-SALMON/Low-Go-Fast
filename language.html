@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/language.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Language by language \u00b7 Go Low Go Fast", "description": "See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.28.0">
+<link rel="stylesheet" href="shell.css?v=1.29.0">
 <style>
 :root { --ember: #FF6700; --amber: #FFB000; --hot: var(--ember); --hot-ink: #C2410C; }
 main { gap: 20px; }
@@ -70,7 +70,7 @@ main { gap: 20px; }
 .get a { text-decoration: none; }
 pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .who h2 { font-size: 28px; } .bar { grid-template-columns: 20px 78px minmax(0, 1fr) 64px; } }
+@media (max-width: 640px) { .who h2 { font-size: 28px; } .bar { grid-template-columns: 20px 100px minmax(0, 1fr) 62px; } }
 /* official links: quiet and crisp; the pointed link gets a flat fill and a thin rim, nothing moves */
 .pin { position: absolute; right: 32px; top: 50%; translate: 0 -50%; width: 268px; }
 .pin-card { display: grid; gap: 2px; padding: 8px; border-radius: 16px; background: rgba(8,8,12,.38); border: 1px solid rgba(255,255,255,.16); }
@@ -99,7 +99,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 @media (max-width: 640px) { .strip { flex-wrap: wrap; justify-content: center; } }
 .ico img { display: block; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.28.0">
+<link rel="stylesheet" href="fx.css?v=1.29.0">
 </head>
 <body>
 <div class="top">
@@ -152,7 +152,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
   </div>
 </main>
 
-<script src="plugins-data.js?v=1.28.0"></script>
+<script src="plugins-data.js?v=1.29.0"></script>
 <script>
 'use strict';
 // name, production build 1 thread, 8 threads, debug build 1 thread (null = not measured); languages with one build repeat it
@@ -240,7 +240,7 @@ const CHAIN = {
   Gleam: ["Translated to Erlang, run by the Erlang virtual machine", ["**Used here:** gleam export **erlang-shipment**.", "**JIT:** the VM turns bytecode into machine code when the module loads.", "**Other target:** JavaScript. Not measured."]],
   TypeScript: ["tsc translates, the V8 engine of Node.js runs", ["**Translate:** tsc 7 turns TypeScript into **JavaScript**; it does not make it faster.", "**Run:** Node.js 26; **V8** compiles the busy parts to machine code while the program runs.", "**Other runtimes:** Bun, Deno. Not measured."]],
   Python: ["CPython, an interpreter; other Pythons exist", ["**Used here:** CPython 3.15.3 with the **GIL** (one thread runs Python at a time), no compile step for your code.", "**Tried (CPython 3.15.2):** best was **Cython** with 8 **processes**, 39.3 s; **free-threaded** with 8 threads, 57.8 s; **mypyc** was slower. PyPy not tried.", "**Not ranked:** these change how the program is run; the published figure is plain CPython."]],
-  Kujo: ["Its own virtual machine, written in Rust", ["**Used here:** Kujo 1.11.0, kujo run with no flags: **bytecode** is interpreted.", "**JIT:** a **Cranelift** JIT exists (--jit), not used in the ranked run.", "**Second version, not ranked:** rewritten loops with **--jit** (experimental) ran in **103.6 s** on 1 thread and 23.1 s on 8 (Apple M1). Its loops handle 6 to 8 bars per pass, which the other languages did not do."]],
+  Kujo: ["Its own virtual machine, written in Rust", ["**Used here:** Kujo 1.11.0, kujo run with no flags: **bytecode** is interpreted.", "**JIT:** a **Cranelift** JIT exists (--jit), not used in the ranked run; it can give **wrong values** (notes/kujo-issues.md).", "**Second version, not ranked:** rewritten loops with **--jit** (experimental) ran in **103.6 s** on 1 thread and 23.1 s on 8 (Apple M1). Its loops handle 6 to 8 bars per pass, which the other languages did not do."]],
 };
 const INFO = {
   C: ['c', [['c', '']], 'make light OPT_light=-O3', 'Apple clang 21.0.0: -O3 -std=c17 -ffp-contract=off -pthread, plus warning flags (see the Makefile).'],
@@ -410,6 +410,6 @@ document.getElementById('pick').addEventListener('change', (e) => go(e.target.va
 document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
 draw();
 </script>
-<script src="fx.js?v=1.28.0"></script>
+<script src="fx.js?v=1.29.0"></script>
 </body>
 </html>

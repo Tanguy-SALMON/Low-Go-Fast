@@ -1,0 +1,14 @@
+# 200 same-size rewrites as fast as possible: how often does import return the old code?
+func load(text) {
+    write_file("slot09.kujo", text, true)
+    from slot09 import value
+    return value()
+}
+mut stale := 0
+t0 := performance_now()
+for i in 200 {
+    want := 100 + i
+    if load("export func value() { return " + to_string(want) + " }") != want { stale += 1 }
+}
+print("stale " + to_string(stale) + " of 200 in " + to_string(performance_now() - t0) + " ms")
+delete_file("slot09.kujo")

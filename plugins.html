@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/plugins.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Plugins and reload \u00b7 Go Low Go Fast", "description": "Which language gives an application drag-and-drop plugins, reload without restart, crash safety or a sandbox: tested for 19 languages, pick what you need.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/plugins.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.28.0">
+<link rel="stylesheet" href="shell.css?v=1.29.0">
 <style>
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
 .matrix { overflow-x: auto; }
@@ -41,7 +41,7 @@
 .ico img { width: 14px; height: 14px; filter: brightness(0) invert(1); }
 #why { min-height: 4.5em; position: sticky; left: 0; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.28.0">
+<link rel="stylesheet" href="fx.css?v=1.29.0">
 </head>
 <body>
 <div class="top">
@@ -58,7 +58,7 @@
     <div class="matrix"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
   </section>
   <section class="card">
-    <header><div><h2>What a plugin costs to load and to call</h2><p>Apple M1, one language at a time, load average 2 to 5. First load: a file macOS has never checked. Load: median over 100 plugins (load, look up, first call). Call: one call through the plugin, against the same function built into the application. Separate process: one call to a plugin kept in its own process. Loads near 70 ms are as slow as a first load, probably macOS checking each file again (not verified). Click a column to sort.</p><p class="wins">✓ Less time is better: first load, load and call</p></div></header>
+    <header><div><h2>What a plugin costs to load and to call</h2><p>Apple M1, one language at a time, load average 2 to 5. First load: a file macOS has never checked. Load: median over 100 plugins (load, look up, first call). Call: one call through the plugin, against the same function built into the application. Separate process: one call to a plugin kept in its own process. Swift, Zig and OCaml show about 70 ms because their test host copies each file before loading it, and macOS checks every new copy (a fresh C copy costs the same): do not compare those three load times with the others. Click a column to sort.</p><p class="wins">✓ Less time is better: first load, load and call</p></div></header>
     <div style="overflow-x:auto"><table id="cost"></table></div>
   </section>
   <section class="card">
@@ -72,7 +72,7 @@
     <p class="muted">A yes means this test passed, not that every plugin will. Tested on macOS. Code and results: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/plugins">plugins/</a>.</p>
   </section>
 </main>
-<script src="plugins-data.js?v=1.28.0"></script>
+<script src="plugins-data.js?v=1.29.0"></script>
 <script>
 'use strict';
 const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
@@ -137,6 +137,6 @@ draw();
   draw();
 }
 </script>
-<script src="fx.js?v=1.28.0"></script>
+<script src="fx.js?v=1.29.0"></script>
 </body>
 </html>

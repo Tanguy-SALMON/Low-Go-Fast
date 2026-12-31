@@ -1,0 +1,7 @@
+# A for-loop variable name declared again after the loop. Expected: 10.
+func main() {
+    for s in [1, 2] { }
+    s := 10
+    print(s)
+}
+main()

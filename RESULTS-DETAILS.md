@@ -57,7 +57,7 @@ Without optimisation: 15.56 s, against 27.56 s for the first version.
 | Kujo | one bundled file | 922.09 | 380.90 | **3.7x and 2.4x faster**, output identical |
 
 Go medians of 3; Sweat 8-thread medians of 3, 1 thread one run; Kujo one run each (the older 8-thread run was under heavy load, so 2.4x may be overstated).
-Sweat's `--pgo` does not work on macOS. For Kujo, `--auto-jit` gave nothing on the two-file version and `--jit` crashes (first version only: see [kujo-v2/](kujo-v2/README.md)). To rebuild the bundle:
+Sweat's `--pgo` does not work on macOS. For Kujo, `--auto-jit` gave nothing on the two-file version and `--jit` crashes, a Kujo bug with reused loop variable names ([notes/kujo-issues.md](notes/kujo-issues.md); first version only: see [kujo-v2/](kujo-v2/README.md)). To rebuild the bundle:
 
 ```bash
 { sed 's/^export //' kujo/bt.kujo; sed '/^from bt import/d' kujo/main.kujo; } > bundle.kujo

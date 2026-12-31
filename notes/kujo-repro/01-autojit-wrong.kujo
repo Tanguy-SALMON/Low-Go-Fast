@@ -1,0 +1,16 @@
+# Expected 0. --auto-jit gives wrong answers once the function is hot.
+func f() {
+    for s in 3 { }
+    s := 10
+    return s
+}
+func count(n) {
+    mut bad := 0
+    mut i := 0
+    while i < n {
+        if f() != 10 { bad += 1 }
+        i += 1
+    }
+    return bad
+}
+print("wrong answers in 20000 calls: " + to_string(count(20000)))

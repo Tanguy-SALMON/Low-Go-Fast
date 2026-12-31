@@ -1,0 +1,4 @@
+from work07 import scan
+t0 := performance_now()
+v := scan(3000)
+print("imported: " + to_string(performance_now() - t0) + " ms, result " + to_string(v))

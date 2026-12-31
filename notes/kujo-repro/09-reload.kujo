@@ -1,0 +1,14 @@
+# Run in this folder: writes slot09.kujo, then imports it again after each change.
+func load(text) {
+    write_file("slot09.kujo", text, true)
+    from slot09 import value
+    return value()
+}
+print("first import                       " + to_string(load("export func value() { return 1 }")))
+print("same size, same second, now 2      " + to_string(load("export func value() { return 2 }")))
+sleep(1100)
+print("same size, one second later, now 3 " + to_string(load("export func value() { return 3 }")))
+print("other size, same second, now 44    " + to_string(load("export func value() { return 44 }")))
+info := io_file_metadata("slot09.kujo")
+print("metadata " + to_string(info))
+delete_file("slot09.kujo")
