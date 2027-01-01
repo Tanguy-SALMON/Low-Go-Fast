@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.35.0 (2 January 2027)
+
+- The test page is now one line of why and ten short steps; the detail stays in SPEC.md and on the language pages.
+
 ## 1.34.0 (2 January 2027)
 
 - New name: gogogo.io (the address does not change).
