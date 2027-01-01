@@ -203,14 +203,14 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.36.0';
+const SITE_VERSION = '1.37.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
-  const col = (title, links) => '<div><b>' + title + '</b>' + links.map(([t, h]) => '<a href="' + h + '">' + t + '</a>').join('') + '</div>';
+  const col = (title, links, cls = '') => '<div class="' + cls + '"><b>' + title + '</b>' + links.map(([t, h]) => '<a href="' + h + '">' + t + '</a>').join('') + '</div>';
   const foot = document.createElement('footer'); foot.className = 'sitefoot';
   foot.innerHTML = '<div class="about"><b>gogogo.io</b><span>Bench for agentic programming. One backtest, 20 languages, timed on an Apple M1.</span><a class="ver" href="' + repo + '/blob/main/CHANGELOG.md">v' + SITE_VERSION + '</a></div>'
-    + col('Explore', [['Agents', 'index.html'], ['Full ranking', 'ranking.html'], ['Languages', 'language.html'], ['The test', 'test.html'], ['Reproduce', 'reproduce.html'], ['Plugins', 'plugins.html'], ['Tips & tricks', 'tips.html']])
+    + col('Explore', [['Agents', 'index.html'], ['Full ranking', 'ranking.html'], ['Languages', 'language.html'], ['The test', 'test.html'], ['Reproduce', 'reproduce.html'], ['Plugins', 'plugins.html'], ['Tips & tricks', 'tips.html']], 'two')
     + col('Data', [['JSON API', 'api/v1/index.json'], ['llms.txt', 'llms.txt'], ['Sitemap', 'sitemap.xml'], ['Candles', 'candles.zip']])
     + col('Project', [['Source on GitHub', repo], ['Report', repo + '/blob/main/REPORT.md'], ['Changelog', repo + '/blob/main/CHANGELOG.md']]);
   main.after(foot);
