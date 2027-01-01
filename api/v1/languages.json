@@ -1,14 +1,14 @@
 {
   "name": "Go Low Go Fast",
-  "description": "One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1.",
-  "version": "1.32.0",
+  "description": "One candle backtest written in 20 programming languages by AI agents, output byte-identical, timed on an Apple M1.",
+  "version": "1.33.0",
   "updated": "2027-01-01",
   "lower_is_better": true,
   "caveats": [
     "One agent and one run per language: agent figures describe this run, not a law.",
     "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
     "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
-    "Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.",
+    "Tool calls of the first run and of Sweat count the final answer; those of the six added languages and of Grace do not.",
     "Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time are those of the production builds, measured again on 30 December 2026 where the build changed."
   ],
   "languages": [
@@ -16,10 +16,10 @@
       "name": "Objective-C",
       "slug": "objc",
       "version": "Apple clang 21.0.0",
-      "tagline": "Fastest of 19 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.",
+      "tagline": "Fastest of 20 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.",
       "speed": {
         "rank_1_thread": 1,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 3.371,
         "compute_s_8_threads": 0.623,
         "compute_s_debug_1_thread": 17.45
@@ -72,10 +72,10 @@
       "name": "Odin",
       "slug": "odin",
       "version": "Odin dev-2026-12a",
-      "tagline": "3.53 s, second of 19 and within 5% of the fastest, in only 598 lines of code.",
+      "tagline": "3.53 s, second of 20 and within 5% of the fastest, in only 598 lines of code.",
       "speed": {
         "rank_1_thread": 2,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 3.534,
         "compute_s_8_threads": 0.66,
         "compute_s_debug_1_thread": 32.16
@@ -119,7 +119,7 @@
       "tagline": "Five tool calls, the fewest of any agent, zero compiler errors, and 3.54 s in release.",
       "speed": {
         "rank_1_thread": 3,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 3.544,
         "compute_s_8_threads": 0.671,
         "compute_s_debug_1_thread": 39.11
@@ -176,10 +176,10 @@
       "name": "Swift",
       "slug": "swift",
       "version": "Apple Swift 6.4.2",
-      "tagline": "Fourth of 19 (3.59 s) with its safety checks on, in only 799 lines.",
+      "tagline": "Fourth of 20 (3.59 s) with its safety checks on, in only 799 lines.",
       "speed": {
         "rank_1_thread": 4,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 3.585,
         "compute_s_8_threads": 0.69,
         "compute_s_debug_1_thread": 539.2
@@ -239,7 +239,7 @@
       "tagline": "The reference everyone is measured against: 3.62 s, a 53 KB binary and zero compiler errors from its agent.",
       "speed": {
         "rank_1_thread": 5,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 3.617,
         "compute_s_8_threads": 0.678,
         "compute_s_debug_1_thread": 17.6
@@ -299,7 +299,7 @@
       "tagline": "3.65 s, within 8% of the fastest, with all of its safety checks kept on.",
       "speed": {
         "rank_1_thread": 6,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 3.645,
         "compute_s_8_threads": 0.69,
         "compute_s_debug_1_thread": 20.12
@@ -355,7 +355,7 @@
       "tagline": "Native speed from a young language: 4.09 s, about 1.13x the time of C.",
       "speed": {
         "rank_1_thread": 7,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 4.089,
         "compute_s_8_threads": 0.803,
         "compute_s_debug_1_thread": 17.06
@@ -415,7 +415,7 @@
       "tagline": "A strict checker: 12+ errors stopped at compile time, then the output was right at once.",
       "speed": {
         "rank_1_thread": 8,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 4.11,
         "compute_s_8_threads": 0.773,
         "compute_s_debug_1_thread": 27.57
@@ -475,7 +475,7 @@
       "tagline": "742 lines, the shortest program of the first run, at 4.42 s with bounds checks on.",
       "speed": {
         "rank_1_thread": 9,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 4.423,
         "compute_s_8_threads": 0.823,
         "compute_s_debug_1_thread": 43.7
@@ -535,7 +535,7 @@
       "tagline": "Fast even without optimisation: 6.48 s, the best unoptimised build by far.",
       "speed": {
         "rank_1_thread": 10,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 4.542,
         "compute_s_8_threads": 0.862,
         "compute_s_debug_1_thread": 6.48
@@ -591,7 +591,7 @@
       "tagline": "C-like speed (4.69 s on V master) in 901 lines, with zero compiler errors from its agent.",
       "speed": {
         "rank_1_thread": 11,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 4.691,
         "compute_s_8_threads": 0.88,
         "compute_s_debug_1_thread": 61.59
@@ -653,7 +653,7 @@
       "tagline": "Fewest output tokens of the first run (26,748) and zero compiler errors.",
       "speed": {
         "rank_1_thread": 12,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 7.927,
         "compute_s_8_threads": 1.36,
         "compute_s_debug_1_thread": 19.05
@@ -710,10 +710,10 @@
       "name": "OCaml",
       "slug": "ocaml",
       "version": "OCaml 5.5.2",
-      "tagline": "545 lines, the second shortest of 19, and the right output on the 3rd try.",
+      "tagline": "545 lines, the second shortest of 20, and the right output on the 3rd try.",
       "speed": {
         "rank_1_thread": 13,
-        "of": 19,
+        "of": 20,
         "compute_s_1_thread": 10.001,
         "compute_s_8_threads": 1.796,
         "compute_s_debug_1_thread": 9.925
@@ -767,13 +767,75 @@
       }
     },
     {
+      "name": "Grace",
+      "slug": "grace",
+      "version": "Grace 0.5.6",
+      "tagline": "A clean build in 0.03 s on the build Mac, and an 84 KB binary.",
+      "speed": {
+        "rank_1_thread": 14,
+        "of": 20,
+        "compute_s_1_thread": 10.493,
+        "compute_s_8_threads": 1.753,
+        "compute_s_debug_1_thread": 12.187
+      },
+      "size": {
+        "source_lines": 887,
+        "binary_kb": 84,
+        "memory_mb": 31,
+        "clean_build_s": 0.03
+      },
+      "agent": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "output_tokens": 42460,
+        "thinking_tokens": 9920,
+        "tool_calls": 43,
+        "wall_min": 12.6,
+        "model_min": 5.7,
+        "requests": 27,
+        "tries": 13,
+        "attempts": 82,
+        "failed": 7,
+        "compiler_errors": 9,
+        "compiler_errors_is_lower_bound": false,
+        "first_identical_output_try": 4,
+        "cache_read_tokens": 4593841
+      },
+      "notes": [
+        "Its compiler errors and attempts depend on coding choices: 24 attempts are a per-file test loop, and diagnostic probes, excluded, held 35 more compiler errors."
+      ],
+      "build_command": "grace build --release -o build/light",
+      "build_note": "Grace 0.5.6: -O3. The line is from grace/README.md.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/egoist/grace"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://grace.egoist.dev/docs"
+        },
+        {
+          "label": "Website",
+          "url": "https://grace.egoist.dev"
+        }
+      ],
+      "urls": {
+        "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/grace.html",
+        "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=grace",
+        "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/grace.json",
+        "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/grace",
+        "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/grace.zip"
+      }
+    },
+    {
       "name": "TypeScript",
       "slug": "typescript",
       "version": "TypeScript 7.1.2 on Node.js 26.15.1",
       "tagline": "The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.",
       "speed": {
-        "rank_1_thread": 14,
-        "of": 19,
+        "rank_1_thread": 15,
+        "of": 20,
         "compute_s_1_thread": 10.549,
         "compute_s_8_threads": 2.06,
         "compute_s_debug_1_thread": 10.549
@@ -832,8 +894,8 @@
       "version": "Sweat 1.2.4",
       "tagline": "Its agent finished in 6.6 minutes, with a single compiler error on the way.",
       "speed": {
-        "rank_1_thread": 15,
-        "of": 19,
+        "rank_1_thread": 16,
+        "of": 20,
         "compute_s_1_thread": 24.71,
         "compute_s_8_threads": 4.67,
         "compute_s_debug_1_thread": null
@@ -890,8 +952,8 @@
       "version": "Elixir 1.20.5 on Erlang/OTP 29.2.1",
       "tagline": "Zero failed attempts: its agent built, tested and matched the output without a single error.",
       "speed": {
-        "rank_1_thread": 16,
-        "of": 19,
+        "rank_1_thread": 17,
+        "of": 20,
         "compute_s_1_thread": 66.734,
         "compute_s_8_threads": 16.586,
         "compute_s_debug_1_thread": 66.734
@@ -950,8 +1012,8 @@
       "version": "Gleam 1.19.2 on Erlang/OTP 29.2.1",
       "tagline": "Its type checker flagged 4 mistakes, and no run ever produced a wrong result.",
       "speed": {
-        "rank_1_thread": 17,
-        "of": 19,
+        "rank_1_thread": 18,
+        "of": 20,
         "compute_s_1_thread": 86.94,
         "compute_s_8_threads": 19.953,
         "compute_s_debug_1_thread": 86.94
@@ -1004,10 +1066,10 @@
       "name": "Python",
       "slug": "python",
       "version": "CPython 3.15.3",
-      "tagline": "The shortest program of 19 (482 lines) and the fewest output tokens of any agent (16,988).",
+      "tagline": "The shortest program of 20 (482 lines) and the fewest output tokens of any agent (16,988).",
       "speed": {
-        "rank_1_thread": 18,
-        "of": 19,
+        "rank_1_thread": 19,
+        "of": 20,
         "compute_s_1_thread": 185.942,
         "compute_s_8_threads": 186.568,
         "compute_s_debug_1_thread": 185.942
@@ -1066,8 +1128,8 @@
       "version": "Kujo 1.11.0",
       "tagline": "No build step at all: the agent writes, then runs. The price: about 940x the time of C.",
       "speed": {
-        "rank_1_thread": 19,
-        "of": 19,
+        "rank_1_thread": 20,
+        "of": 20,
         "compute_s_1_thread": 3399.06,
         "compute_s_8_threads": 899.39,
         "compute_s_debug_1_thread": 3399.06

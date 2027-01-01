@@ -31,6 +31,7 @@ Sources: [RESULTS.md](../RESULTS.md), [RESULTS-DETAILS.md](../RESULTS-DETAILS.md
 | Go | `-gcflags=all=-B`; Go 1.26.11; + PGO; + PGO and `-B` | 7.745; 7.792; 7.780; 7.756 | under 1% (baseline 7.778) | |
 | OCaml | dune release; dev | 10.00; 9.93 | no flambda, `-O3` not applicable | [ocaml](../skills/ocaml.md) |
 | TypeScript | `tsc`, `node` with no flags | 10.55 | no optimisation levels; flags not tried | [typescript](../skills/typescript.md) |
+| Grace 0.5.6 | `build --release`; `build` (default, `-O0`) | 10.49; 12.19 | 8 threads 1.75; 2.18 (C control 3.57) | [grace](../skills/grace.md) |
 | Sweat 1.2.4 | `build` / `--release` (same binary) | 24.71 | `--no-opt` not run | [sweat](../skills/sweat.md) |
 | Sweat 1.2.4 | `--fast-math` | 24.376 | about 1%, changes float rules; `--pgo` does not work on macOS | |
 | Sweat `4a638fa` | patched compiler, not a release | 7.36 | not ranked | |

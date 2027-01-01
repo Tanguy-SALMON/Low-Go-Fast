@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/language.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Language by language \u00b7 Go Low Go Fast", "description": "See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.32.0">
+<link rel="stylesheet" href="shell.css?v=1.33.0">
 <style>
 :root { --ember: #FF6700; --amber: #FFB000; --hot: var(--ember); --hot-ink: #C2410C; }
 main { gap: 20px; }
@@ -91,15 +91,15 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 .strip a { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 10px; border: 1px solid transparent; border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 12.5px; font-weight: 550; background: var(--inset); }
 .strip a:hover { background: var(--hover); }
 .strip a[aria-current] { background: color-mix(in srgb, var(--sel) 14%, #fff); border-color: color-mix(in srgb, var(--sel) 55%, #fff); color: color-mix(in srgb, var(--sel) 50%, #000); font-weight: 700; }
-/* 19 languages: compact so the row fits at 1440px; icons only when narrower (the name stays for screen readers), two rows on phones */
+/* 20 languages: compact so the row fits at 1440px; icons only when narrower (the name stays for screen readers), two rows on phones */
 .strip { gap: 2px; }
-.strip a { padding: 5px 7px; gap: 5px; font-size: 12px; }
+.strip a { padding: 5px 4px; gap: 4px; font-size: 12px; }
 .strip .ico { width: 18px; height: 18px; }
-@media (max-width: 1380px) { .strip a > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 1420px) { .strip a > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 @media (max-width: 640px) { .strip { flex-wrap: wrap; justify-content: center; } }
 .ico img { display: block; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.32.0">
+<link rel="stylesheet" href="fx.css?v=1.33.0">
 </head>
 <body>
 <div class="top">
@@ -152,25 +152,25 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
   </div>
 </main>
 
-<script src="plugins-data.js?v=1.32.0"></script>
+<script src="plugins-data.js?v=1.33.0"></script>
 <script>
 'use strict';
 // name, production build 1 thread, 8 threads, debug build 1 thread (null = not measured); languages with one build repeat it
 const SPEED = [
-  ['Objective-C', 3.371, 0.623, 17.45], ['Odin', 3.534, 0.66, 32.16], ['Rust', 3.544, 0.671, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Rust · brr', 39.81, 7.466, 46.44, true], ['Swift', 3.585, 0.69, 539.2], ['C', 3.617, 0.678, 17.6], ['C · FTLC', 3.775, 0.711, null, true], ['Zig', 3.645, 0.69, 20.12], ['MoonBit', 4.089, 0.803, 17.06], ['Blood', 4.11, 0.773, 27.57], ['Nim', 4.423, 0.823, 43.7], ['Lisp', 4.542, 0.862, 6.48], ['V', 4.691, 0.88, 61.59], ['Go', 7.927, 1.36, 19.05], ['Go · PGO', 7.831, 1.377, null, true], ['OCaml', 10.001, 1.796, 9.925], ['TypeScript', 10.549, 2.06, 10.549], ['Sweat', 24.71, 4.67, null], ['Elixir', 66.734, 16.586, 66.734], ['Gleam', 86.94, 19.953, 86.94], ['Python', 185.942, 186.568, 185.942], ['Kujo', 3399.06, 899.39, 3399.06],
+  ['Objective-C', 3.371, 0.623, 17.45], ['Odin', 3.534, 0.66, 32.16], ['Rust', 3.544, 0.671, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Rust · brr', 39.81, 7.466, 46.44, true], ['Swift', 3.585, 0.69, 539.2], ['C', 3.617, 0.678, 17.6], ['C · FTLC', 3.775, 0.711, null, true], ['Zig', 3.645, 0.69, 20.12], ['MoonBit', 4.089, 0.803, 17.06], ['Blood', 4.11, 0.773, 27.57], ['Nim', 4.423, 0.823, 43.7], ['Lisp', 4.542, 0.862, 6.48], ['V', 4.691, 0.88, 61.59], ['Go', 7.927, 1.36, 19.05], ['Go · PGO', 7.831, 1.377, null, true], ['OCaml', 10.001, 1.796, 9.925], ['Grace', 10.493, 1.753, 12.187], ['TypeScript', 10.549, 2.06, 10.549], ['Sweat', 24.71, 4.67, null], ['Elixir', 66.734, 16.586, 66.734], ['Gleam', 86.94, 19.953, 86.94], ['Python', 185.942, 186.568, 185.942], ['Kujo', 3399.06, 899.39, 3399.06],
 ];
 // name, source lines, binary KB, memory MB (1 thread), build s
 const SIZE = [
   ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.38], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 53, 26, 0.45],
   ['Rust', 1112, 572, 29, 0.78], ['Blood', 871, 519, 33, 0.69], ['Lisp', 863, 41032, 137, 0.41], ['V', 901, 247, 32, 2.86],
   ['Nim', 742, 178, 47, 0.96], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21],
-  ['MoonBit', 995, 704, 25, 3.80], ['OCaml', 545, 1476, 47, 0.54], ['TypeScript', 676, null, 153, 0.15], ['Elixir', 735, null, 715, 0.85], ['Gleam', 1249, null, 683, 0.48], ['Python', 482, null, 113, null],
+  ['MoonBit', 995, 704, 25, 3.80], ['OCaml', 545, 1476, 47, 0.54], ['TypeScript', 676, null, 153, 0.15], ['Elixir', 735, null, 715, 0.85], ['Gleam', 1249, null, 683, 0.48], ['Python', 482, null, 113, null], ['Grace', 887, 84, 31, 0.03],
   ['Sweat', 798, 208, 28, 0.06],
 ];
 // colour and icon per language; a letter tile where no icon exists
 const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
   Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'],
-  Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'] };
+  Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'], Grace: ['#00796B'] };
 // why use it for vibe coding: three options per language (TAGLINES.md); `use` picks the one shown
 const TAGLINE = {
   Blood: { use: 'A', A: "A strict checker: 12+ errors stopped at compile time, then the output was right at once.", B: "Within 1.22x of the fastest here, with safety checks on.", C: "When the agent wants vectors, it can write them: the std.simd redo ran in 1.19 s (not ranked)." },
@@ -178,17 +178,18 @@ const TAGLINE = {
   Elixir: { use: 'A', A: "Zero failed attempts: its agent built, tested and matched the output without a single error.", B: "Right output on the 2nd try, with 1 warning and no compiler error.", C: "Not for raw number crunching (about 18x C), but 8 VM processes cut 66.7 s to 16.6 s." },
   Gleam: { use: 'A', A: "Its type checker flagged 4 mistakes, and no run ever produced a wrong result.", B: "One build, nothing to tune: gleam export erlang-shipment and ship.", C: "Slow on tight float loops here (86.9 s): pick it for the Erlang VM, not for raw arithmetic." },
   Go: { use: 'A', A: "Fewest output tokens of the first run (26,748) and zero compiler errors.", B: "A clean build in 1.47 s keeps every agent loop short.", C: "Right output on the 2nd try; about 2x slower than C on this test." },
+  Grace: { use: 'A', A: "A clean build in 0.03 s on the build Mac, and an 84 KB binary.", B: "10.49 s on 1 thread, about 2.9x the C control of its session, with bounds checks on.", C: "A very new language: its agent had only the docs and got the right output on the 4th try." },
   Kujo: { use: 'A', A: "No build step at all: the agent writes, then runs. The price: about 940x the time of C.", B: "The whole backtest in 691 lines, fewer than C, Go or Rust.", C: "A bytecode VM, about 940x C here: keep it away from heavy loops." },
   Lisp: { use: 'A', A: "Fast even without optimisation: 6.48 s, the best unoptimised build by far.", B: "Within 1.35x of the fastest, with bounds checks on.", C: "Its 3 compiler errors were all in the build script, none in the Lisp program." },
   MoonBit: { use: 'A', A: "Native speed from a young language: 4.09 s, about 1.13x the time of C.", B: "A strict, talkative compiler (26 errors, 51 warnings), and no run ever gave a wrong result.", C: "Single-threaded at heart: its library has no threads, so its agent wrote them in C." },
   Nim: { use: 'A', A: "742 lines, the shortest program of the first run, at 4.42 s with bounds checks on.", B: "One mistake, reported 3 times, then the right output on the 4th try.", C: "Builds in 0.96 s and runs at 1.22x C with bounds checks on." },
-  "Objective-C": { use: 'A', A: "Fastest of 19 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.", B: "Its agent chose warnings as errors: 18+ errors, all in test code, none in the program.", C: "Right output on the 2nd try, in 9.4 minutes." },
-  OCaml: { use: 'A', A: "545 lines, the second shortest of 19, and the right output on the 3rd try.", B: "Done in 6.4 minutes; its 2 build errors were one dune setting, seen twice.", C: "Native code built in 0.54 s, about 2.8x C here without flambda." },
-  Odin: { use: 'A', A: "3.53 s, second of 19 and within 5% of the fastest, in only 598 lines of code.", B: "598 lines, the third shortest of 19.", C: "Remember one flag: -o:speed, or the default build is 9x slower." },
-  Python: { use: 'A', A: "The shortest program of 19 (482 lines) and the fewest output tokens of any agent (16,988).", B: "Right output on the first try, with no compiler error and no test failure.", C: "Prototype here, then port: about 51x C, and 8 threads do not help under the GIL." },
+  "Objective-C": { use: 'A', A: "Fastest of 20 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.", B: "Its agent chose warnings as errors: 18+ errors, all in test code, none in the program.", C: "Right output on the 2nd try, in 9.4 minutes." },
+  OCaml: { use: 'A', A: "545 lines, the second shortest of 20, and the right output on the 3rd try.", B: "Done in 6.4 minutes; its 2 build errors were one dune setting, seen twice.", C: "Native code built in 0.54 s, about 2.8x C here without flambda." },
+  Odin: { use: 'A', A: "3.53 s, second of 20 and within 5% of the fastest, in only 598 lines of code.", B: "598 lines, the third shortest of 20.", C: "Remember one flag: -o:speed, or the default build is 9x slower." },
+  Python: { use: 'A', A: "The shortest program of 20 (482 lines) and the fewest output tokens of any agent (16,988).", B: "Right output on the first try, with no compiler error and no test failure.", C: "Prototype here, then port: about 51x C, and 8 threads do not help under the GIL." },
   Rust: { use: 'A', A: "Five tool calls, the fewest of any agent, zero compiler errors, and 3.54 s in release.", B: "3.54 s in release, 39 s in a debug build: always build release.", C: "Bounds checks on, and still within 1.06x of the fastest." },
   Sweat: { use: 'A', A: "Its agent finished in 6.6 minutes, with a single compiler error on the way.", B: "24.7 s with the official compiler; a patched, unofficial one already does 7.36 s.", C: "Right output on the 3rd try, with 21 attempts in all." },
-  Swift: { use: 'A', A: "Fourth of 19 (3.59 s) with its safety checks on, in only 799 lines.", B: "Zero compiler errors and the right output on the 2nd try.", C: "Always build release: the debug build took 539 s, 150x slower." },
+  Swift: { use: 'A', A: "Fourth of 20 (3.59 s) with its safety checks on, in only 799 lines.", B: "Zero compiler errors and the right output on the 2nd try.", C: "Always build release: the debug build took 539 s, 150x slower." },
   TypeScript: { use: 'A', A: "The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.", B: "Compiles in 0.15 s: the agent never waits for the build.", C: "About 2.9x C on Node.js, and worker threads give 5x on 8 threads." },
   V: { use: 'A', A: "C-like speed (4.69 s on V master) in 901 lines, with zero compiler errors from its agent.", B: "Build from master with -prod: release 0.5.3 is 3.7x slower on this test.", C: "Quick to write, but 6 compiler bugs turned up along the way." },
   Zig: { use: 'A', A: "3.65 s, within 8% of the fastest, with all of its safety checks kept on.", B: "Its overflow check caught a real bug: the run stopped instead of writing a wrong number.", C: "Plan for builds: 40.6 s from an empty cache." },
@@ -211,6 +212,7 @@ const LINKS = {
   Go: [['GitHub', GH + 'golang/go'], ['Documentation', 'https://go.dev/doc/'], ['@golang', X + 'golang']],
   Sweat: [['GitHub', GH + 'taserob/sweat-lang'], ['Documentation', 'https://sweat.sh/docs/']],
   Kujo: [['GitHub', GH + 'kujolang/kujo'], ['Documentation', 'https://docs.kujolang.ai/'], ['@kujolang', X + 'kujolang'], ['@deviorobert (creator)', X + 'deviorobert']],
+  Grace: [['GitHub', GH + 'egoist/grace'], ['Documentation', 'https://grace.egoist.dev/docs'], ['Website', 'https://grace.egoist.dev']],
   Gleam: [['GitHub', GH + 'gleam-lang/gleam'], ['Documentation', 'https://gleam.run/documentation/']],
   Elixir: [['GitHub', GH + 'elixir-lang/elixir'], ['Documentation', 'https://hexdocs.pm/elixir/'], ['@elixirlang', X + 'elixirlang']],
   OCaml: [['GitHub', GH + 'ocaml/ocaml'], ['Documentation', 'https://ocaml.org/docs'], ['@ocaml_org', X + 'ocaml_org']],
@@ -219,7 +221,7 @@ const LINKS = {
   Python: [['GitHub (CPython)', GH + 'python/cpython'], ['Documentation', 'https://docs.python.org/3/'], ['@ThePSF (Python Software Foundation)', X + 'ThePSF']],
 };
 // slug for ?l=, source folders [path, what it is], build command of the ranked figure, where it comes from
-const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0', Gleam: 'Gleam 1.19.2 on Erlang/OTP 29.2.1', Elixir: 'Elixir 1.20.5 on Erlang/OTP 29.2.1', OCaml: 'OCaml 5.5.2', MoonBit: 'MoonBit moonc v1.0.0-rc3', TypeScript: 'TypeScript 7.1.2 on Node.js 26.15.1', Python: 'CPython 3.15.3' };
+const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0', Gleam: 'Gleam 1.19.2 on Erlang/OTP 29.2.1', Elixir: 'Elixir 1.20.5 on Erlang/OTP 29.2.1', OCaml: 'OCaml 5.5.2', MoonBit: 'MoonBit moonc v1.0.0-rc3', TypeScript: 'TypeScript 7.1.2 on Node.js 26.15.1', Python: 'CPython 3.15.3', Grace: 'Grace 0.5.6' };
 // who turns the source into machine code: [short answer, details]; **bold** marks the key terms; checked on the installed toolchains
 const CHAIN = {
   C: ["C has several compilers; here Clang", ["**Used here:** **Clang**, the C compiler Apple ships with Xcode (\"Apple Clang\" 21), with **-O3**. It is built on **LLVM**, which writes the machine code.", "**Debug:** same compiler with **-O0**.", "**GCC:** the other big compiler, with its own back end, not LLVM. On macOS the command gcc in fact starts Clang.", "**TCC (Tiny C Compiler):** compiles very fast, writes slower code. **MSVC** is the usual one on Windows.", "**Not measured:** GCC, TCC and MSVC. The C figure is Clang's, not \"C\" in general."]],
@@ -237,6 +239,7 @@ const CHAIN = {
   Lisp: ["SBCL, one of several Common Lisp compilers", ["**Used here:** SBCL 2.6.11, **(speed 3) (safety 1)**: fast code, checks kept.", "**Debug view:** no optimisation settings.", "**Other Lisps:** **CCL**, **ECL** (through C), **ABCL** (on Java), **LispWorks**. Not measured."]],
   OCaml: ["ocamlopt, its own native compiler", ["**Used here:** dune build **--profile release**, without **flambda** (the optional stronger optimiser).", "**Debug view:** dune default profile (dev).", "**Other:** **ocamlc** builds bytecode instead of machine code. Not measured."]],
   Elixir: ["Erlang compiler, run by the Erlang virtual machine", ["**Used here:** a **prod release** on Erlang/OTP 29.", "**JIT:** the VM turns bytecode into machine code when the module loads.", "**No levels:** there is no separate debug figure."]],
+  Grace: ["Its own self-hosted compiler, which writes native code itself", ["**Used here:** Grace 0.5.6, grace build **--release** (**-O3**), bounds and division checks on.", "**Integer overflow:** signed overflow traps are off by default; **--checked-arith** turns them on.", "**Floats:** --release fuses a*b+c and has no switch to turn it off, so the program hides each product with **hint.black_box**.", "**Debug:** plain grace build (**-O0**)."]],
   Gleam: ["Translated to Erlang, run by the Erlang virtual machine", ["**Used here:** gleam export **erlang-shipment**.", "**JIT:** the VM turns bytecode into machine code when the module loads.", "**Other target:** JavaScript. Not measured."]],
   TypeScript: ["tsc translates, the V8 engine of Node.js runs", ["**Translate:** tsc 7 turns TypeScript into **JavaScript**; it does not make it faster.", "**Run:** Node.js 26; **V8** compiles the busy parts to machine code while the program runs.", "**Other runtimes:** Bun, Deno. Not measured."]],
   Python: ["CPython, an interpreter; other Pythons exist", ["**Used here:** CPython 3.15.3 with the **GIL** (one thread runs Python at a time), no compile step for your code.", "**Tried (CPython 3.15.2):** best was **Cython** with 8 **processes**, 39.3 s; **free-threaded** with 8 threads, 57.8 s; **mypyc** was slower. PyPy not tried.", "**Not ranked:** these change how the program is run; the published figure is plain CPython."]],
@@ -256,6 +259,7 @@ const INFO = {
   Go: ['go', [['go', '']], 'go build -o bin/langbench-light ./cmd/langbench', 'Go 1.23.6, default optimisation.'],
   Sweat: ['sweat', [['sweat', '']], 'sweat build . --release -o bin/backtest-light', 'Sweat 1.2.4. The line is from sweat/README.md.'],
   Kujo: ['kujo', [['kujo', '']], 'kujo run --scheduler-no-timeout main.kujo -- ../data ../out.txt 8 16', 'Kujo 1.11.0: no build step, a bytecode VM run with kujo run and no flags. The line is from kujo/README.md.'],
+  Grace: ['grace', [['grace', '']], 'grace build --release -o build/light', 'Grace 0.5.6: -O3. The line is from grace/README.md.'],
   Gleam: ['gleam', [['gleam', '']], 'gleam export erlang-shipment', 'Gleam 1.19.2 on Erlang/OTP 29.2.1 (JIT). Gleam has no optimisation levels; the shipment is its documented deployment build. Run: build/erlang-shipment/entrypoint.sh run, with erl on PATH.'],
   Elixir: ['elixir', [['elixir', '']], 'MIX_ENV=prod mix release', 'Elixir 1.20.5 on Erlang/OTP 29.2.1 (JIT). Elixir has no optimisation levels; a prod release is its documented production build. Run: _build/prod/rel/backtest/bin/backtest eval "Backtest.CLI.main(System.argv())" followed by the arguments.'],
   OCaml: ['ocaml', [['ocaml', '']], 'dune build --profile release ./bin/main.exe', 'OCaml 5.5.2, native code (ocamlopt), no flambda; the release profile documented by dune. The -O3 option exists only in flambda builds of the compiler.'],
@@ -286,7 +290,7 @@ function tile(n, cls) {
   if (LOOK[n][1]) { const i = el('img'); i.src = 'icons/' + LOOK[n][1] + '.svg'; i.alt = ''; t.append(i); }
   return t;
 }
-const nth = (k) => k + (['th', 'st', 'nd', 'rd'][k] || 'th'); // k is at most 19, so 4th to 19th fall through to 'th'
+const nth = (k) => k + (['th', 'st', 'nd', 'rd'][k] || 'th'); // k is at most 20, so 4th to 20th fall through to 'th'
 // rank among measured languages: 1 + how many are strictly lower (ties share a rank)
 function rank(m, n) { const v = val(m, n), all = NAMES.map((x) => val(m, x)).filter((x) => x != null); return v == null ? null : [1 + all.filter((x) => x < v).length, all.length]; }
 function ratio(m, a, b) {
@@ -366,9 +370,9 @@ function draw() {
   document.getElementById('charts').replaceChildren(...METRICS.map(chart));
 
   const p = PLUGINS[me];
-  document.getElementById('plugsay').textContent = p ? p.verdict : 'The plugin test of ' + me + ' is not finished yet.';
+  document.getElementById('plugsay').textContent = p ? p.verdict : me + ' was not tested for plugins and reload.';
   document.getElementById('plughow').textContent = p ? 'How: ' + p.how + '. Each yes or no comes from a run on macOS; hover a line for the proof.' : '';
-  document.getElementById('plug').replaceChildren(...NEEDS.map(([keys, label, question]) => {
+  document.getElementById('plug').replaceChildren(...(p ? NEEDS : []).map(([keys, label, question]) => {
     const [status, proof] = need(me, keys), li = el('li', status); li.title = proof; li.tabIndex = 0;
     li.append(el('i', null, MARK[status][0]), el('b', null, label), el('span', null, question + ': ' + MARK[status][1] + '.'));
     return li;
@@ -410,6 +414,6 @@ document.getElementById('pick').addEventListener('change', (e) => go(e.target.va
 document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
 draw();
 </script>
-<script src="fx.js?v=1.32.0"></script>
+<script src="fx.js?v=1.33.0"></script>
 </body>
 </html>

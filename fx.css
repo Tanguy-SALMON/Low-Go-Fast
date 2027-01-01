@@ -113,7 +113,7 @@ html, html body, html body * { font-family: var(--font) !important; font-synthes
 html body .who h2 { font-size: 33px; }
 html body .strip { gap: 2px; }
 html body .strip a { font-size: 11px; padding: 6px 7px; gap: 5px; }
-html body .strip a { padding: 6px 5px; gap: 4px; }
+html body .strip a { padding: 6px 4px; gap: 4px; }
 html body .goo input { font-size: 11px; width: 138px; }
 html body .goo.open input { width: min(200px, calc(100vw - 110px)); }
 html body .top .nav a { padding: 0 9px; font-size: 11px; }

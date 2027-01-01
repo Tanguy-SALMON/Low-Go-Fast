@@ -1,13 +1,13 @@
 # Go Low Go Fast
 
-> One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1. Lower is better. Updated 2027-01-01.
+> One candle backtest written in 20 programming languages by AI agents, output byte-identical, timed on an Apple M1. Lower is better. Updated 2027-01-01.
 
 ## Ranking (compute seconds, 1 thread / 8 threads)
 
-1. [Objective-C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/objc.html): 3.371 s / 0.623 s. Fastest of 19 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.
-2. [Odin](https://tanguy-salmon.github.io/Low-Go-Fast/lang/odin.html): 3.534 s / 0.66 s. 3.53 s, second of 19 and within 5% of the fastest, in only 598 lines of code.
+1. [Objective-C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/objc.html): 3.371 s / 0.623 s. Fastest of 20 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.
+2. [Odin](https://tanguy-salmon.github.io/Low-Go-Fast/lang/odin.html): 3.534 s / 0.66 s. 3.53 s, second of 20 and within 5% of the fastest, in only 598 lines of code.
 3. [Rust](https://tanguy-salmon.github.io/Low-Go-Fast/lang/rust.html): 3.544 s / 0.671 s. Five tool calls, the fewest of any agent, zero compiler errors, and 3.54 s in release.
-4. [Swift](https://tanguy-salmon.github.io/Low-Go-Fast/lang/swift.html): 3.585 s / 0.69 s. Fourth of 19 (3.59 s) with its safety checks on, in only 799 lines.
+4. [Swift](https://tanguy-salmon.github.io/Low-Go-Fast/lang/swift.html): 3.585 s / 0.69 s. Fourth of 20 (3.59 s) with its safety checks on, in only 799 lines.
 5. [C](https://tanguy-salmon.github.io/Low-Go-Fast/lang/c.html): 3.617 s / 0.678 s. The reference everyone is measured against: 3.62 s, a 53 KB binary and zero compiler errors from its agent.
 6. [Zig](https://tanguy-salmon.github.io/Low-Go-Fast/lang/zig.html): 3.645 s / 0.69 s. 3.65 s, within 8% of the fastest, with all of its safety checks kept on.
 7. [MoonBit](https://tanguy-salmon.github.io/Low-Go-Fast/lang/moonbit.html): 4.089 s / 0.803 s. Native speed from a young language: 4.09 s, about 1.13x the time of C.
@@ -16,20 +16,21 @@
 10. [Lisp](https://tanguy-salmon.github.io/Low-Go-Fast/lang/lisp.html): 4.542 s / 0.862 s. Fast even without optimisation: 6.48 s, the best unoptimised build by far.
 11. [V](https://tanguy-salmon.github.io/Low-Go-Fast/lang/v.html): 4.691 s / 0.88 s. C-like speed (4.69 s on V master) in 901 lines, with zero compiler errors from its agent.
 12. [Go](https://tanguy-salmon.github.io/Low-Go-Fast/lang/go.html): 7.927 s / 1.36 s. Fewest output tokens of the first run (26,748) and zero compiler errors.
-13. [OCaml](https://tanguy-salmon.github.io/Low-Go-Fast/lang/ocaml.html): 10.001 s / 1.796 s. 545 lines, the second shortest of 19, and the right output on the 3rd try.
-14. [TypeScript](https://tanguy-salmon.github.io/Low-Go-Fast/lang/typescript.html): 10.549 s / 2.06 s. The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.
-15. [Sweat](https://tanguy-salmon.github.io/Low-Go-Fast/lang/sweat.html): 24.71 s / 4.67 s. Its agent finished in 6.6 minutes, with a single compiler error on the way.
-16. [Elixir](https://tanguy-salmon.github.io/Low-Go-Fast/lang/elixir.html): 66.734 s / 16.586 s. Zero failed attempts: its agent built, tested and matched the output without a single error.
-17. [Gleam](https://tanguy-salmon.github.io/Low-Go-Fast/lang/gleam.html): 86.94 s / 19.953 s. Its type checker flagged 4 mistakes, and no run ever produced a wrong result.
-18. [Python](https://tanguy-salmon.github.io/Low-Go-Fast/lang/python.html): 185.942 s / 186.568 s. The shortest program of 19 (482 lines) and the fewest output tokens of any agent (16,988).
-19. [Kujo](https://tanguy-salmon.github.io/Low-Go-Fast/lang/kujo.html): 3399.06 s / 899.39 s. No build step at all: the agent writes, then runs. The price: about 940x the time of C.
+13. [OCaml](https://tanguy-salmon.github.io/Low-Go-Fast/lang/ocaml.html): 10.001 s / 1.796 s. 545 lines, the second shortest of 20, and the right output on the 3rd try.
+14. [Grace](https://tanguy-salmon.github.io/Low-Go-Fast/lang/grace.html): 10.493 s / 1.753 s. A clean build in 0.03 s on the build Mac, and an 84 KB binary.
+15. [TypeScript](https://tanguy-salmon.github.io/Low-Go-Fast/lang/typescript.html): 10.549 s / 2.06 s. The quickest agent run measured: done in 4.0 minutes, in 3 tries, with zero errors.
+16. [Sweat](https://tanguy-salmon.github.io/Low-Go-Fast/lang/sweat.html): 24.71 s / 4.67 s. Its agent finished in 6.6 minutes, with a single compiler error on the way.
+17. [Elixir](https://tanguy-salmon.github.io/Low-Go-Fast/lang/elixir.html): 66.734 s / 16.586 s. Zero failed attempts: its agent built, tested and matched the output without a single error.
+18. [Gleam](https://tanguy-salmon.github.io/Low-Go-Fast/lang/gleam.html): 86.94 s / 19.953 s. Its type checker flagged 4 mistakes, and no run ever produced a wrong result.
+19. [Python](https://tanguy-salmon.github.io/Low-Go-Fast/lang/python.html): 185.942 s / 186.568 s. The shortest program of 20 (482 lines) and the fewest output tokens of any agent (16,988).
+20. [Kujo](https://tanguy-salmon.github.io/Low-Go-Fast/lang/kujo.html): 3399.06 s / 899.39 s. No build step at all: the agent writes, then runs. The price: about 940x the time of C.
 
 ## Read with care
 
 - One agent and one run per language: agent figures describe this run, not a law.
 - Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.
 - Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.
-- Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.
+- Tool calls of the first run and of Sweat count the final answer; those of the six added languages and of Grace do not.
 - Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time are those of the production builds, measured again on 30 December 2026 where the build changed.
 
 ## Data
@@ -52,6 +53,7 @@
 - [elixir](https://tanguy-salmon.github.io/Low-Go-Fast/skills/elixir.md)
 - [gleam](https://tanguy-salmon.github.io/Low-Go-Fast/skills/gleam.md)
 - [go](https://tanguy-salmon.github.io/Low-Go-Fast/skills/go.md)
+- [grace](https://tanguy-salmon.github.io/Low-Go-Fast/skills/grace.md)
 - [kujo](https://tanguy-salmon.github.io/Low-Go-Fast/skills/kujo.md)
 - [lisp](https://tanguy-salmon.github.io/Low-Go-Fast/skills/lisp.md)
 - [moonbit](https://tanguy-salmon.github.io/Low-Go-Fast/skills/moonbit.md)

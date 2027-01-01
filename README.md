@@ -6,7 +6,7 @@
 
 The test explained in detail: [the second page](https://tanguy-salmon.github.io/Low-Go-Fast/test.html) (`test.html`).
 
-One compute-heavy strategy backtest, written from scratch in nineteen languages from the same specification, to compare speed,
+One compute-heavy strategy backtest, written from scratch in twenty languages from the same specification, to compare speed,
 memory, build time and code size. Every implementation must produce a results file byte-identical to `expected/`.
 
 Results: [RESULTS.md](RESULTS.md), or open `index.html` in a browser. Rules of the calculation: [SPEC.md](SPEC.md).
@@ -28,6 +28,7 @@ Separate experiment: [rust-tips/](rust-tips/README.md) measures four Rust build 
 | `sweat/` | the Sweat implementation, added after the first run |
 | `kujo/` | the Kujo implementation |
 | `gleam/ elixir/ ocaml/ moonbit/ typescript/ python/` | the six implementations added on 30 December 2026; timed with `tools/bench-six.sh` |
+| `grace/` | the Grace implementation, added on 1 January 2027 |
 | `blood-v2/` | second attempt at Blood, with `std.simd`; not ranked with the others |
 | `results.json` | the figures of every timing session |
 | `bench.sh` | timed clean builds and timed runs |

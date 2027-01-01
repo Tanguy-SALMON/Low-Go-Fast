@@ -7,17 +7,17 @@
 <title>Go Low Go Fast · Tips &amp; tricks</title>
 <link rel="alternate" type="application/json" href="api/v1/languages.json" title="Benchmark data (JSON)">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
-<meta name="description" content="Short optimisation and plugin hot reload tips, across languages and for each of the 19 languages of the benchmark.">
+<meta name="description" content="Short optimisation and plugin hot reload tips, across languages and for each of the 20 languages of the benchmark.">
 <link rel="canonical" href="https://tanguy-salmon.github.io/Low-Go-Fast/tips.html">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#FF6700">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Go Low Go Fast">
-<meta property="og:title" content="Tips &amp; tricks · Go Low Go Fast"><meta property="og:description" content="Short optimisation and plugin hot reload tips, across languages and for each of the 19 languages of the benchmark.">
+<meta property="og:title" content="Tips &amp; tricks · Go Low Go Fast"><meta property="og:description" content="Short optimisation and plugin hot reload tips, across languages and for each of the 20 languages of the benchmark.">
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/tips.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Tips & tricks · Go Low Go Fast", "description": "Short optimisation and plugin hot reload tips, across languages and for each of the 19 languages of the benchmark.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/tips.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.32.0">
-<link rel="stylesheet" href="fx.css?v=1.32.0">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Tips & tricks · Go Low Go Fast", "description": "Short optimisation and plugin hot reload tips, across languages and for each of the 20 languages of the benchmark.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/tips.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
+<link rel="stylesheet" href="shell.css?v=1.33.0">
+<link rel="stylesheet" href="fx.css?v=1.33.0">
 </head>
 <body>
 <div class="top">
@@ -104,6 +104,15 @@
       <li><b>Speed</b>: Find heap escapes with <code>-gcflags=-m=3</code>; write <code>float64(x*y) + z</code> to <b>stop FMA</b>.</li>
       <li><b>Plugins</b>: <b>Never unloaded</b> (about 350 KB per new build); same Go version and flags as the host.</li>
       <li><b>Plugins</b>: <code>recover</code> covers <b>its own goroutine only</b>; 1.23.6 on macOS 27 needs <code>-ldflags=-w</code>.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <header><div><h2>Grace</h2><p><a href="skills/grace.md">Grace skill: one page</a></p></div></header>
+    <ul>
+      <li><b>Speed</b>: <code>grace build --release</code> (10.49 s; the default <code>grace build</code>: 12.19 s).</li>
+      <li><b>Exact floats</b>: <code>--release</code> fuses a*b+c with no switch; pass products through <code>hint.black_box</code>.</li>
+      <li><b>Safety</b>: signed overflow traps are off by default; <code>--checked-arith</code> turns them on.</li>
+      <li><b>Plugins</b>: not tested.</li>
     </ul>
   </section>
   <section class="card">
@@ -233,6 +242,6 @@
     </ul>
   </section>
 </main>
-<script src="fx.js?v=1.32.0"></script>
+<script src="fx.js?v=1.33.0"></script>
 </body>
 </html>

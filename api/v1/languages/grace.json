@@ -1,0 +1,70 @@
+{
+  "updated": "2027-01-01",
+  "caveats": [
+    "One agent and one run per language: agent figures describe this run, not a law.",
+    "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
+    "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
+    "Tool calls of the first run and of Sweat count the final answer; those of the six added languages and of Grace do not.",
+    "Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time are those of the production builds, measured again on 30 December 2026 where the build changed."
+  ],
+  "name": "Grace",
+  "slug": "grace",
+  "version": "Grace 0.5.6",
+  "tagline": "A clean build in 0.03 s on the build Mac, and an 84 KB binary.",
+  "speed": {
+    "rank_1_thread": 14,
+    "of": 20,
+    "compute_s_1_thread": 10.493,
+    "compute_s_8_threads": 1.753,
+    "compute_s_debug_1_thread": 12.187
+  },
+  "size": {
+    "source_lines": 887,
+    "binary_kb": 84,
+    "memory_mb": 31,
+    "clean_build_s": 0.03
+  },
+  "agent": {
+    "model": "claude-opus-5-6",
+    "effort": "medium",
+    "output_tokens": 42460,
+    "thinking_tokens": 9920,
+    "tool_calls": 43,
+    "wall_min": 12.6,
+    "model_min": 5.7,
+    "requests": 27,
+    "tries": 13,
+    "attempts": 82,
+    "failed": 7,
+    "compiler_errors": 9,
+    "compiler_errors_is_lower_bound": false,
+    "first_identical_output_try": 4,
+    "cache_read_tokens": 4593841
+  },
+  "notes": [
+    "Its compiler errors and attempts depend on coding choices: 24 attempts are a per-file test loop, and diagnostic probes, excluded, held 35 more compiler errors."
+  ],
+  "build_command": "grace build --release -o build/light",
+  "build_note": "Grace 0.5.6: -O3. The line is from grace/README.md.",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/egoist/grace"
+    },
+    {
+      "label": "Documentation",
+      "url": "https://grace.egoist.dev/docs"
+    },
+    {
+      "label": "Website",
+      "url": "https://grace.egoist.dev"
+    }
+  ],
+  "urls": {
+    "page": "https://tanguy-salmon.github.io/Low-Go-Fast/lang/grace.html",
+    "interactive": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html?l=grace",
+    "json": "https://tanguy-salmon.github.io/Low-Go-Fast/api/v1/languages/grace.json",
+    "source": "https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/grace",
+    "source_zip": "https://tanguy-salmon.github.io/Low-Go-Fast/sources/grace.zip"
+  }
+}

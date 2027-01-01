@@ -47,6 +47,14 @@ Sources : REPORT.md (4 erreurs de compilation, 0 sortie fausse ; un plantage apr
 
 Sources : REPORT.md (26 748 jetons, le moins du premier passage ; 0 erreur ; sortie juste à l'essai 2) ; RESULTS.md (build 1,47 s ; 7,93 / 3,79 = 2,1).
 
+## Grace
+
+- **A.** A clean build in 0.03 s on the build Mac, and an 84 KB binary.
+- **B.** 10.49 s on 1 thread, about 2.9x the C control of its session, with bounds checks on.
+- **C.** A very new language: its agent had only the docs and got the right output on the 4th try.
+
+Sources : RESULTS.md (build 0,03 s, 84 KB, 10,49 s, C 3,57 s) ; REPORT.md (essai 4).
+
 ## Kujo
 
 - **A.** No build step at all: the agent writes, then runs. The price: about 940x the time of C.
@@ -81,7 +89,7 @@ Sources : RESULTS.md (742 lignes, le plus court des dix du premier passage ; bui
 
 ## Objective-C
 
-- **A.** Fastest of 19 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.
+- **A.** Fastest of 20 here (3.37 s), with a 77 KB binary and the right output on the 2nd try.
 - **B.** Its agent chose warnings as errors: 18+ errors, all in test code, none in the program.
 - **C.** Right output on the 2nd try, in 9.4 minutes.
 
@@ -89,7 +97,7 @@ Sources : RESULTS.md (3,65 s, 77 KB) ; REPORT.md (18+ erreurs, toutes dans les t
 
 ## OCaml
 
-- **A.** 545 lines, the second shortest of 19, and the right output on the 3rd try.
+- **A.** 545 lines, the second shortest of 20, and the right output on the 3rd try.
 - **B.** Done in 6.4 minutes; its 2 build errors were one dune setting, seen twice.
 - **C.** Native code built in 0.54 s, about 2.8x C here without flambda.
 
@@ -97,15 +105,15 @@ Sources : RESULTS.md (545 lignes, après Python 482 ; build 0,54 s ; 10,00 / 3,8
 
 ## Odin
 
-- **A.** 3.53 s, second of 19 and within 5% of the fastest, in only 598 lines of code.
-- **B.** 598 lines, the third shortest of 19.
+- **A.** 3.53 s, second of 20 and within 5% of the fastest, in only 598 lines of code.
+- **B.** 598 lines, the third shortest of 20.
 - **C.** Remember one flag: -o:speed, or the default build is 9x slower.
 
 Sources : RESULTS.md (3,53 s, 1er ; les quatre premiers à 3 % près ; 598 lignes ; -o:minimal 9 fois plus lent).
 
 ## Python
 
-- **A.** The shortest program of 19 (482 lines) and the fewest output tokens of any agent (16,988).
+- **A.** The shortest program of 20 (482 lines) and the fewest output tokens of any agent (16,988).
 - **B.** Right output on the first try, with no compiler error and no test failure.
 - **C.** Prototype here, then port: about 51x C, and 8 threads do not help under the GIL.
 
@@ -129,7 +137,7 @@ Sources : index.html et REPORT.md (6,6 min, 1 erreur, essai 3, 21 tentatives) ; 
 
 ## Swift
 
-- **A.** Fourth of 19 (3.59 s) with its safety checks on, in only 799 lines.
+- **A.** Fourth of 20 (3.59 s) with its safety checks on, in only 799 lines.
 - **B.** Zero compiler errors and the right output on the 2nd try.
 - **C.** Always build release: the debug build took 539 s, 150x slower.
 

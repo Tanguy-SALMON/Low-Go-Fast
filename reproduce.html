@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/reproduce.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Reproduce \u00b7 Go Low Go Fast", "description": "Download ready-to-build sources and candles, with the exact compiler versions and commands, and check the output yourself.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/reproduce.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.32.0">
+<link rel="stylesheet" href="shell.css?v=1.33.0">
 <style>
 /* same orange accent as index.html */
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
@@ -33,7 +33,7 @@ a.btn { text-decoration: none; }
 .block pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding-right: 72px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .block .btn { position: absolute; top: 6px; right: 6px; height: 26px; padding: 0 10px; font-size: 12px; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.32.0">
+<link rel="stylesheet" href="fx.css?v=1.33.0">
 </head>
 <body>
 <div class="top">
@@ -102,6 +102,8 @@ const LANGS = [
     'Gleam has no optimisation levels; the Erlang shipment is its documented deployment build. erl must be on PATH. The build fetches gleam_stdlib from Hex.'],
   ['python', 'Python', 'python', 'CPython 3.15.3 (built from the python.org source with --enable-optimizations --with-lto)', [], 'python3 -m backtest',
     'No build step, no flags: the default build, with the GIL, so 8 threads are no faster than 1. Slow: about 3 min per run on the M1.'],
+  ['grace', 'Grace', 'grace', 'Grace 0.5.6', ['mkdir -p build', 'grace build --release -o build/light'], 'build/light',
+    'Production build (-O3), standard library only. Plain grace build is -O0. grace must be on PATH.'],
   ['kujo', 'Kujo', 'kujo', 'Kujo 1.11.0', [], 'kujo run main.kujo --',
     'No build step: kujo run is a bytecode VM, run with no flags, the code in two files as delivered. Slow: about 57 min at 1 thread and 15 min at 8.'],
 ];
@@ -131,6 +133,6 @@ for (const [slug, name, dir, version, build, bin, note] of LANGS) {
   jump.append(link('#' + slug, name));
 }
 </script>
-<script src="fx.js?v=1.32.0"></script>
+<script src="fx.js?v=1.33.0"></script>
 </body>
 </html>

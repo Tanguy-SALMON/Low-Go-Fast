@@ -731,7 +731,7 @@ The controls are the same files as in the first run and give the same medians wi
 | C light (control) | `make light` | 0.340 (0.338-0.340) | 37 |
 | Zig light (control) | `zig build -Dcpu=apple_m1 -Doptimize=safe` | 39.15 (38.75-39.38) | 583 |
 
-- **Builds:** on the M5, in use (load 3 to 7), with the product and the project's `.sweat` cache removed each time. Sweat's builds are the fastest measured in this benchmark. The six builds gave the
+- **Builds:** on the M5, in use (load 3 to 7), with the product and the project's `.sweat` cache removed each time. Sweat's builds were the fastest measured in this benchmark at that date (Grace, added on 1 January 2027, is lower). The six builds gave the
   same file.
 - **The path of the project is in the binary:** a copy built in another folder has the same size and another hash.
 - **Same work:** direct slope and channel loops, no cached indicator. Bounds and overflow checks stay on, `unsafe` is forbidden in `sweat.json`, and there is no fused multiply-add in the binary.
@@ -860,3 +860,19 @@ Attempts were coded from the command logs with the rules above ("How things are 
 - Each language has one agent and one run, so these counts describe this run, not the languages.
 
 Logs: `~/.claude/projects/-Users-admin-CompilePlayGround-BenchLanguages/0c3025d5-636e-4dde-a0bb-a18b0ed0a0a5/subagents/`; extraction scripts in `/tmp/lb6` (temporary).
+
+## Grace (added 1 January 2027)
+
+One agent, claude-opus-5-6, effort medium, alone, with the same rules and prompt template as the first ten. It had the documentation only and read no other implementation.
+Program times are in [RESULTS.md](RESULTS.md#grace-added-1-january-2027).
+
+| Wall min | Model min | Requests | Tool calls | Failed tool calls | Output tokens | Of which thinking | Cache read | Cache write |
+|---|---|---|---|---|---|---|---|---|
+| 12.6 | 5.7 | 27 | 43 | 3 | 42,460 | 9,920 | 4,593,841 | 232,037 |
+
+| Tries | Attempts | Failed | Compiler errors | First identical output: try |
+|---|---|---|---|---|
+| 13 | 82 | 7 | 9 | 4 |
+
+Compiler errors and attempts depend on coding choices: 24 of the attempts are a test loop run file by file, and diagnostic probes, excluded from the counts, held 35 more compiler errors.
+One agent and one run, so these counts describe this run, not the language.

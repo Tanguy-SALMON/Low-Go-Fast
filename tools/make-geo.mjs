@@ -15,6 +15,7 @@ const today = new Date().toISOString().slice(0, 10);
 const ADDED = ['Gleam', 'Elixir', 'OCaml', 'MoonBit', 'TypeScript', 'Python'];
 const NOTES = {
   V: ['Speed is V master running v2/. Source lines, binary size, memory, build time and agent figures come from the first run (v/, custom flags).'],
+  Grace: ['Its compiler errors and attempts depend on coding choices: 24 attempts are a per-file test loop, and diagnostic probes, excluded, held 35 more compiler errors.'],
   Sweat: ['Its agent hand-tuned two loops, a step the others were not asked to take: these times are those of a tuned program.'],
 };
 const ranked = SPEED.filter((r) => !r[4]).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
@@ -22,7 +23,7 @@ const caveats = [
   'One agent and one run per language: agent figures describe this run, not a law.',
   'Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.',
   'Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.',
-  'Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.',
+  'Tool calls of the first run and of Sweat count the final answer; those of the six added languages and of Grace do not.',
   'Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time are those of the production builds, measured again on 30 December 2026 where the build changed.',
 ];
 const languages = ranked.map(([name, t1, t8, debug], i) => {
@@ -39,12 +40,12 @@ const languages = ranked.map(([name, t1, t8, debug], i) => {
     urls: { page: `${BASE}lang/${slug}.html`, interactive: `${BASE}language.html?l=${slug}`, json: `${BASE}api/v1/languages/${slug}.json`, source: `${REPO}/tree/main/${INFO[name][1][0][0]}`, source_zip: `${BASE}sources/${slug}.zip` },
   };
 });
-assert.equal(languages.length, 19);
+assert.equal(languages.length, 20);
 assert.equal(languages.filter((l) => l.agent).length, AGENT.length);
 
 const write = (f, s) => { fs.mkdirSync(f.split('/').slice(0, -1).join('/') || '.', { recursive: true }); fs.writeFileSync(f, s); };
 const json = (f, o) => write(f, JSON.stringify(o, null, 2) + '\n');
-const meta = { name: 'Go Low Go Fast', description: 'One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1.', version, updated: today, lower_is_better: true, caveats };
+const meta = { name: 'Go Low Go Fast', description: 'One candle backtest written in 20 programming languages by AI agents, output byte-identical, timed on an Apple M1.', version, updated: today, lower_is_better: true, caveats };
 
 json('api/v1/index.json', { ...meta, endpoints: { languages: BASE + 'api/v1/languages.json', language: BASE + 'api/v1/languages/{slug}.json', openapi: BASE + 'api/v1/openapi.json', raw_measurements: BASE + 'results.json' }, slugs: languages.map((l) => l.slug) });
 json('api/v1/languages.json', { ...meta, languages });

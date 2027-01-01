@@ -221,6 +221,22 @@ is shown only here because it optimises very little.
 `-lto:thin` did not link (it needs `lld`, not installed). No fused multiply-add in any build. Binary 406 KB, peak memory 28 MB at 1 thread, clean build
 2.21 s on the build Mac (load about 4). 598 source lines, 107 test lines. `bench.sh` does not build Odin yet.
 
+## Grace (added 1 January 2027)
+
+Grace 0.5.6, code in `grace/`. Apple M1, step 16, medians of 3 runs, all outputs identical to `expected/`, C `-O3` control in the same session
+3.57 s / 0.67 s.
+
+| Build | 1 thread | 8 threads |
+|---|---|---|
+| `grace build --release` (ranked) | 10.493 | 1.753 |
+| `grace build` (default, `-O0`) | 12.187 | 2.182 |
+
+- Peak memory 31 MB at 1 thread; binary 84 KB; clean build 0.03 s on the M5 with `GRACE_NO_CACHE=1`, 0.04 s on the M1. 887 source lines, 154 test lines.
+- `--release` fuses `a * b + c` and no option turns it off, so each product used in a sum goes through `hint.black_box`. What this costs was not measured.
+- Bounds and division checks are on in both builds. Signed overflow traps are off, the Grace default; `--checked-arith` turns them on.
+- Two compiler bugs and one documentation mismatch are reproduced in `grace/bugs/`.
+- Not done: plugin and reload tests, other build variants.
+
 ## Six languages added (30 December 2026)
 
 Gleam, Elixir, OCaml, MoonBit, TypeScript and Python. Each was written by one agent from `SPEC.md` (see [REPORT.md](REPORT.md#six-languages-added-30-december-2026)),

@@ -6755,5 +6755,6 @@
       "first_identical_output_try_attempt": "1 (1)"
     },
     "note": "Same prompt template as wf_fd34a624-ca9 and effort medium, but the model was claude-opus-5-5: the Agent tool offered no way to select claude-opus-5-6. Tool calls exclude the final answer (no StructuredOutput call, unlike the first run). Attempts coded from the command logs with the rules of REPORT.md. The Python agent never verified step 1 (it skipped it, about 48 min)."
-  }
+  },
+  "session_grace": {"date": "2027-01-01", "note": "Grace 0.5.6 added: medians of 3 runs on the M1, step 16, outputs identical; C -O3 control in the same session.", "c_control_s": {"t1": 3.57, "t8": 0.67}, "release_s": {"t1": 10.493, "t8": 1.753}, "debug_s": {"t1": 12.187, "t8": 2.182}, "memory_mb_1_thread": 31, "binary_kb": 84, "clean_build_s_m5_no_cache": 0.03, "clean_build_s_m1": 0.04, "source_lines": 887, "test_lines": 154}
 }

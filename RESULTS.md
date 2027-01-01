@@ -1,6 +1,6 @@
 # Results
 
-One trading backtest ([SPEC.md](SPEC.md)), written in 19 languages, run on the same Apple M1.
+One trading backtest ([SPEC.md](SPEC.md)), written in 20 languages, run on the same Apple M1.
 **Lower is faster.** Every program produced exactly the expected output.
 All the detail (every measurement, commands, machines, caveats) is in [RESULTS-DETAILS.md](RESULTS-DETAILS.md).
 
@@ -42,15 +42,28 @@ Seconds to compute 1,008 strategy tests, with the normal optimised build of each
 | 11 | Nim | 6.23 | 1.18 | 1.76x |
 | 12 | Go | 7.93 | 1.36 | 2.24x |
 | 13 | OCaml ² | 10.00 | 1.80 | 2.83x |
-| 14 | TypeScript ² | 10.55 | 2.06 | 2.99x |
-| 15 | Sweat | 24.71 | 4.67 | 6.99x |
-| 16 | Elixir ² | 66.73 | 16.59 | 18.9x |
-| 17 | Gleam ² | 86.94 | 19.95 | 24.6x |
-| 18 | Python ² | 185.94 | 186.57 | 52.6x |
-| 19 | Kujo | 3399 | 899 | 962x |
+| 14 | Grace ³ | 10.49 | 1.75 | 2.97x |
+| 15 | TypeScript ² | 10.55 | 2.06 | 2.99x |
+| 16 | Sweat | 24.71 | 4.67 | 6.99x |
+| 17 | Elixir ² | 66.73 | 16.59 | 18.9x |
+| 18 | Gleam ² | 86.94 | 19.95 | 24.6x |
+| 19 | Python ² | 185.94 | 186.57 | 52.6x |
+| 20 | Kujo | 3399 | 899 | 962x |
 
 ¹ The same Rust code built with the blog's settings (opt-level 3, incremental profile), from another session, so not ranked. Plain Rust stays at rank 6.
 ² Added on 30 December 2026, in a session of their own with a C control (C: 3.84 s and 0.72 s there, 3.79 s and 0.72 s in the first run). See "Six languages added" below.
+³ Added on 1 January 2027, production build (`grace build --release`), with its own C `-O3` control (3.57 s and 0.67 s). See "Grace added" below.
+
+## Grace added (1 January 2027)
+
+[Grace](https://github.com/egoist/grace) 0.5.6, a very new language, code in [grace/](grace/README.md). Apple M1, step 16, median of 3 runs, outputs identical to `expected/`, C `-O3` control in the same session 3.57 s and 0.67 s.
+
+| Build | 1 thread | 8 threads |
+|---|---|---|
+| `grace build --release` (ranked) | 10.493 | 1.753 |
+| `grace build` (default, debug view) | 12.187 | 2.182 |
+
+Peak memory 31 MB at 1 thread, binary 84 KB, 887 source lines and 154 test lines. Clean build 0.03 s on the M5 with `GRACE_NO_CACHE=1` (0.04 s on the M1). Two compiler bugs and one documentation mismatch: [grace/bugs/](grace/bugs/). Not done: plugin and reload tests, other build settings.
 
 ## rustc-brr (1 January 2027, not ranked)
 
@@ -91,7 +104,7 @@ The other languages' production build did not change. The table "Size, memory an
 - **Places 1 to 4 are a tie.** Odin, Swift, Objective-C and Zig are within 3% of each other; Odin was measured in a later session, so its first place is not a real lead.
 - **C, Rust, Blood, Lisp and V follow closely**, 7% to 33% behind.
 - **MoonBit lands among them**: 4.09 s, 1.07x the C control of its session. Its threads come from a small C file of the program, as its library has none.
-- **Nim and Go are about 2x slower**, OCaml and TypeScript about 3x; Sweat about 7x; Elixir and Gleam, on the Erlang VM, about 19x and 25x; Python about 53x; Kujo, an interpreter, about 960x.
+- **Nim and Go are about 2x slower**, Grace, OCaml and TypeScript about 3x; Sweat about 7x; Elixir and Gleam, on the Erlang VM, about 19x and 25x; Python about 53x; Kujo, an interpreter, about 960x.
 - **Python gains nothing from 8 threads** (186.6 s against 185.9 s): the default CPython build has a global interpreter lock.
 - **The build setting matters as much as the language** for some: see the next section.
 - **Using all 8 cores gives about 5x**, for every compiled language (the M1 has 4 fast and 4 slow cores).
@@ -159,6 +172,7 @@ Optimised build. Build time is a clean build on a busy Mac, so only a rough guid
 | Elixir | 735 | n/a | 715 | 0.85 |
 | Gleam | 1249 | n/a | 683 | 0.48 |
 | Python | 482 | n/a | 113 | n/a |
+| Grace | 887 | 84 | 31 | 0.03 |
 
 ¹ From V's first, custom build. Gleam, Elixir, TypeScript and Python make no single binary (n/a): they run on the Erlang VM, Node.js and CPython. Python has no build step.
 
@@ -167,7 +181,7 @@ Optimised build. Build time is a clean build on a busy Mac, so only a rough guid
 - **Same work everywhere.** The code of all languages was compared side by side; none caches results or uses fast-math.
 - **Optimisation levels differ.** Odin, Swift, Zig, Go and V use their full optimiser; C, Objective-C, Rust, Nim, Blood and Lisp a light one in this first table; the production builds above use the full one.
 - **Safety checks differ.** C and Objective-C do not check array bounds; the others do.
-- **Separate sessions.** Results come from runs between 24 and 30 December 2026, each with a C control. Raw figures: `results.json`.
+- **Separate sessions.** Results come from runs between 24 December 2026 and 1 January 2027, each with a C control. Raw figures: `results.json`.
 - **The six added languages were written by another model** (claude-opus-5-5 instead of claude-opus-5-6), with the same prompt: their agent figures are not strictly comparable.
 
 The full list of differences and caveats is in [RESULTS-DETAILS.md](RESULTS-DETAILS.md#is-the-comparison-fair).

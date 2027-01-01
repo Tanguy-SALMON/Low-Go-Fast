@@ -12,16 +12,16 @@
 <title>Go Low Go Fast · Agentic Benchmark</title>
 <link rel="alternate" type="application/json" href="api/v1/languages.json" title="Benchmark data (JSON)">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
-<meta name="description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).">
+<meta name="description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).">
 <link rel="canonical" href="https://tanguy-salmon.github.io/Low-Go-Fast/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#FF6700">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Go Low Go Fast">
-<meta property="og:title" content="Go Low Go Fast · Agentic Benchmark"><meta property="og:description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).">
+<meta property="og:title" content="Go Low Go Fast · Agentic Benchmark"><meta property="og:description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).">
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "Go Low Go Fast \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "Go Low Go Fast benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 19 languages (agent figures for 17 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
-<link rel="stylesheet" href="shell.css?v=1.32.0">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "Go Low Go Fast \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "Go Low Go Fast benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
+<link rel="stylesheet" href="shell.css?v=1.33.0">
 <style>
 /* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows).
    Muted rule: orange only for V, the key numbers and one soft glow (V's lane); everything else is calm grays. */
@@ -124,7 +124,7 @@ td.r, th.r { text-align: right; }
 .langpop dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .langpop p { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.32.0">
+<link rel="stylesheet" href="fx.css?v=1.33.0">
 </head>
 <body>
 <div class="top">
@@ -163,7 +163,7 @@ td.r, th.r { text-align: right; }
     <div class="seg" role="group" aria-label="Agent metric" id="am"></div>
     <div class="bars" id="abars"></div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="All agent metrics"><table class="num" id="atbl"><thead></thead><tbody></tbody></table></div>
-    <p class="muted">Source: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/REPORT.md">REPORT.md</a>, 24 December 2026. Sweat ran alone, in a later session. Gleam, Elixir, OCaml, MoonBit, TypeScript and Python ran together on 30 December 2026 on claude-opus-5-5, not claude-opus-5-6, with the same prompt; their tool calls do not count the final answer. Odin and Kujo: not recorded. An earlier claude-opus-5-5 agent was stopped part way on V, under other rules, so it is not compared.</p>
+    <p class="muted">Source: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/REPORT.md">REPORT.md</a>, 24 December 2026. Sweat ran alone, in a later session. Grace ran alone on 1 January 2027 on claude-opus-5-6, with the same prompt template as the first ten. Its compiler errors and attempts depend on its coding choices: 24 attempts are a test loop run file by file, and diagnostic probes, left out, held 35 more compiler errors. Gleam, Elixir, OCaml, MoonBit, TypeScript and Python ran together on 30 December 2026 on claude-opus-5-5, not claude-opus-5-6, with the same prompt; their tool calls do not count the final answer. Odin and Kujo: not recorded. An earlier claude-opus-5-5 agent was stopped part way on V, under other rules, so it is not compared.</p>
   </section>
 
   <section class="card" id="ranking">
@@ -186,7 +186,7 @@ td.r, th.r { text-align: right; }
   <section class="card" id="size">
     <header><div><h2>Versions, size, memory and build time</h2><p>Optimised build. Click a column to sort. Build time: a “clean build” compiles the whole program from scratch, reusing nothing from an earlier build, with the optimised settings used for production. Timed on a busy Mac: a rough guide only.</p><p class="wins">✓ Lower is better: fewer lines, smaller binary, less memory, shorter build</p></div></header>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Size, memory and build time"><table class="num" id="tbl"><thead></thead><tbody></tbody></table></div>
-    <p class="muted">C, Objective-C, Rust, Blood, Nim, Lisp and V were measured again with their production builds on 30 December 2026: memory on the M1, build time on the M5. Kujo has no binary and no build step: it runs as a bytecode interpreter (n/a). Gleam and Elixir run on the Erlang VM, TypeScript on Node.js and Python on CPython: no single binary (n/a); Python has no build step. The six added were timed on 30 December 2026 with a C control.</p>
+    <p class="muted">C, Objective-C, Rust, Blood, Nim, Lisp and V were measured again with their production builds on 30 December 2026: memory on the M1, build time on the M5. Kujo has no binary and no build step: it runs as a bytecode interpreter (n/a). Gleam and Elixir run on the Erlang VM, TypeScript on Node.js and Python on CPython: no single binary (n/a); Python has no build step. The six added were timed on 30 December 2026 with a C control. Grace was timed on 1 January 2027 with a C control: memory on the M1, build time on the M5 with its cache off.</p>
   </section>
 
   <section class="card" id="settings">
@@ -206,7 +206,7 @@ td.r, th.r { text-align: right; }
 
   <div class="foot">
     <p>Sources: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS.md">RESULTS.md</a> (summary), <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a> (every measurement and caveat), <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/V-ISSUES.md">V-ISSUES.md</a> (the 6 V bugs).</p>
-    <p>Results of 24 to 30 December 2026. Separate sessions, each with a C control; raw figures in <code>results.json</code>.</p>
+    <p>Results of 24 December 2026 to 1 January 2027. Separate sessions, each with a C control; raw figures in <code>results.json</code>.</p>
   </div>
 </main>
 
@@ -214,14 +214,14 @@ td.r, th.r { text-align: right; }
 'use strict';
 // name, production build 1 thread, 8 threads, debug build 1 thread (null = not measured); languages with one build repeat it
 const SPEED = [
-  ['Objective-C', 3.371, 0.623, 17.45], ['Odin', 3.534, 0.66, 32.16], ['Rust', 3.544, 0.671, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Rust · brr', 39.81, 7.466, 46.44, true], ['Swift', 3.585, 0.69, 539.2], ['C', 3.617, 0.678, 17.6], ['C · FTLC', 3.775, 0.711, null, true], ['Zig', 3.645, 0.69, 20.12], ['MoonBit', 4.089, 0.803, 17.06], ['Blood', 4.11, 0.773, 27.57], ['Nim', 4.423, 0.823, 43.7], ['Lisp', 4.542, 0.862, 6.48], ['V', 4.691, 0.88, 61.59], ['Go', 7.927, 1.36, 19.05], ['Go · PGO', 7.831, 1.377, null, true], ['OCaml', 10.001, 1.796, 9.925], ['TypeScript', 10.549, 2.06, 10.549], ['Sweat', 24.71, 4.67, null], ['Elixir', 66.734, 16.586, 66.734], ['Gleam', 86.94, 19.953, 86.94], ['Python', 185.942, 186.568, 185.942], ['Kujo', 3399.06, 899.39, 3399.06],
+  ['Objective-C', 3.371, 0.623, 17.45], ['Odin', 3.534, 0.66, 32.16], ['Rust', 3.544, 0.671, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Rust · brr', 39.81, 7.466, 46.44, true], ['Swift', 3.585, 0.69, 539.2], ['C', 3.617, 0.678, 17.6], ['C · FTLC', 3.775, 0.711, null, true], ['Zig', 3.645, 0.69, 20.12], ['MoonBit', 4.089, 0.803, 17.06], ['Blood', 4.11, 0.773, 27.57], ['Nim', 4.423, 0.823, 43.7], ['Lisp', 4.542, 0.862, 6.48], ['V', 4.691, 0.88, 61.59], ['Go', 7.927, 1.36, 19.05], ['Go · PGO', 7.831, 1.377, null, true], ['OCaml', 10.001, 1.796, 9.925], ['Grace', 10.493, 1.753, 12.187], ['TypeScript', 10.549, 2.06, 10.549], ['Sweat', 24.71, 4.67, null], ['Elixir', 66.734, 16.586, 66.734], ['Gleam', 86.94, 19.953, 86.94], ['Python', 185.942, 186.568, 185.942], ['Kujo', 3399.06, 899.39, 3399.06],
 ];
 // name, source lines, binary KB, memory MB (1 thread), build s
 const SIZE = [
   ['Swift', 799, 180, 45, 4.54], ['Objective-C', 1081, 77, 46, 0.38], ['Zig', 1118, 583, 26, 40.63], ['C', 1391, 53, 26, 0.45],
   ['Rust', 1112, 572, 29, 0.78], ['Blood', 871, 519, 33, 0.69], ['Lisp', 863, 41032, 137, 0.41], ['V', 901, 247, 32, 2.86],
   ['Nim', 742, 178, 47, 0.96], ['Go', 896, 2439, 28, 1.47], ['Kujo', 691, null, 886, null], ['Odin', 598, 406, 28, 2.21], ['Sweat', 798, 208, 28, 0.06],
-  ['MoonBit', 995, 704, 25, 3.80], ['OCaml', 545, 1476, 47, 0.54], ['TypeScript', 676, null, 153, 0.15], ['Elixir', 735, null, 715, 0.85], ['Gleam', 1249, null, 683, 0.48], ['Python', 482, null, 113, null],
+  ['MoonBit', 995, 704, 25, 3.80], ['OCaml', 545, 1476, 47, 0.54], ['TypeScript', 676, null, 153, 0.15], ['Elixir', 735, null, 715, 0.85], ['Gleam', 1249, null, 683, 0.48], ['Python', 482, null, 113, null], ['Grace', 887, 84, 31, 0.03],
 ];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const state = { m: 't1', ext: true }; // everything is shown by default; the race bars are not squashed by slow languages
@@ -230,7 +230,7 @@ const fmt = (v) => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(
 // colour and icon per language; a letter tile where no icon exists
 const LOOK = { Swift: ['#F05138', 'swift'], 'Objective-C': ['#0071E3', 'apple'], Zig: ['#E8920C', 'zig'], C: ['#8A9099', 'c'], Odin: ['#3882D2', 'odin'], Rust: ['#B7410E', 'rust'],
   Blood: ['#A3142B'], Lisp: ['#7B4FA3', 'commonlisp'], V: ['#4F7DB8', 'v'], Nim: ['#B89500', 'nim'], Go: ['#0095BB', 'go'], Sweat: ['#569A2A'], Kujo: ['#55606A'],
-  Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'] };
+  Gleam: ['#E0479E', 'gleam'], Elixir: ['#9B51E0', 'elixir'], OCaml: ['#A0621C', 'ocaml'], MoonBit: ['#5B4BDB'], TypeScript: ['#234A85', 'typescript'], Python: ['#12A57F', 'python'], Grace: ['#00796B'] };
 
 // a column opens its language page, and shows a card while pointed at or focused
 function opens(c, n) {
@@ -282,7 +282,7 @@ function drawBars() {
   const hidden = !state.ext && cut.length ? cut.map((r) => r[0]).join(', ') + ' hidden: more than 3 times the median (' + fmt(med) + ' s). ' : '';
   document.getElementById('barnote').textContent = hidden + (state.m === 'none'
     ? 'Debug builds: optimisation off. Python, TypeScript, Elixir, Gleam and Kujo have a single build, shown again here. Sweat\'s debug build was not timed.'
-    : 'Production builds: the strongest optimisation that keeps the safety checks (the C reference: Apple clang 21.0.0 -O3; Objective-C, Nim: -O3; Rust: release; Blood: --opt 3; Lisp: speed 3; V: -prod; Odin: -o:speed). Python, TypeScript, Elixir, Gleam and Kujo have a single build. Differences of about 3% are ties.');
+    : 'Production builds: the strongest optimisation that keeps the safety checks (the C reference: Apple clang 21.0.0 -O3; Objective-C, Nim: -O3; Rust: release; Blood: --opt 3; Lisp: speed 3; V: -prod; Odin: -o:speed; Grace: --release). Python, TypeScript, Elixir, Gleam and Kujo have a single build. Differences of about 3% are ties.');
 }
 for (const b of document.querySelectorAll('#mode button')) b.addEventListener('click', () => {
   state.m = b.dataset.m; for (const x of document.querySelectorAll('#mode button')) x.setAttribute('aria-pressed', String(x === b)); drawBars();
@@ -292,7 +292,7 @@ for (const b of document.querySelectorAll('#ext button')) b.addEventListener('cl
 });
 
 // compiler or runtime used for the published figures
-const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0', Gleam: 'Gleam 1.19.2 on Erlang/OTP 29.2.1', Elixir: 'Elixir 1.20.5 on Erlang/OTP 29.2.1', OCaml: 'OCaml 5.5.2', MoonBit: 'MoonBit moonc v1.0.0-rc3', TypeScript: 'TypeScript 7.1.2 on Node.js 26.15.1', Python: 'CPython 3.15.3' };
+const VERSION = { C: 'Apple clang 21.0.0', 'Objective-C': 'Apple clang 21.0.0', Swift: 'Apple Swift 6.4.2', Zig: 'Zig 0.17.1', Odin: 'Odin dev-2026-12a', Rust: 'Rust 1.101.0', Blood: 'Blood 0.0.22', Lisp: 'SBCL 2.6.11', V: 'V master e4c91e9', Nim: 'Nim 2.4.4', Go: 'Go 1.23.6', Sweat: 'Sweat 1.2.4', Kujo: 'Kujo 1.11.0', Gleam: 'Gleam 1.19.2 on Erlang/OTP 29.2.1', Elixir: 'Elixir 1.20.5 on Erlang/OTP 29.2.1', OCaml: 'OCaml 5.5.2', MoonBit: 'MoonBit moonc v1.0.0-rc3', TypeScript: 'TypeScript 7.1.2 on Node.js 26.15.1', Python: 'CPython 3.15.3', Grace: 'Grace 0.5.6' };
 const HEAD = ['Language', 'Version', 'Source lines', 'Binary KB', 'Memory MB', 'Build s'];
 let sortCol = 5, sortDir = 1;
 function drawTable() {
@@ -325,6 +325,8 @@ const AGENT = [
   ['Gleam', 47187, 16074, 30, 22.1, 5.1, 31, 12, 17, 2, 4, 6, 1878772], ['Elixir', 32312, 11271, 25, 13.8, 3.8, 25, 7, 11, 0, 0, 2, 1294305],
   ['OCaml', 27822, 10500, 15, 6.4, 3.4, 16, 9, 19, 2, 2, 3, 802334], ['MoonBit', 54048, 20143, 65, 11.5, 7.7, 66, 17, 31, 8, 26, 9, 7219963],
   ['TypeScript', 22444, 4075, 13, 4.0, 2.7, 14, 3, 8, 0, 0, 2, 588660], ['Python', 16988, 3907, 12, 14.0, 1.9, 12, 4, 6, 0, 0, 1, 550993],
+  // added on 1 January 2027: claude-opus-5-6, alone (REPORT.md, "Grace")
+  ['Grace', 42460, 9920, 43, 12.6, 5.7, 27, 13, 82, 7, 9, 4, 4593841],
 ];
 const AHEAD = ['Output tokens', 'Thinking tokens', 'Tool calls', 'Wall min', 'Model min', 'Requests', 'Tries', 'Attempts', 'Failed', 'Compiler errors', 'Right output at try', 'Cache read'];
 const num = (v, k, n) => v.toLocaleString('en') + (k === 10 && ['Objective-C', 'Blood'].includes(n) ? '+' : ''); // their error counts are lower bounds
@@ -396,6 +398,6 @@ if (!still) {
   }
 }
 </script>
-<script src="fx.js?v=1.32.0"></script>
+<script src="fx.js?v=1.33.0"></script>
 </body>
 </html>

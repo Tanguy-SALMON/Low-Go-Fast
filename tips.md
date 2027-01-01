@@ -79,6 +79,15 @@ Rules for the program that loads the plugins. Memory and load-time details are f
 - **Plugins**: **Never unloaded** (about 350 KB per new build); same Go version and flags as the host.
 - **Plugins**: `recover` covers **its own goroutine only**; 1.23.6 on macOS 27 needs `-ldflags=-w`.
 
+## Grace
+
+- **Speed**: `grace build --release` (10.49 s; the default `grace build`: 12.19 s).
+- **Exact floats**: `--release` fuses a*b+c with no switch; pass products through `hint.black_box`.
+- **Safety**: signed overflow traps are off by default; `--checked-arith` turns them on.
+- **Plugins**: not tested.
+
+[Grace skill: one page](skills/grace.md)
+
 ## Kujo
 
 [Kujo skill: one page](skills/kujo.md)

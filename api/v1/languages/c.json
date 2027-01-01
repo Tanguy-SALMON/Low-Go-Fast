@@ -4,7 +4,7 @@
     "One agent and one run per language: agent figures describe this run, not a law.",
     "Agent figures for Gleam, Elixir, OCaml, MoonBit, TypeScript and Python come from claude-opus-5-5; the others from claude-opus-5-6. They are not strictly comparable.",
     "Speeds come from separate sessions on the same Apple M1, each with a C control. Programs were built on an Apple M5.",
-    "Tool calls of the first run and of Sweat count the final answer; those of the six added languages do not.",
+    "Tool calls of the first run and of Sweat count the final answer; those of the six added languages and of Grace do not.",
     "Speed is the production build: the strongest optimisation that keeps safety checks. compute_s_debug_1_thread is the build with optimisation off (the same build for languages that have one). Size, memory and build time are those of the production builds, measured again on 30 December 2026 where the build changed."
   ],
   "name": "C",
@@ -13,7 +13,7 @@
   "tagline": "The reference everyone is measured against: 3.62 s, a 53 KB binary and zero compiler errors from its agent.",
   "speed": {
     "rank_1_thread": 5,
-    "of": 19,
+    "of": 20,
     "compute_s_1_thread": 3.617,
     "compute_s_8_threads": 0.678,
     "compute_s_debug_1_thread": 17.6

@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.33.0 (1 January 2027)
+
+- Grace 0.5.6 added as the 20th language (grace/): 10.49 s on 1 thread, 1.75 s on 8, on the Apple M1; agent figures from one claude-opus-5-6 run.
+- Not tested for Grace: plugins and reload.
+
 ## 1.32.0 (1 January 2027)
 
 - "C · FTLC": the C backtest built with the FTLC compiler, shown and not ranked (ftlc/).

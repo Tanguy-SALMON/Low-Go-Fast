@@ -27,7 +27,7 @@
   const LANGS = [['Swift', 'swift', '#F05138', 'swift'], ['Objective-C', 'objc', '#0071E3', 'apple'], ['Zig', 'zig', '#E8920C', 'zig'], ['C', 'c', '#8A9099', 'c'],
     ['Odin', 'odin', '#3882D2', 'odin'], ['Rust', 'rust', '#B7410E', 'rust'], ['Blood', 'blood', '#A3142B'], ['Lisp', 'lisp', '#7B4FA3', 'commonlisp'], ['V', 'v', '#4F7DB8', 'v'],
     ['Nim', 'nim', '#B89500', 'nim'], ['Go', 'go', '#0095BB', 'go'], ['Sweat', 'sweat', '#569A2A'], ['Kujo', 'kujo', '#55606A'],
-    ['Gleam', 'gleam', '#E0479E', 'gleam'], ['Elixir', 'elixir', '#9B51E0', 'elixir'], ['OCaml', 'ocaml', '#A0621C', 'ocaml'], ['MoonBit', 'moonbit', '#5B4BDB'], ['TypeScript', 'typescript', '#234A85', 'typescript'], ['Python', 'python', '#12A57F', 'python']];
+    ['Gleam', 'gleam', '#E0479E', 'gleam'], ['Elixir', 'elixir', '#9B51E0', 'elixir'], ['OCaml', 'ocaml', '#A0621C', 'ocaml'], ['MoonBit', 'moonbit', '#5B4BDB'], ['TypeScript', 'typescript', '#234A85', 'typescript'], ['Python', 'python', '#12A57F', 'python'], ['Grace', 'grace', '#00796B']];
   const bar = make('nav', 'notch glass'), tray = make('div', 'tray glass'); bar.setAttribute('aria-label', 'Quick controls'); tray.id = 'fx-tray'; tray.hidden = true;
   let open = null;
   const close = () => {
@@ -203,13 +203,13 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.32.0';
+const SITE_VERSION = '1.33.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
   const col = (title, links) => '<div><b>' + title + '</b>' + links.map(([t, h]) => '<a href="' + h + '">' + t + '</a>').join('') + '</div>';
   const foot = document.createElement('footer'); foot.className = 'sitefoot';
-  foot.innerHTML = '<div class="about"><b>Go Low Go Fast</b><span>Bench for agentic programming. One backtest, 19 languages, timed on an Apple M1.</span><a class="ver" href="' + repo + '/blob/main/CHANGELOG.md">v' + SITE_VERSION + '</a></div>'
+  foot.innerHTML = '<div class="about"><b>Go Low Go Fast</b><span>Bench for agentic programming. One backtest, 20 languages, timed on an Apple M1.</span><a class="ver" href="' + repo + '/blob/main/CHANGELOG.md">v' + SITE_VERSION + '</a></div>'
     + col('Explore', [['Agents', 'index.html'], ['Full ranking', 'ranking.html'], ['Languages', 'language.html'], ['The test', 'test.html'], ['Reproduce', 'reproduce.html'], ['Plugins', 'plugins.html'], ['Tips & tricks', 'tips.html']])
     + col('Data', [['JSON API', 'api/v1/index.json'], ['llms.txt', 'llms.txt'], ['Sitemap', 'sitemap.xml'], ['Candles', 'candles.zip']])
     + col('Project', [['Source on GitHub', repo], ['Report', repo + '/blob/main/REPORT.md'], ['Changelog', repo + '/blob/main/CHANGELOG.md']]);
@@ -336,7 +336,7 @@ const SITE_VERSION = '1.32.0';
   const over = (target, x, y) => {
     const item = target.closest?.(ITEMS), row = target.closest?.('#atbl tbody tr, #tbl tbody tr');
     if (!item && !row) return clear();
-    const name = item ? nameOf(item) : row.cells[0].textContent.trim().replace(/^[BKSM](?=Blood|Kujo|Sweat|MoonBit)/, '');
+    const name = item ? nameOf(item) : row.cells[0].textContent.trim().replace(/^[BKSMG](?=Blood|Kujo|Sweat|MoonBit|Grace)/, '');
     light(name);
     const colour = typeof LOOK !== 'undefined' && LOOK[name]?.[0];
     if (colour) for (const e of document.querySelectorAll('.hl')) e.style.setProperty('--hc', colour);
@@ -344,7 +344,7 @@ const SITE_VERSION = '1.32.0';
   };
   // a click keeps the coloured border on that language in every chart; a second click on a column opens its page
   let pinned = null;
-  const rowName = (row) => row.cells[0].textContent.trim().replace(/^[BKSM](?=Blood|Kujo|Sweat|MoonBit)/, '');
+  const rowName = (row) => row.cells[0].textContent.trim().replace(/^[BKSMG](?=Blood|Kujo|Sweat|MoonBit|Grace)/, '');
   const pin = () => {
     for (const e of document.querySelectorAll(ITEMS + ', #atbl tbody tr, #tbl tbody tr')) {
       if (e.closest('#strip')) continue;

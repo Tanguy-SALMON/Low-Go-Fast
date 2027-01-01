@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/test.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "The test \u00b7 Go Low Go Fast", "description": "What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/test.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.32.0">
+<link rel="stylesheet" href="shell.css?v=1.33.0">
 <style>
 /* same orange accent as index.html */
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
@@ -29,7 +29,7 @@ ul, ol { margin: 0; padding-left: 20px; }
 li + li { margin-top: 4px; }
 .tablewrap { max-height: none; box-shadow: inset 0 0 0 1px var(--line); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.32.0">
+<link rel="stylesheet" href="fx.css?v=1.33.0">
 </head>
 <body>
 <div class="top">
@@ -49,7 +49,7 @@ li + li { margin-top: 4px; }
 <main>
   <section class="card" id="why">
     <h2>Why this test</h2>
-    <p>The project asks one question: should I stay on V? To answer it, one heavy calculation was written from one specification (<code>SPEC.md</code>) in 19 languages. We compare speed, memory, build time and code size.</p>
+    <p>The project asks one question: should I stay on V? To answer it, one heavy calculation was written from one specification (<code>SPEC.md</code>) in 20 languages. We compare speed, memory, build time and code size.</p>
     <p>The calculation is a <b>backtest</b>: replay old prices and see what a trading rule would have done. The repository does not say why a backtest, this rule, these settings or this data were chosen. What the test does exercise is clear: long loops over arrays of decimal numbers, with many small decisions.</p>
     <p>The rule loses money after costs. It is a computing load, not trading advice.</p>
   </section>
@@ -147,6 +147,7 @@ li + li { margin-top: 4px; }
         <tr><td class="t">Lisp</td><td class="t num">4.54 s</td><td><code>(speed 3)</code>, bounds checks on: the same time as speed 1. Types are declared in the hot loops; even unoptimised it takes 6.48 s.</td></tr>
         <tr><td class="t">Go</td><td class="t num">7.93 s</td><td>Normal <code>go build</code>, bounds checks on. Removing the checks changes almost nothing (under 1%). Why it is slower was not investigated.</td></tr>
         <tr><td class="t">OCaml</td><td class="t num">10.00 s</td><td>Native code, release profile, no flambda (the compiler variant with stronger optimisation). Why it is slower was not investigated.</td></tr>
+        <tr><td class="t">Grace</td><td class="t num">10.49 s</td><td><code>--release</code>, bounds and division checks on; signed overflow traps are off, the Grace default. Each product used in a sum goes through <code>hint.black_box</code>, because the release build fuses a*b+c and has no switch to turn it off. Why it is slower was not investigated. Added on 1 January 2027, with its own C control.</td></tr>
         <tr><td class="t">TypeScript</td><td class="t num">10.55 s</td><td>Compiled to JavaScript and run by Node.js with no flags: V8 compiles it while it runs. Threads are worker threads on shared memory.</td></tr>
         <tr><td class="t">Sweat</td><td class="t num">24.71 s</td><td>Safety checks on. A patched, unofficial compiler runs it in 7.36 s, so the compiler accounts for much of the time. The exact cause was not measured.</td></tr>
         <tr><td class="t">Elixir</td><td class="t num">66.73 s</td><td>Runs on the Erlang virtual machine, with its JIT. Its data structures are immutable and it peaks at 715 MB; how much of the time that costs was not measured. Threads are VM processes; 8 give 4x.</td></tr>
@@ -173,6 +174,6 @@ li + li { margin-top: 4px; }
     <p>Sources: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/SPEC.md">SPEC.md</a> (exact rules), <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a> (every measurement and caveat).</p>
   </div>
 </main>
-<script src="fx.js?v=1.32.0"></script>
+<script src="fx.js?v=1.33.0"></script>
 </body>
 </html>
