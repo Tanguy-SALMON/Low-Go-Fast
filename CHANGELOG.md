@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.40.0 (2 January 2027)
+
+- Tokens × time: the formula is written on the chart, and hovering a column shows the sum with that language's numbers.
+
 ## 1.39.0 (2 January 2027)
 
 - Tokens × time: the orange dotted line now sits at the score of C, the reference.

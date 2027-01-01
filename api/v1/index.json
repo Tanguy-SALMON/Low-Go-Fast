@@ -1,7 +1,7 @@
 {
   "name": "gogogo.io",
   "description": "One candle backtest written in 20 programming languages by AI agents, output byte-identical, timed on an Apple M1.",
-  "version": "1.39.0",
+  "version": "1.40.0",
   "updated": "2027-01-01",
   "lower_is_better": true,
   "caveats": [

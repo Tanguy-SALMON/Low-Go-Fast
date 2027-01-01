@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "gogogo.io \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "gogogo.io", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "gogogo.io benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
-<link rel="stylesheet" href="shell.css?v=1.39.0">
+<link rel="stylesheet" href="shell.css?v=1.40.0">
 <style>
 /* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows).
    Muted rule: orange only for V, the key numbers and one soft glow (V's lane); everything else is calm grays. */
@@ -111,7 +111,21 @@ td.r, th.r { text-align: right; }
 #atbl .who { display: flex; align-items: center; gap: 9px; }
 #atbl .ico { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; font-size: 11px; font-weight: 700; }
 #atbl .ico img { width: 14px; height: 14px; }
-.langpop dt { white-space: nowrap; }
+#score header { flex-wrap: wrap; align-items: flex-start; gap: 12px 24px; }
+  .formula { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; }
+  #score header > .formula { margin-left: auto; padding: 12px 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); max-width: 460px; }
+  .formula .frac { display: inline-flex; flex-direction: column; align-items: stretch; text-align: center; }
+  .formula > span:not(.frac) { white-space: nowrap; }
+  .formula .frac > span { padding: 2px 8px; white-space: nowrap; }
+  .formula .frac > span + span { border-top: 2px solid currentColor; }
+  .formula i { font-style: normal; color: var(--hot-ink); margin-right: 4px; }
+  .formula small { flex-basis: 100%; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .langpop .why { margin: 10px 0; padding: 10px 0; border-block: 1px solid var(--line); }
+  .langpop:has(.why) { width: 380px; max-width: calc(100vw - 16px); box-sizing: border-box; }
+  .langpop .why .formula { margin-top: 6px; font-size: 12px; flex-wrap: nowrap; gap: 5px; }
+  .langpop .why .frac > span { padding-inline: 4px; }
+  .langpop .why .formula > b { font-size: 18px; }
+  .langpop dt { white-space: nowrap; }
 .langpop { position: fixed; z-index: 40; width: 250px; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid color-mix(in srgb, var(--c) 45%, #fff); pointer-events: none; }
 .langpop[hidden] { display: none; }
 .langpop .head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
@@ -124,7 +138,7 @@ td.r, th.r { text-align: right; }
 .langpop dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .langpop p { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.39.0">
+<link rel="stylesheet" href="fx.css?v=1.40.0">
 </head>
 <body>
 <div class="top">
@@ -159,7 +173,7 @@ td.r, th.r { text-align: right; }
   </section>
 
   <section class="card" id="score">
-    <header><div><h2>Tokens × time: the score for agentic coding</h2><p>Output tokens the agent wrote, multiplied by the seconds its program takes (1 thread), turned into a score out of 100. The orange dotted line is C, the reference.</p><p class="wins">✓ Higher score is better · tallest column = best</p></div></header>
+    <header><div><h2>Tokens × time: the score for agentic coding</h2><p>Output tokens the agent wrote, multiplied by the seconds its program takes (1 thread), turned into a score out of 100. The orange dotted line is C, the reference.</p><p class="wins">✓ Higher score is better · tallest column = best</p></div><div class="formula" role="img" aria-label="score = 100 times the best tokens times seconds, divided by this language's tokens times seconds"><span>score</span><span>=</span><span>100 ×</span><span class="frac"><span><i>best</i> tokens × <i>best</i> seconds</span><span>tokens × seconds</span></span><small>tokens: written by the agent · seconds: run time, 1 thread · best: Rust</small></div></header>
     <div class="bars" id="sbars"></div>
     <p class="muted"><b>Why this score:</b> an agent costs the tokens it writes, and its program costs the seconds it runs. Multiplying them rewards a language that is cheap on both: the best gets 100, and twice the tokens, or twice the time, halves the score. <b>Limit:</b> run times differ by up to 55 times among these languages, tokens by about 3 times, so speed weighs more: Python needed the fewest tokens and still ranks second to last. One agent and one run per language, on two model versions. Odin and Kujo have no agent figures.</p>
   </section>
@@ -248,6 +262,13 @@ function opens(c, n) {
 }
 const pop = document.createElement('div'); pop.className = 'langpop'; pop.hidden = true; pop.setAttribute('role', 'tooltip'); document.body.append(pop);
 addEventListener('scroll', () => { pop.hidden = true; }, { passive: true, capture: true });
+// "why this score": the formula filled with the numbers of the pointed language and of the best one
+function sum(d, n) {
+  const box = el('div', 'why'), line = (who, k, t) => { const e = el('span'); e.append(el('i', null, who), (+k).toLocaleString('en') + ' tokens × ' + t + ' s'); return e; };
+  const frac = el('span', 'frac'); frac.append(line(d.bn, d.bk, d.bt), line(n, d.k, d.t));
+  const eq = el('div', 'formula'); eq.append(el('span', null, '100 ×'), frac, el('span', null, '='), el('b', null, d.score));
+  box.append(el('b', null, 'Why ' + d.score + ' out of 100'), eq); return box;
+}
 function card(c, n) {
   const ranked = SPEED.filter((r) => !r[4]).sort((a, b) => a[1] - b[1]), s = SPEED.find((r) => r[0] === n), z = SIZE.find((r) => r[0] === n) || [], a = AGENT.find((r) => r[0] === n);
   const show = (v, u) => v == null ? 'n/a' : v.toLocaleString('en') + u, [color, icon] = LOOK[n];
@@ -256,7 +277,7 @@ function card(c, n) {
   who.append(el('b', null, n), el('span', null, VERSION[n])); head.append(tile, who);
   for (const [k, v] of [['Speed, 1 thread', show(s[1], ' s') + ' · #' + (ranked.indexOf(s) + 1) + ' of ' + ranked.length], ['Speed, 8 threads', show(s[2], ' s')], ['Memory', show(z[3], ' MB')],
     ['Output tokens', a ? show(a[1], '') : 'not recorded'], ['Tool calls', a ? show(a[3], '') : 'not recorded'], ['Compiler errors', a ? num(a[10], 10, n) : 'not recorded']]) dl.append(el('dt', null, k), el('dd', null, v));
-  pop.replaceChildren(head, dl, el('p', null, 'Click to open the ' + n + ' page'));
+  pop.replaceChildren(head, ...(c.dataset.score ? [sum(c.dataset, n)] : []), dl, el('p', null, 'Click to open the ' + n + ' page'));
   pop.style.setProperty('--c', color); pop.hidden = false;
   const r = c.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
   const x = r.right + 10 + w <= innerWidth - 8 ? r.right + 10 : r.left - w - 10; // beside the column, never over its value
@@ -340,13 +361,13 @@ let am = 1;
 const BEST = { 1: 'Fewer output tokens', 3: 'Fewer tool calls', 4: 'Less wall time', 8: 'Fewer attempts', 9: 'Fewer failures', 10: 'Fewer compiler errors', 11: 'An earlier try' };
 // the home score: output tokens x seconds on 1 thread, the best = 100
 (() => {
-  const rows = AGENT.map((a) => [a[0], a[1], SPEED.find((s) => s[0] === a[0])[1]]).map(([n, k, t]) => [n, k, t, k * t]).sort((a, b) => a[3] - b[3]), best = rows[0][3];
+  const rows = AGENT.map((a) => [a[0], a[1], SPEED.find((s) => s[0] === a[0])[1]]).map(([n, k, t]) => [n, k, t, k * t]).sort((a, b) => a[3] - b[3]), [bn, bk, bt, best] = rows[0];
   const box = document.getElementById('sbars'), c0 = rows.find((r) => r[0] === 'C')[3]; // the orange dotted line sits at C's score
   box.style.setProperty('--ref', (240 * best / c0) + 'px');
   const tag = el('div', 'col cref'), tagPlot = el('div', 'plot'); tagPlot.append(el('span', null, 'C ref.\n' + Math.round(100 * best / c0))); tag.append(tagPlot);
   box.replaceChildren(...rows.map(([n, k, t, v]) => {
     const [color, icon] = LOOK[n], c = el('div', 'col'), plot = el('div', 'plot'), stick = el('div', 'stick'), tile = el('div', 'ico', icon ? null : n[0]);
-    c.style.setProperty('--c', color); stick.style.height = Math.max(3, 240 * best / v) + 'px'; c.title = n + ': ' + k.toLocaleString('en') + ' tokens × ' + t + ' s';
+    c.style.setProperty('--c', color); stick.style.height = Math.max(3, 240 * best / v) + 'px'; Object.assign(c.dataset, { score: Math.round(100 * best / v), k, t, bn, bk, bt });
     if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
     plot.append(el('div', 'val num', String(Math.round(100 * best / v))), stick); c.append(plot, tile, el('div', 'name', n)); opens(c, n); return c;
   }), tag);
@@ -417,6 +438,6 @@ if (!still) {
   }
 }
 </script>
-<script src="fx.js?v=1.39.0"></script>
+<script src="fx.js?v=1.40.0"></script>
 </body>
 </html>
