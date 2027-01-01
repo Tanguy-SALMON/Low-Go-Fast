@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.39.0 (2 January 2027)
+
+- Tokens × time: the orange dotted line now sits at the score of C, the reference.
+
 ## 1.38.0 (2 January 2027)
 
 - Tokens × time is now a score out of 100, higher is better.
