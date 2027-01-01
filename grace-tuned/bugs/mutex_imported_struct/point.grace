@@ -1,0 +1,1 @@
+pub struct Point { pub x: i64 }

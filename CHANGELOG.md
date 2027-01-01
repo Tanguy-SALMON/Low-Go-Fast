@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.42.0 (3 January 2027)
+
+- Full ranking: a "Build variants" table: C with Apple clang, LLVM, GCC and TinyCC, and other modes of Odin, Swift, Zig, Nim, V and Grace.
+- `grace-tuned/`: a faster Grace program (10.49 s to 1.48 s on 1 thread, with explicit SIMD).
+
 ## 1.41.0 (2 January 2027)
 
 - First chart: "Tallest column is best · smallest column is worst"; the home header no longer says "lower is faster".

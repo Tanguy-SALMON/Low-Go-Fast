@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Full ranking \u00b7 gogogo.io", "description": "Programming languages ranked on compute time, peak memory, binary size, source lines and build time, with C as the reference.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "gogogo.io", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.41.0">
+<link rel="stylesheet" href="shell.css?v=1.42.0">
 <style>
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
 .list { display: grid; gap: 4px; position: relative; }
@@ -37,8 +37,16 @@
 .detail .kv dd b { color: var(--hot-ink); }
 @media (max-width: 640px) { .bar { grid-template-columns: 18px 124px minmax(0, 1fr) 54px; gap: 4px; } .bar .nm { gap: 5px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
+.vt { overflow-x: auto; }
+#variants { margin-top: 16px; }
+.vt table { width: 100%; border-collapse: collapse; }
+.vt th, .vt td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+.vt th:first-child, .vt td:first-child { text-align: left; }
+.vt small { display: block; color: var(--muted); }
+.vt .grp th { padding-top: 16px; color: var(--hot-ink); }
+@media (max-width: 640px) { .vt th, .vt td { padding: 5px 3px; font-size: 12px; } }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.41.0">
+<link rel="stylesheet" href="fx.css?v=1.42.0">
 </head>
 <body>
 <div class="top">
@@ -62,6 +70,54 @@
     </section>
     <aside class="card detail" id="detail" aria-live="polite"></aside>
   </div>
+  <section class="card" id="variants">
+    <header><div><h2>Build variants</h2><p>Other compilers and modes of the same programs. Apple M1, one session, median of 3 runs. Not ranked.</p><p class="wins">✓ Less is better in every column</p></div></header>
+    <div class="vt"><table><thead><tr><th>Build</th><th>1 thread s</th><th>8 threads s</th><th>Memory MB</th><th>Binary KB</th></tr></thead><tbody>
+      <tr class="grp"><th colspan="5">C</th></tr>
+      <tr><td>LLVM clang -O3 PGO<small>LLVM clang 23.1.8</small></td><td>3.42</td><td>0.64</td><td>28</td><td>37</td></tr>
+      <tr><td>Apple clang -O3 PGO<small>Apple clang 21.0.0</small></td><td>3.45</td><td>0.64</td><td>29</td><td>38</td></tr>
+      <tr><td>Apple clang -O3 (reference)<small>Apple clang 21.0.0</small></td><td>3.59</td><td>0.67</td><td>31</td><td>53</td></tr>
+      <tr><td>LLVM clang -O3 -flto<small>LLVM clang 23.1.8</small></td><td>3.59</td><td>0.69</td><td>29</td><td>35</td></tr>
+      <tr><td>LLVM clang -O3<small>LLVM clang 23.1.8</small></td><td>3.59</td><td>0.69</td><td>31</td><td>53</td></tr>
+      <tr><td>Apple clang -O3 -flto<small>Apple clang 21.0.0</small></td><td>3.62</td><td>0.68</td><td>29</td><td>35</td></tr>
+      <tr><td>Apple clang -O2<small>Apple clang 21.0.0</small></td><td>3.65</td><td>0.67</td><td>28</td><td>37</td></tr>
+      <tr><td>GCC -O3 PGO<small>GCC 16.2.0</small></td><td>3.75</td><td>0.70</td><td>28</td><td>54</td></tr>
+      <tr><td>GCC -O3 -flto<small>GCC 16.2.0</small></td><td>3.78</td><td>0.70</td><td>28</td><td>54</td></tr>
+      <tr><td>GCC -O3<small>GCC 16.2.0</small></td><td>3.79</td><td>0.71</td><td>29</td><td>54</td></tr>
+      <tr><td>Apple clang -Os<small>Apple clang 21.0.0</small></td><td>3.83</td><td>0.71</td><td>28</td><td>37</td></tr>
+      <tr><td>Apple clang -O0<small>Apple clang 21.0.0</small></td><td>17.61</td><td>3.18</td><td>28</td><td>54</td></tr>
+      <tr><td>TinyCC (report.c changed)<small>tcc 0.9.28rc (ec246b34)</small></td><td>18.63</td><td>3.42</td><td>31</td><td>78</td></tr>
+      <tr class="grp"><th colspan="5">Odin</th></tr>
+      <tr><td>-o:aggressive -no-bounds-check (unchecked)<small>Odin dev-2026-12 (0cb00f8)</small></td><td>3.35</td><td>0.63</td><td>30</td><td>420</td></tr>
+      <tr><td>-o:aggressive<small>Odin dev-2026-12 (0cb00f8)</small></td><td>3.46</td><td>0.65</td><td>30</td><td>421</td></tr>
+      <tr><td>-o:speed (ranked)<small>Odin dev-2026-12 (0cb00f8)</small></td><td>3.48</td><td>0.65</td><td>30</td><td>406</td></tr>
+      <tr><td>-o:size<small>Odin dev-2026-12 (0cb00f8)</small></td><td>3.85</td><td>0.72</td><td>30</td><td>317</td></tr>
+      <tr><td>-o:minimal (default)<small>Odin dev-2026-12 (0cb00f8)</small></td><td>31.91</td><td>6.35</td><td>30</td><td>578</td></tr>
+      <tr class="grp"><th colspan="5">Swift</th></tr>
+      <tr><td>-Ounchecked (unchecked)<small>Swift 6.4.2</small></td><td>3.44</td><td>0.65</td><td>47</td><td>176</td></tr>
+      <tr><td>-O (ranked)<small>Swift 6.4.2</small></td><td>3.59</td><td>0.68</td><td>47</td><td>179</td></tr>
+      <tr><td>PGO (compiler assertion skipped)<small>Swift 6.4.2</small></td><td>3.62</td><td>0.69</td><td>48</td><td>180</td></tr>
+      <tr><td>-Osize<small>Swift 6.4.2</small></td><td>3.94</td><td>0.74</td><td>48</td><td>190</td></tr>
+      <tr class="grp"><th colspan="5">Zig</th></tr>
+      <tr><td>ReleaseFast (unchecked)<small>Zig 0.17.1</small></td><td>3.62</td><td>0.67</td><td>22</td><td>450</td></tr>
+      <tr><td>ReleaseSafe (ranked)<small>Zig 0.17.1</small></td><td>3.65</td><td>0.68</td><td>28</td><td>583</td></tr>
+      <tr><td>ReleaseSmall (unchecked)<small>Zig 0.17.1</small></td><td>3.77</td><td>0.69</td><td>22</td><td>203</td></tr>
+      <tr class="grp"><th colspan="5">Nim</th></tr>
+      <tr><td>-d:danger -O3 (unchecked)<small>Nim 2.4.4</small></td><td>3.42</td><td>0.64</td><td>49</td><td>158</td></tr>
+      <tr><td>-d:release -O3 (ranked)<small>Nim 2.4.4</small></td><td>4.43</td><td>0.82</td><td>49</td><td>178</td></tr>
+      <tr><td>-O3 LTO<small>Nim 2.4.4</small></td><td>4.46</td><td>0.83</td><td>49</td><td>145</td></tr>
+      <tr><td>-O3 PGO<small>Nim 2.4.4</small></td><td>4.47</td><td>0.82</td><td>49</td><td>166</td></tr>
+      <tr class="grp"><th colspan="5">V</th></tr>
+      <tr><td>-prod -no-bounds-checking (unchecked)<small>V 0.5.3 d80b58e</small></td><td>4.05</td><td>0.76</td><td>28</td><td>247</td></tr>
+      <tr><td>-prod (later master)<small>V 0.5.3 d80b58e</small></td><td>4.65</td><td>0.88</td><td>34</td><td>247</td></tr>
+      <tr><td>-prod (ranked commit e4c91e9)<small>V 0.5.3 e4c91e9</small></td><td>4.69</td><td>0.88</td><td>38</td><td>247</td></tr>
+      <tr><td>-prod PGO<small>V 0.5.3 d80b58e</small></td><td>5.03</td><td>0.96</td><td>34</td><td>222</td></tr>
+      <tr class="grp"><th colspan="5">Grace</th></tr>
+      <tr><td>tuned source, SIMD<small>Grace 0.5.6</small></td><td>1.48</td><td>0.31</td><td>32</td><td>84</td></tr>
+      <tr><td>--release (ranked)<small>Grace 0.5.6</small></td><td>10.51</td><td>1.77</td><td>32</td><td>84</td></tr>
+    </tbody></table></div>
+    <p class="muted">"unchecked": safety checks removed. Compare rows inside one group: C with C. <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/variants">Commands and notes</a>.</p>
+  </section>
 </main>
 <script>
 'use strict';
@@ -151,6 +207,6 @@ for (const b of document.querySelectorAll('#scale button')) b.addEventListener('
 });
 drawList(); drawDetail();
 </script>
-<script src="fx.js?v=1.41.0"></script>
+<script src="fx.js?v=1.42.0"></script>
 </body>
 </html>
