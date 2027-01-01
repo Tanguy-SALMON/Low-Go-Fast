@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.31.0 (1 January 2027)
+
+- "Rust · tuned" is back beside Rust and Rust · brr; "Go · PGO" added, both shown and not ranked.
+- notes/variants.md: which build variants each language could show.
+
 ## 1.30.0 (1 January 2027)
 
 - Rust · brr (rustc-brr with Cranelift) measured on the Apple M1, shown and not ranked. rust-brr/: build on macOS, scripts, raw figures, and its announced speed-ups checked.

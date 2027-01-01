@@ -9,3 +9,5 @@ Short notes on what this benchmark taught. Figures come from the repository's re
 | [gotchas.md](gotchas.md) | macOS, tooling and bench procedure pitfalls |
 
 - [kujo-issues.md](kujo-issues.md): Kujo problems found, each with a script.
+
+[variants.md](variants.md): build variants per language.
