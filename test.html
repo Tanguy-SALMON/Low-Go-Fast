@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/test.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "The test \u00b7 gogogo.io", "description": "What the benchmark computes: seven candle series, six indicators, 1,008 backtests, what is timed and how results are checked.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/test.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "gogogo.io", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.35.0">
+<link rel="stylesheet" href="shell.css?v=1.36.0">
 <style>
 /* same orange accent as index.html */
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
@@ -33,8 +33,11 @@ ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 14px 0; displ
 ol.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 120px 1fr; align-items: center; gap: 12px; margin: 0; padding: 9px 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; }
 ol.steps li::before { content: counter(s); background: var(--hot); color: #fff; font-weight: 700; text-align: center; padding: 4px 0; }
 @media (max-width: 640px) { ol.steps li { grid-template-columns: 30px 92px 1fr; gap: 8px; font-size: 13px; } }
+td.lang { white-space: nowrap; }
+td.lang .ico { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; vertical-align: -5px; background: var(--c); color: #fff; font-size: 11px; font-weight: 700; }
+td.lang .ico img { width: 13px; height: 13px; filter: brightness(0) invert(1); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.35.0">
+<link rel="stylesheet" href="fx.css?v=1.36.0">
 </head>
 <body>
 <div class="top">
@@ -70,7 +73,127 @@ ol.steps li::before { content: counter(s); background: var(--hot); color: #fff; 
     </ol>
     <p class="muted"><a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/SPEC.md">Exact rules</a> · <a href="candles.zip" download>Candles (ZIP, 6.3 MB)</a> · <a href="reproduce.html">Run it yourself</a></p>
   </section>
+
+  <section class="card" id="data">
+    <h2>The data: candles</h2>
+    <p>A <b>candle</b> sums up one minute of trading in one line of text:</p>
+    <pre>time, open, high, low, close, volume</pre>
+    <ul>
+      <li>7 instruments, under invented codes: ZQA, ZQB, ZQC, ZQD, ZQE, ZQF, ZQG.</li>
+      <li>453,386 candles in total: 64,754 for ZQA and 64,772 for each of the six others, about 45 days.</li>
+      <li>Gaps in time are not filled. Volume must be there but is never used.</li>
+      <li>Each program reads prices exactly, without the library's decimal parser, so all get the same numbers to the last bit.</li>
+      <li>The candle files are in <code>candles.zip</code>, with their checksums. Where the data came from is not written down.</li>
+    </ul>
+    <p><a class="btn hot" href="candles.zip" download>Download the candles (ZIP, 6.3 MB)</a></p>
+  </section>
+
+  <section class="card" id="strategy">
+    <h2>The strategy, step by step</h2>
+    <p>The idea is to follow a breakout: when the price leaves its recent range in the direction of the trend, bet that it goes on. <b>Long</b> bets on a rise, <b>short</b> on a fall.</p>
+    <p>First, six indicators are computed for every candle:</p>
+    <ul>
+      <li><b>Fast and slow EMA</b>: two moving averages of the closing price. They give the trend.</li>
+      <li><b>ATR</b>: how much the price usually moves in one candle.</li>
+      <li><b>RSI</b>: a 0 to 100 score of how strong recent rises were compared with falls.</li>
+      <li><b>Slope</b>: how steeply the closing price is going up or down.</li>
+      <li><b>Channel</b>: the highest high and lowest low of the previous candles, not counting the current one.</li>
+    </ul>
+    <p>Then, candle by candle:</p>
+    <ol>
+      <li><b>Look for a signal</b> at the close, only when no position is open. Long: fast average above slow, slope steep enough, RSI not too high, close above the channel. Short is the mirror image.</li>
+      <li><b>Enter</b> at the opening price of the next candle.</li>
+      <li><b>Set a stop and a target</b>, a number of ATRs away. They never move. The stop limits the loss. The target takes the gain.</li>
+      <li><b>Exit</b> on the first of: stop, target, time limit, end of data. If one candle touches both stop and target, the stop wins (the pessimistic choice). If the candle opens already past a level, the exit is at that opening price.</li>
+      <li><b>Count the result</b>, minus 0.10% (10 basis points) of fees and slippage for the round trip.</li>
+    </ol>
+  </section>
+
+  <section class="card" id="grid">
+    <h2>The grid: what one run computes</h2>
+    <p>The strategy has ten parameters (average lengths, slope window, channel length, RSI limits, stop and target distance, time limit). All their combinations give 2,304 settings. On 7 symbols that is 16,128 units.</p>
+    <p>The timed run takes one setting in 16: <b>144 settings on 7 symbols, so 1,008 units</b>. The full grid was never timed, and no reason for the number 16 is written down.</p>
+    <p>One side effect: because of how settings are numbered, those 144 all use the same RSI limit (70), stop (1.5 ATR), target (2 ATR) and time limit (60 candles). Only the two averages, the slope window and minimum slope, the channel length and the RSI length change.</p>
+    <p>Each unit recomputes all its indicators from the candles. Nothing is cached between units, even when two units need the same average. This is on purpose: every language gets the same amount of work.</p>
+  </section>
+
+  <section class="card" id="loop">
+    <h2>Walking through all the candles</h2>
+    <pre>for each unit (one setting, one symbol):
+    compute the indicators for ALL candles
+    for each candle t, from first to last:
+        if a position is open:
+            stop hit? target hit? time up or last candle?  -> close it
+        if no position is open, past warm-up, not the last candle, ATR &gt; 0:
+            signal long or short?  -> open at the next candle</pre>
+    <p><b>Is there an early stop? No.</b> Every unit reads every candle of its symbol, however bad its results are. The "stop" of the strategy is a trading stop-loss: it closes a position, not the loop.</p>
+    <p>There are only small local shortcuts: no signal search while a position is open or during warm-up (the first candles, where indicators are not ready), and a chain of conditions stops at the first false one.</p>
+    <p>Where the time probably goes: for <b>every candle</b>, the slope adds up 20 or 40 values again, and the channel scans the previous 20 or 40 candles again. These are loops inside the loop. Faster tricks (running totals, smarter queues) are not used, so that all programs do the same work. The other parts do one small step per candle. This comes from reading the code; no profiler measured it.</p>
+  </section>
+
+  <section class="card" id="timing">
+    <h2>What is timed, and what is not</h2>
+    <ul>
+      <li><b>Timed and ranked</b>: computing the 1,008 units, including starting the threads.</li>
+      <li><b>Timed apart, not ranked</b>: reading the files, and writing the results.</li>
+      <li><b>Not timed</b>: building the list of settings.</li>
+      <li>With 1 thread, units run one after the other. With 8 threads, each worker takes the next free unit. The Apple M1 has 4 fast and 4 slow cores, so 8 threads give about 5 times the speed.</li>
+      <li>Programs are built on an M5 and run on a separate M1, one at a time. The figure is the median of 3 runs; some long runs were done only once. The results come from several sessions, each with a C run as a control. The test Mac was not completely idle.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="checks">
+    <h2>How results are checked</h2>
+    <p>A program counts only if its results file is <b>identical, byte for byte</b>, to the expected file, with any number of threads, with and without optimisation.</p>
+    <p>Each line holds the number of trades, the wins, the total gain or loss (also as its raw 64 bits) and a fingerprint of every trade. So one different trade, or one different last bit, shows.</p>
+    <p>To make this possible the rules fix the order of every calculation and forbid compiler shortcuts that round differently.</p>
+    <p>The limit: the expected file is the output of an earlier V program, not an independent reference. The check shows that all languages agree, not that the strategy is coded as a trader would want.</p>
+  </section>
+
+  <section class="card" id="languages">
+    <header><div><h2>What makes each language fast or slow here</h2><p>All programs do the same work. Each program is built with the strongest optimisation that keeps its safety checks. "Bounds checks" test that each array access stays inside the array. Differences listed here were not all measured one by one.</p></div></header>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Languages"><table>
+      <thead><tr><th>Language</th><th>1 thread</th><th>What we know</th></tr></thead>
+      <tbody>
+        <tr><td class="t lang"><span class="ico" style="--c:#0071E3" aria-hidden="true"><img src="icons/apple.svg" alt=""></span>Objective-C</td><td class="t num">3.37 s</td><td><code>-O3</code>. The heavy loops are plain C, with no bounds checks. Objective-C messages happen once per unit, not per candle.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#3882D2" aria-hidden="true"><img src="icons/odin.svg" alt=""></span>Odin</td><td class="t num">3.53 s</td><td>Full optimisation (<code>-o:speed</code>), bounds checks on. Allocates nothing while computing a unit. Its default build is 9 times slower. Measured in a later session: within 5% of the first, too close to call.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#B7410E" aria-hidden="true"><img src="icons/rust.svg" alt=""></span>Rust</td><td class="t num">3.54 s</td><td>Release profile (opt-level 3), bounds checks on. Allocates one small list per unit.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#F05138" aria-hidden="true"><img src="icons/swift.svg" alt=""></span>Swift</td><td class="t num">3.59 s</td><td>Full optimisation, safety checks on. Of the first ten programs, the only one where a search found instructions that multiply and compare several numbers at once. Depends fully on the optimiser: 539 s without it.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#8A9099" aria-hidden="true"><img src="icons/c.svg" alt=""></span>C</td><td class="t num">3.62 s</td><td><code>-O3</code>, no bounds checks. Recomputes the slope weights inside the loop, where others use a small table.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#E8920C" aria-hidden="true"><img src="icons/zig.svg" alt=""></span>Zig</td><td class="t num">3.65 s</td><td>Full optimisation with safety checks kept. No memory allocation inside a unit. Long build (40.6 s from an empty cache).</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#5B4BDB" aria-hidden="true">M</span>MoonBit</td><td class="t num">4.09 s</td><td>Release build: MoonBit writes C and compiles it with <code>cc -O2</code>. Its library has no threads, so the program starts them from a small C file of its own and copies the candles for each worker (163 MB at 8 threads). Added on 30 December 2026, in a session of its own.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#A3142B" aria-hidden="true">B</span>Blood</td><td class="t num">4.11 s</td><td><code>--opt 3</code>, safety checks on. Scans highs and lows in two loops instead of one. A second version using vector instructions takes 1.19 s; not ranked, since no other language used them by hand.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#B89500" aria-hidden="true"><img src="icons/nim.svg" alt=""></span>Nim</td><td class="t num">4.42 s</td><td><code>-O3</code>, bounds checks on. A light level took 6.23 s.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#7B4FA3" aria-hidden="true"><img src="icons/commonlisp.svg" alt=""></span>Lisp</td><td class="t num">4.54 s</td><td><code>(speed 3)</code>, bounds checks on: the same time as speed 1. Types are declared in the hot loops; even unoptimised it takes 6.48 s.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#4F7DB8" aria-hidden="true"><img src="icons/v.svg" alt=""></span>V</td><td class="t num">4.69 s</td><td>Full optimisation (<code>-prod</code>) on V master, bounds checks on. Released V 0.5.3 takes 17.40 s because small built-in functions are not inlined. Default build: 61.59 s. Why it trails the leaders was not investigated.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#0095BB" aria-hidden="true"><img src="icons/go.svg" alt=""></span>Go</td><td class="t num">7.93 s</td><td>Normal <code>go build</code>, bounds checks on. Removing the checks changes almost nothing (under 1%). Why it is slower was not investigated.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#A0621C" aria-hidden="true"><img src="icons/ocaml.svg" alt=""></span>OCaml</td><td class="t num">10.00 s</td><td>Native code, release profile, no flambda (the compiler variant with stronger optimisation). Why it is slower was not investigated.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#00796B" aria-hidden="true">G</span>Grace</td><td class="t num">10.49 s</td><td><code>--release</code>, bounds and division checks on; signed overflow traps are off, the Grace default. Each product used in a sum goes through <code>hint.black_box</code>, because the release build fuses a*b+c and has no switch to turn it off. Why it is slower was not investigated. Added on 1 January 2027, with its own C control.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#234A85" aria-hidden="true"><img src="icons/typescript.svg" alt=""></span>TypeScript</td><td class="t num">10.55 s</td><td>Compiled to JavaScript and run by Node.js with no flags: V8 compiles it while it runs. Threads are worker threads on shared memory.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#569A2A" aria-hidden="true">S</span>Sweat</td><td class="t num">24.71 s</td><td>Safety checks on. A patched, unofficial compiler runs it in 7.36 s, so the compiler accounts for much of the time. The exact cause was not measured.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#9B51E0" aria-hidden="true"><img src="icons/elixir.svg" alt=""></span>Elixir</td><td class="t num">66.73 s</td><td>Runs on the Erlang virtual machine, with its JIT. Its data structures are immutable and it peaks at 715 MB; how much of the time that costs was not measured. Threads are VM processes; 8 give 4x.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#E0479E" aria-hidden="true"><img src="icons/gleam.svg" alt=""></span>Gleam</td><td class="t num">86.94 s</td><td>Also on the Erlang virtual machine, with the same limits as Elixir. Gleam has no optimisation levels.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#12A57F" aria-hidden="true"><img src="icons/python.svg" alt=""></span>Python</td><td class="t num">185.94 s</td><td>CPython, the default build: an interpreter, about 51 times C. Its global lock lets one thread run Python code at a time, so 8 threads take as long as 1.</td></tr>
+        <tr><td class="t lang"><span class="ico" style="--c:#55606A" aria-hidden="true">K</span>Kujo</td><td class="t num">3399 s</td><td>Not compiled to machine code: a bytecode virtual machine reads the program as it runs. New arrays are built one element at a time for every unit. Merging its two source files made it 3.7 times faster, for a reason not established.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card" id="limits">
+    <h2>Limits: what this test does not measure</h2>
+    <ul>
+      <li>It is one calculation on one processor (Apple M1).</li>
+      <li>It says little about text handling, memory allocation, or reading and writing files. It does not cover networking.</li>
+      <li>The languages did not all get the same optimisation level.</li>
+      <li>The first four places are within about 6%: treat them as a tie.</li>
+      <li>It says nothing about whether the strategy is good.</li>
+    </ul>
+  </section>
+
+  <div class="foot">
+    <p>Sources: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/SPEC.md">SPEC.md</a> (exact rules), <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a> (every measurement and caveat).</p>
+  </div>
 </main>
-<script src="fx.js?v=1.35.0"></script>
+<script src="fx.js?v=1.36.0"></script>
 </body>
 </html>

@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.36.0 (2 January 2027)
+
+- Test page: the text blocks and the language table are back under the ten steps, with language icons; the V row has its name again.
+
 ## 1.35.0 (2 January 2027)
 
 - The test page is now one line of why and ten short steps; the detail stays in SPEC.md and on the language pages.
