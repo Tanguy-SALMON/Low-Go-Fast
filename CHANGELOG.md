@@ -2,6 +2,12 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.34.0 (2 January 2027)
+
+- New name: gogogo.io (the address does not change).
+- First chart of the home page: output tokens × compute time, with why and its limit.
+- The test page and README now ask which language spends the fewest tokens for the fastest program.
+
 ## 1.33.0 (1 January 2027)
 
 - Grace 0.5.6 added as the 20th language (grace/): 10.49 s on 1 thread, 1.75 s on 8, on the Apple M1; agent figures from one claude-opus-5-6 run.

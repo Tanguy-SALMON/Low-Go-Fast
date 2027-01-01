@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Go Low Go Fast API",
+    "title": "gogogo.io API",
     "version": "1",
     "description": "Static, read-only JSON files. No key, no rate limit of its own."
   },

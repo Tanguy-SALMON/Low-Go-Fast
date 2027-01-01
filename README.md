@@ -1,6 +1,6 @@
-# Go Low Go Fast
+# gogogo.io
 
-**Go Low Go Fast** is a benchmark that answers one question: should I stay on V? Lower time is better.
+**gogogo.io** is a benchmark that answers one question: which language lets an AI agent spend the fewest tokens and get the fastest program? Lower is better.
 
 **[Visit the page](https://tanguy-salmon.github.io/Low-Go-Fast/)**
 

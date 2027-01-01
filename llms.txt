@@ -1,4 +1,4 @@
-# Go Low Go Fast
+# gogogo.io
 
 > One candle backtest written in 20 programming languages by AI agents, output byte-identical, timed on an Apple M1. Lower is better. Updated 2027-01-01.
 

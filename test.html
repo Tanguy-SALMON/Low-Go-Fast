@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="logo.svg?v=1.8.0">
-<title>Go Low Go Fast · The test</title>
+<title>gogogo.io · The test</title>
 <link rel="alternate" type="application/json" href="api/v1/languages.json" title="Benchmark data (JSON)">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <meta name="description" content="What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.">
 <link rel="canonical" href="https://tanguy-salmon.github.io/Low-Go-Fast/test.html">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#FF6700">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Go Low Go Fast">
-<meta property="og:title" content="The test · Go Low Go Fast"><meta property="og:description" content="What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="gogogo.io">
+<meta property="og:title" content="The test · gogogo.io"><meta property="og:description" content="What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.">
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/test.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "The test \u00b7 Go Low Go Fast", "description": "What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/test.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.33.0">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "The test \u00b7 gogogo.io", "description": "What the benchmark computes: seven candle series, five indicators, 1,008 backtests, what is timed and how results are checked.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/test.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "gogogo.io", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
+<link rel="stylesheet" href="shell.css?v=1.34.0">
 <style>
 /* same orange accent as index.html */
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
@@ -29,11 +29,11 @@ ul, ol { margin: 0; padding-left: 20px; }
 li + li { margin-top: 4px; }
 .tablewrap { max-height: none; box-shadow: inset 0 0 0 1px var(--line); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.33.0">
+<link rel="stylesheet" href="fx.css?v=1.34.0">
 </head>
 <body>
 <div class="top">
-  <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>Go Low Go Fast</h1><p class="tagline">Bench for agentic programming</p></div></a>
+  <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>gogogo.io</h1><p class="tagline">Bench for agentic programming</p></div></a>
   <nav class="nav" aria-label="Sections">
     <a href="index.html#answer">Answer</a>
     <a href="index.html#ranking">Ranking</a>
@@ -49,7 +49,7 @@ li + li { margin-top: 4px; }
 <main>
   <section class="card" id="why">
     <h2>Why this test</h2>
-    <p>The project asks one question: should I stay on V? To answer it, one heavy calculation was written from one specification (<code>SPEC.md</code>) in 20 languages. We compare speed, memory, build time and code size.</p>
+    <p>We want to spend fewer tokens: which language lets an AI agent write a program with the fewest tokens and get the fastest run? To answer it, one heavy calculation was written from one specification (<code>SPEC.md</code>) in 20 languages, and we count the tokens each agent wrote and time each program. The <a href="index.html#score">first chart of the home page</a> puts the two together.</p>
     <p>The calculation is a <b>backtest</b>: replay old prices and see what a trading rule would have done. The repository does not say why a backtest, this rule, these settings or this data were chosen. What the test does exercise is clear: long loops over arrays of decimal numbers, with many small decisions.</p>
     <p>The rule loses money after costs. It is a computing load, not trading advice.</p>
   </section>
@@ -174,6 +174,6 @@ li + li { margin-top: 4px; }
     <p>Sources: <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/SPEC.md">SPEC.md</a> (exact rules), <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/blob/main/RESULTS-DETAILS.md">RESULTS-DETAILS.md</a> (every measurement and caveat).</p>
   </div>
 </main>
-<script src="fx.js?v=1.33.0"></script>
+<script src="fx.js?v=1.34.0"></script>
 </body>
 </html>

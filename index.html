@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Go Low Go Fast: LangBench results on one static page. No server, no network: open it in a browser.
+  gogogo.io: LangBench results on one static page. No server, no network: open it in a browser.
   Design system: shell.css, the same file as Paritd's (classes top, brand, nav, card, hero, kpi, seg, tablewrap, tag, foot).
   Data below is copied from RESULTS.md and RESULTS-DETAILS.md (Apple M1, step 16, compute seconds, lower is faster).
 -->
@@ -9,19 +9,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="logo.svg?v=1.8.0">
-<title>Go Low Go Fast · Agentic Benchmark</title>
+<title>gogogo.io · Agentic Benchmark</title>
 <link rel="alternate" type="application/json" href="api/v1/languages.json" title="Benchmark data (JSON)">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <meta name="description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).">
 <link rel="canonical" href="https://tanguy-salmon.github.io/Low-Go-Fast/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#FF6700">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Go Low Go Fast">
-<meta property="og:title" content="Go Low Go Fast · Agentic Benchmark"><meta property="og:description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).">
+<meta property="og:type" content="website"><meta property="og:site_name" content="gogogo.io">
+<meta property="og:title" content="gogogo.io · Agentic Benchmark"><meta property="og:description" content="Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).">
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "Go Low Go Fast \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "Go Low Go Fast benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
-<link rel="stylesheet" href="shell.css?v=1.33.0">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "gogogo.io \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "gogogo.io", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "gogogo.io benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
+<link rel="stylesheet" href="shell.css?v=1.34.0">
 <style>
 /* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows).
    Muted rule: orange only for V, the key numbers and one soft glow (V's lane); everything else is calm grays. */
@@ -124,11 +124,11 @@ td.r, th.r { text-align: right; }
 .langpop dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .langpop p { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.33.0">
+<link rel="stylesheet" href="fx.css?v=1.34.0">
 </head>
 <body>
 <div class="top">
-  <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>Go Low Go Fast</h1><p class="tagline">Bench for agentic programming</p></div></a>
+  <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>gogogo.io</h1><p class="tagline">Bench for agentic programming</p></div></a>
   <nav class="nav" aria-label="Sections" id="nav">
     <a href="#answer" aria-current="page">Agents</a>
     <a href="#ranking">Ranking</a>
@@ -146,7 +146,7 @@ td.r, th.r { text-align: right; }
 
 <main>
   <section class="card hero" id="answer">
-    <p class="eyebrow">Go Low Go Fast · Agentic Benchmark</p>
+    <p class="eyebrow">gogogo.io · Agentic Benchmark</p>
     <h2>Which language is best for AI agents?</h2>
     <p class="h-sub">One agent per language wrote the same backtest from the same specification. We counted what each one spent and what went wrong. No single language wins every count.</p>
     <dl class="h-kv">
@@ -156,6 +156,12 @@ td.r, th.r { text-align: right; }
       <div><dt>No compiler error</dt><dd>C, Elixir, Go, Python, Rust, Swift, TypeScript, V, Zig</dd></div>
       <div><dt>Model</dt><dd><span style="white-space:nowrap">claude-opus-5-6</span>, medium; the six added: <span style="white-space:nowrap">claude-opus-5-5</span></dd></div>
     </dl>
+  </section>
+
+  <section class="card" id="score">
+    <header><div><h2>Tokens × time: the score for agentic coding</h2><p>Output tokens the agent wrote, multiplied by the seconds its program takes (1 thread). Shown as a multiple of the best.</p><p class="wins">✓ Lower is better · tallest column = best</p></div></header>
+    <div class="bars" id="sbars"></div>
+    <p class="muted"><b>Why this score:</b> an agent costs the tokens it writes, and its program costs the seconds it runs. Multiplying them rewards a language that is cheap on both: twice the tokens, or twice the time, doubles the score. <b>Limit:</b> run times differ by up to 55 times among these languages, tokens by about 3 times, so speed weighs more: Python needed the fewest tokens and still ranks second to last. One agent and one run per language, on two model versions. Odin and Kujo have no agent figures.</p>
   </section>
 
   <section class="card" id="agents">
@@ -332,6 +338,16 @@ const AHEAD = ['Output tokens', 'Thinking tokens', 'Tool calls', 'Wall min', 'Mo
 const num = (v, k, n) => v.toLocaleString('en') + (k === 10 && ['Objective-C', 'Blood'].includes(n) ? '+' : ''); // their error counts are lower bounds
 let am = 1;
 const BEST = { 1: 'Fewer output tokens', 3: 'Fewer tool calls', 4: 'Less wall time', 8: 'Fewer attempts', 9: 'Fewer failures', 10: 'Fewer compiler errors', 11: 'An earlier try' };
+// the home score: output tokens x seconds on 1 thread, as a multiple of the best
+(() => {
+  const rows = AGENT.map((a) => [a[0], a[1], SPEED.find((s) => s[0] === a[0])[1]]).map(([n, k, t]) => [n, k, t, k * t]).sort((a, b) => a[3] - b[3]), best = rows[0][3];
+  document.getElementById('sbars').replaceChildren(...rows.map(([n, k, t, v]) => {
+    const [color, icon] = LOOK[n], c = el('div', 'col'), plot = el('div', 'plot'), stick = el('div', 'stick'), tile = el('div', 'ico', icon ? null : n[0]);
+    c.style.setProperty('--c', color); stick.style.height = Math.max(3, 240 * best / v) + 'px'; c.title = n + ': ' + k.toLocaleString('en') + ' tokens × ' + t + ' s';
+    if (icon) { const img = el('img'); img.src = 'icons/' + icon + '.svg'; img.alt = ''; tile.append(img); }
+    const x = v / best; plot.append(el('div', 'val num', x.toFixed(x < 10 ? 2 : 0) + '×'), stick); c.append(plot, tile, el('div', 'name', n)); opens(c, n); return c;
+  }));
+})();
 function drawAgents() {
   const rows = AGENT.slice().sort((a, b) => a[am] - b[am] || a[0].localeCompare(b[0])), low = Math.max(1, rows[0][am]);
   document.getElementById('abars').replaceChildren(...rows.map((r) => {
@@ -398,6 +414,6 @@ if (!still) {
   }
 }
 </script>
-<script src="fx.js?v=1.33.0"></script>
+<script src="fx.js?v=1.34.0"></script>
 </body>
 </html>

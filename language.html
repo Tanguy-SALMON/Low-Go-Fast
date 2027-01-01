@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Go Low Go Fast: one page per language, language.html?l=rust (optional &vs=go to compare). Template, no server, no network.
+  gogogo.io: one page per language, language.html?l=rust (optional &vs=go to compare). Template, no server, no network.
   Data: SPEED, SIZE and LOOK copied exactly from index.html; build commands from RESULTS-DETAILS.md (Odin, Sweat and Kujo lines from their own READMEs).
 -->
 <html lang="en">
@@ -8,19 +8,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="logo.svg?v=1.8.0">
-<title>Go Low Go Fast · Language</title>
+<title>gogogo.io · Language</title>
 <link rel="alternate" type="application/json" href="api/v1/languages.json" title="Benchmark data (JSON)">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <meta name="description" content="See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.">
 <link rel="canonical" href="https://tanguy-salmon.github.io/Low-Go-Fast/language.html">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#FF6700">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Go Low Go Fast">
-<meta property="og:title" content="Language by language · Go Low Go Fast"><meta property="og:description" content="See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="gogogo.io">
+<meta property="og:title" content="Language by language · gogogo.io"><meta property="og:description" content="See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.">
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/language.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Language by language \u00b7 Go Low Go Fast", "description": "See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.33.0">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Language by language \u00b7 gogogo.io", "description": "See one language against the others: speed, memory, binary size, source code and build command. Compare two side by side.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/language.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "gogogo.io", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
+<link rel="stylesheet" href="shell.css?v=1.34.0">
 <style>
 :root { --ember: #FF6700; --amber: #FFB000; --hot: var(--ember); --hot-ink: #C2410C; }
 main { gap: 20px; }
@@ -99,11 +99,11 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
 @media (max-width: 640px) { .strip { flex-wrap: wrap; justify-content: center; } }
 .ico img { display: block; }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.33.0">
+<link rel="stylesheet" href="fx.css?v=1.34.0">
 </head>
 <body>
 <div class="top">
-  <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>Go Low Go Fast</h1><p class="tagline">Bench for agentic programming</p></div></a>
+  <a class="brand" href="index.html"><img src="logo.svg?v=1.8.0" width="26" height="26" alt=""><div><h1>gogogo.io</h1><p class="tagline">Bench for agentic programming</p></div></a>
   <nav class="nav" aria-label="Sections">
     <a href="index.html">← Home</a>
     <a href="ranking.html">Ranking</a>
@@ -152,7 +152,7 @@ pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space
   </div>
 </main>
 
-<script src="plugins-data.js?v=1.33.0"></script>
+<script src="plugins-data.js?v=1.34.0"></script>
 <script>
 'use strict';
 // name, production build 1 thread, 8 threads, debug build 1 thread (null = not measured); languages with one build repeat it
@@ -336,7 +336,7 @@ function chart(m) {
 }
 
 function draw() {
-  document.title = me + ' · Go Low Go Fast';
+  document.title = me + ' · gogogo.io';
   const t = document.getElementById('tile'); t.replaceWith(Object.assign(tile(me), { id: 'tile' }));
   document.getElementById('name').textContent = me;
   document.getElementById('pitch').textContent = TAGLINE[me][TAGLINE[me].use];
@@ -414,6 +414,6 @@ document.getElementById('pick').addEventListener('change', (e) => go(e.target.va
 document.getElementById('vs').addEventListener('change', (e) => { vs = e.target.value || null; draw(); });
 draw();
 </script>
-<script src="fx.js?v=1.33.0"></script>
+<script src="fx.js?v=1.34.0"></script>
 </body>
 </html>
