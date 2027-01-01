@@ -52,6 +52,10 @@ Seconds to compute 1,008 strategy tests, with the normal optimised build of each
 ¹ The same Rust code built with the blog's settings (opt-level 3, incremental profile), from another session, so not ranked. Plain Rust stays at rank 6.
 ² Added on 30 December 2026, in a session of their own with a C control (C: 3.84 s and 0.72 s there, 3.79 s and 0.72 s in the first run). See "Six languages added" below.
 
+## rustc-brr (1 January 2027, not ranked)
+
+Rust built with the patched compiler [rustc-brr](https://github.com/eisbaw/rustc-brr) and Cranelift, on macOS: 39.81 s on 1 thread, 7.47 s on 8 (official release in the same run: 3.55 and 0.67). Builds after an edit are much faster on a large project. Details, and what its announced speed-ups give here: [rust-brr/](rust-brr/README.md).
+
 ## Production and debug builds (30 December 2026)
 
 The site ranks the production build of every language: the strongest optimisation that keeps its safety checks. The table above is the first ranking, with light levels for some languages.

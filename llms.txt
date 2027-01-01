@@ -1,6 +1,6 @@
 # Go Low Go Fast
 
-> One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1. Lower is better. Updated 2026-12-31.
+> One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1. Lower is better. Updated 2027-01-01.
 
 ## Ranking (compute seconds, 1 thread / 8 threads)
 

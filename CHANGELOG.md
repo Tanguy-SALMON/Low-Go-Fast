@@ -2,6 +2,10 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.30.0 (1 January 2027)
+
+- Rust · brr (rustc-brr with Cranelift) measured on the Apple M1, shown and not ranked. rust-brr/: build on macOS, scripts, raw figures, and its announced speed-ups checked.
+
 ## 1.29.0 (31 December 2026)
 
 - notes/kujo-issues.md: Kujo problems reproduced with scripts, including wrong values with --jit.

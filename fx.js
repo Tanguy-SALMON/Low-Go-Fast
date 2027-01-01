@@ -203,7 +203,7 @@
 })();
 
 // footer, the same on every page; SITE_VERSION is the only place the version is written
-const SITE_VERSION = '1.29.0';
+const SITE_VERSION = '1.30.0';
 (() => {
   const main = document.querySelector('main'); if (!main) return;
   const repo = 'https://github.com/Tanguy-SALMON/Low-Go-Fast';
@@ -288,7 +288,7 @@ const SITE_VERSION = '1.29.0';
 // hover on the charts: the pointed language stands out in every chart of the page, the others fade, and a card follows the pointer
 (() => {
   const ITEMS = '.col[data-n], .bars .bar, button.bar, #strip a';
-  const nameOf = (e) => e.dataset.n || (e.closest('#strip') && e.title) || e.querySelector('.nm')?.textContent.trim().split(' · ')[0] || e.querySelector('.who')?.lastChild?.textContent.trim();
+  const nameOf = (e) => e.dataset.n || (e.closest('#strip') && e.title) || e.querySelector('.nm')?.textContent.trim() || e.querySelector('.who')?.lastChild?.textContent.trim();
   const textOf = (e) => e.querySelector('.val, .v')?.textContent.trim() || '';
   const number = (s) => parseFloat(s.replace(/,/g, ''));
   const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.append(tip);
@@ -320,7 +320,7 @@ const SITE_VERSION = '1.29.0';
         ['Binary', fmtN(size[2], ' KB'), /big/i], ['Source', fmtN(size[1], ' lines'), /code|lines/i], ['Clean build', fmtN(size[4], ' s'), /build/i]]) {
         const on = !strip && mark.test(title); dl.append(make2('dt', on ? 'on' : null, k), make2('dd', on ? 'on' : null, v));
       }
-      parts.push(dl, make2('p', 'rank', '#' + (ranked.indexOf(known[1]) + 1) + ' of ' + ranked.length + ' on speed · ' + (name === 'C' ? 'the reference' : (known[1] / c[1]).toFixed(2) + 'x the time of C')));
+      parts.push(dl, make2('p', 'rank', (known[4] ? 'not ranked' : '#' + (ranked.indexOf(known[1]) + 1) + ' of ' + ranked.length + ' on speed') + ' · ' + (name === 'C' ? 'the reference' : (known[1] / c[1]).toFixed(2) + 'x the time of C')));
     } else {
       parts.push(make2('p', 'rank', textOf(item)));
     }

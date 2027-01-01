@@ -1,8 +1,8 @@
 {
   "name": "Go Low Go Fast",
   "description": "One candle backtest written in 19 programming languages by AI agents, output byte-identical, timed on an Apple M1.",
-  "version": "1.29.0",
-  "updated": "2026-12-31",
+  "version": "1.30.0",
+  "updated": "2027-01-01",
   "lower_is_better": true,
   "caveats": [
     "One agent and one run per language: agent figures describe this run, not a law.",

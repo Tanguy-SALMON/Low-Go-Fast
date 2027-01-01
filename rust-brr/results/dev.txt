@@ -1,0 +1,13 @@
+# official rustc 1.101.0, dev profile, opt-level 0 and 3: build threads round compute_s (outputs identical)
+official-dev0 1 1 39.095
+official-dev0 8 1 8.127
+official-dev0 1 2 39.124
+official-dev0 8 2 8.016
+official-dev0 1 3 39.173
+official-dev0 8 3 8.123
+official-dev3 1 1 3.658
+official-dev3 8 1 0.688
+official-dev3 1 2 3.592
+official-dev3 8 2 0.683
+official-dev3 1 3 3.582
+official-dev3 8 3 0.680

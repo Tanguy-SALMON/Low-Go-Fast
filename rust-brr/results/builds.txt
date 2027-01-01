@@ -1,0 +1,249 @@
+rustc 1.101.0 (4fe83d837 2026-12-22)
+rustc 1.101.0-dev
+rg af60c2d
+ra fbe7817
+bt official-release full 1.73 load 8.5
+bt official-dev0 full 1.05 load 8.9
+bt official-dev3 full 0.97 load 8.9
+bt brr-cranelift-0 full 1.3 load 8.9
+bt brr-cranelift-3 full 0.62 load 8.9
+bt brr-llvm-3 full 1.19 load 8.9
+bt official-release full 0.93 load 8.3
+bt official-dev0 full 0.74 load 8.3
+bt official-dev3 full 0.95 load 8.3
+bt brr-cranelift-0 full 0.63 load 8.3
+bt brr-cranelift-3 full 0.61 load 8.3
+bt brr-llvm-3 full 0.84 load 8.3
+bt official-release full 0.92 load 8.3
+bt official-dev0 full 0.75 load 7.9
+bt official-dev3 full 0.97 load 7.9
+bt brr-cranelift-0 full 0.63 load 7.9
+bt brr-cranelift-3 full 0.61 load 7.9
+bt brr-llvm-3 full 0.86 load 7.9
+rg official full 5.7 load 7.7
+rg tuned full 4.43 load 7.8
+rg brr-compiler-plain full 6.33 load 7.9
+rg brr full 5.18 load 8.1
+rg brr-llvm full 5.69 load 8.6
+rg official full 5.95 load 10.8
+rg tuned full 4.61 load 14.9
+rg brr-compiler-plain full 6.13 load 16.8
+rg brr full 5.08 load 17.2
+rg brr-llvm full 5.93 load 18.2
+rg official full 6.18 load 18.2
+rg tuned full 4.89 load 18.9
+rg brr-compiler-plain full 6.15 load 18.4
+rg brr full 4.89 load 19.2
+rg brr-llvm full 5.72 load 18.3
+rg official add-line 0.97 load 17.9
+rg official in-line 0.72 load 16.7
+rg official check 0.41 load 16.7
+rg tuned add-line 0.87 load 16.7
+rg tuned in-line 0.72 load 16.7
+rg tuned check 0.4 load 16.7
+rg brr-compiler-plain add-line 0.86 load 16.7
+rg brr-compiler-plain in-line 0.86 load 15.7
+rg brr-compiler-plain check 0.55 load 15.7
+rg brr add-line 0.56 load 15.7
+rg brr in-line 0.58 load 15.7
+rg brr check 0.11 load 15.7
+rg brr-llvm add-line 0.59 load 15.7
+rg brr-llvm in-line 0.57 load 15.7
+rg brr-llvm check 0.11 load 15.7
+rg official add-line 0.73 load 15.7
+rg official in-line 0.73 load 14.5
+rg official check 0.41 load 14.5
+rg tuned add-line 0.73 load 14.5
+rg tuned in-line 0.72 load 14.5
+rg tuned check 0.42 load 14.5
+rg brr-compiler-plain add-line 0.87 load 14.5
+rg brr-compiler-plain in-line 0.87 load 13.7
+rg brr-compiler-plain check 0.55 load 13.7
+rg brr add-line 0.56 load 13.7
+rg brr in-line 0.56 load 13.7
+rg brr check 0.11 load 13.7
+rg brr-llvm add-line 0.58 load 13.7
+rg brr-llvm in-line 0.57 load 13.7
+rg brr-llvm check 0.11 load 13.7
+rg official add-line 0.74 load 13.7
+rg official in-line 0.73 load 13.8
+rg official check 0.41 load 13.8
+rg tuned add-line 0.74 load 13.8
+rg tuned in-line 0.72 load 13.8
+rg tuned check 0.41 load 13.8
+rg brr-compiler-plain add-line 0.89 load 13.8
+rg brr-compiler-plain in-line 0.9 load 12.7
+rg brr-compiler-plain check 0.55 load 12.7
+rg brr add-line 0.58 load 12.7
+rg brr in-line 0.6 load 12.7
+rg brr check 0.11 load 12.7
+rg brr-llvm add-line 0.57 load 12.7
+rg brr-llvm in-line 0.61 load 12.7
+rg brr-llvm check 0.11 load 12.7
+rg official add-line 0.73 load 12.7
+rg official in-line 0.73 load 11.9
+rg official check 0.41 load 11.9
+rg tuned add-line 0.74 load 11.9
+rg tuned in-line 0.73 load 11.9
+rg tuned check 0.41 load 11.9
+rg brr-compiler-plain add-line 0.86 load 11.9
+rg brr-compiler-plain in-line 0.86 load 11.1
+rg brr-compiler-plain check 0.55 load 11.1
+rg brr add-line 0.58 load 11.1
+rg brr in-line 0.57 load 11.1
+rg brr check 0.11 load 11.1
+rg brr-llvm add-line 0.58 load 11.1
+rg brr-llvm in-line 0.55 load 11.1
+rg brr-llvm check 0.11 load 11.1
+rg official add-line 0.74 load 10.4
+rg official in-line 0.74 load 10.4
+rg official check 0.42 load 10.4
+rg tuned add-line 0.75 load 10.4
+rg tuned in-line 0.73 load 10.4
+rg tuned check 0.42 load 10.4
+rg brr-compiler-plain add-line 0.91 load 10.4
+rg brr-compiler-plain in-line 0.9 load 10.2
+rg brr-compiler-plain check 0.56 load 10.2
+rg brr add-line 0.6 load 10.2
+rg brr in-line 0.58 load 10.2
+rg brr check 0.11 load 10.2
+rg brr-llvm add-line 0.57 load 10.2
+rg brr-llvm in-line 0.56 load 10.2
+rg brr-llvm check 0.11 load 10.2
+ra official full 56.06 load 16.0
+ra tuned full 48.57 load 22.2
+ra brr-compiler-plain full 72.65 load 16.2
+ra brr full 55.42 load 19.7
+ra brr-llvm full 69.54 load 22.1
+ra official full 56.38 load 17.1
+ra tuned full 47.93 load 17.1
+ra brr-compiler-plain full 70.3 load 16.5
+ra brr full 49.71 load 19.4
+ra brr-llvm full 62.72 load 22.0
+ra official full 54.79 load 12.9
+ra tuned full 47.9 load 11.1
+ra brr-compiler-plain full 67.66 load 11.1
+ra brr full 56.17 load 19.9
+ra brr-llvm full 62.91 load 25.9
+ra official add-line 13.97 load 21.0
+ra official in-line 12.97 load 17.8
+ra official check 5.68 load 17.6
+ra tuned add-line 13.92 load 15.8
+ra tuned in-line 13.9 load 14.6
+ra tuned check 5.62 load 15.7
+ra brr-compiler-plain add-line 18.12 load 14.6
+ra brr-compiler-plain in-line 17.01 load 14.8
+ra brr-compiler-plain check 8.78 load 17.2
+ra brr add-line 2.51 load 17.2
+ra brr in-line 1.48 load 17.2
+ra brr check 0.43 load 17.9
+ra brr-llvm add-line 2.69 load 17.9
+ra brr-llvm in-line 1.51 load 17.9
+ra brr-llvm check 0.45 load 18.2
+ra official add-line 15.98 load 15.4
+ra official in-line 17.4 load 14.2
+ra official check 5.78 load 14.4
+ra tuned add-line 13.02 load 11.9
+ra tuned in-line 12.2 load 10.9
+ra tuned check 5.54 load 9.6
+ra brr-compiler-plain add-line 19.73 load 9.9
+ra brr-compiler-plain in-line 15.87 load 11.6
+ra brr-compiler-plain check 8.62 load 12.4
+ra brr add-line 2.6 load 13.3
+ra brr in-line 1.51 load 13.3
+ra brr check 0.42 load 13.3
+ra brr-llvm add-line 2.64 load 13.4
+ra brr-llvm in-line 1.49 load 13.4
+ra brr-llvm check 0.42 load 13.4
+ra official add-line 14.42 load 14.2
+ra official in-line 13.26 load 14.9
+ra official check 5.67 load 13.6
+ra tuned add-line 14.32 load 14.2
+ra tuned in-line 14.13 load 14.2
+ra tuned check 5.62 load 12.4
+ra brr-compiler-plain add-line 17.44 load 13.8
+ra brr-compiler-plain in-line 17.85 load 15.3
+ra brr-compiler-plain check 12.83 load 18.9
+ra brr add-line 3.4 load 18.6
+ra brr in-line 2.08 load 18.6
+ra brr check 0.62 load 18.6
+ra brr-llvm add-line 3.14 load 18.2
+ra brr-llvm in-line 2.51 load 18.2
+ra brr-llvm check 0.71 load 17.5
+ra official add-line 19.67 load 18.2
+ra official in-line 17.71 load 17.0
+ra official check 6.84 load 17.0
+ra tuned add-line 16.01 load 17.6
+ra tuned in-line 18.21 load 16.5
+ra tuned check 8.22 load 16.7
+ra brr-compiler-plain add-line 23.51 load 19.2
+ra brr-compiler-plain in-line 23.41 load 19.4
+ra brr-compiler-plain check 12.04 load 21.8
+ra brr add-line 2.43 load 22.2
+ra brr in-line 1.51 load 22.2
+ra brr check 0.43 load 22.2
+ra brr-llvm add-line 2.5 load 22.4
+ra brr-llvm in-line 1.46 load 22.4
+ra brr-llvm check 0.43 load 22.4
+ra official add-line 14.27 load 20.7
+ra official in-line 13.17 load 16.9
+ra official check 5.9 load 14.7
+ra tuned add-line 13.46 load 12.5
+ra tuned in-line 12.8 load 12.9
+ra tuned check 5.66 load 15.4
+ra brr-compiler-plain add-line 17.42 load 14.5
+ra brr-compiler-plain in-line 16.67 load 15.6
+ra brr-compiler-plain check 8.72 load 14.8
+ra brr add-line 2.52 load 16.0
+ra brr in-line 1.52 load 16.0
+ra brr check 0.4 load 16.0
+ra brr-llvm add-line 2.58 load 16.6
+ra brr-llvm in-line 1.51 load 16.6
+ra brr-llvm check 0.42 load 16.6
+project step variant median_s speedup_vs_first
+bt full official-release 0.93 1.0
+bt full official-dev0 0.75 1.24
+bt full official-dev3 0.97 0.95
+bt full brr-cranelift-0 0.63 1.48
+bt full brr-cranelift-3 0.61 1.52
+bt full brr-llvm-3 0.86 1.08
+rg full official 5.95 1.0
+rg full tuned 4.61 1.29
+rg full brr-compiler-plain 6.15 0.97
+rg full brr 5.08 1.17
+rg full brr-llvm 5.72 1.04
+rg add-line official 0.74 1.0
+rg in-line official 0.73 1.0
+rg check official 0.41 1.0
+rg add-line tuned 0.74 1.0
+rg in-line tuned 0.72 1.01
+rg check tuned 0.41 1.0
+rg add-line brr-compiler-plain 0.87 0.85
+rg in-line brr-compiler-plain 0.87 0.84
+rg check brr-compiler-plain 0.55 0.75
+rg add-line brr 0.58 1.28
+rg in-line brr 0.58 1.27
+rg check brr 0.11 3.66
+rg add-line brr-llvm 0.58 1.28
+rg in-line brr-llvm 0.57 1.28
+rg check brr-llvm 0.11 3.69
+ra full official 56.06 1.0
+ra full tuned 47.93 1.17
+ra full brr-compiler-plain 70.3 0.8
+ra full brr 55.42 1.01
+ra full brr-llvm 62.91 0.89
+ra add-line official 14.42 1.0
+ra in-line official 13.26 1.0
+ra check official 5.78 1.0
+ra add-line tuned 13.92 1.04
+ra in-line tuned 13.9 0.95
+ra check tuned 5.62 1.03
+ra add-line brr-compiler-plain 18.12 0.8
+ra in-line brr-compiler-plain 17.01 0.78
+ra check brr-compiler-plain 8.78 0.66
+ra add-line brr 2.52 5.72
+ra in-line brr 1.51 8.78
+ra check brr 0.43 13.5
+ra add-line brr-llvm 2.64 5.46
+ra in-line brr-llvm 1.51 8.8
+ra check brr-llvm 0.43 13.44
