@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Full ranking \u00b7 Go Low Go Fast", "description": "Programming languages ranked on compute time, peak memory, binary size, source lines and build time, with C as the reference.", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/ranking.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Go Low Go Fast", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}</script>
-<link rel="stylesheet" href="shell.css?v=1.31.0">
+<link rel="stylesheet" href="shell.css?v=1.32.0">
 <style>
 :root { --hot: #FF6700; --hot-ink: #C2410C; }
 .list { display: grid; gap: 4px; position: relative; }
@@ -38,7 +38,7 @@
 @media (max-width: 640px) { .bar { grid-template-columns: 18px 124px minmax(0, 1fr) 54px; gap: 4px; } .bar .nm { gap: 5px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.31.0">
+<link rel="stylesheet" href="fx.css?v=1.32.0">
 </head>
 <body>
 <div class="top">
@@ -58,7 +58,7 @@
     <section class="card">
       <header><div><h2 id="title"></h2><p id="sub"></p><p class="wins" id="best"></p></div></header>
       <div class="list" id="list" aria-live="polite"></div>
-      <p class="muted">The orange dotted line is C, the reference. Rows marked "–" are shown but not ranked. Click a row for its details. “Rust · tuned” is release with incremental compilation: timed side by side it ties with Rust (3.49 and 3.48 s). “Go · PGO” is profile-guided Go: 7.83 s, the same as plain Go timed side by side. <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/rust-brr">What “Rust · brr” is</a>.</p>
+      <p class="muted">The orange dotted line is C, the reference, built with Apple clang 21.0.0 (-O3). “C · FTLC” is the same C built with the FTLC compiler: 3.78 s against 3.51 s side by side. Rows marked "–" are shown but not ranked. Click a row for its details. “Rust · tuned” is release with incremental compilation: timed side by side it ties with Rust (3.49 and 3.48 s). “Go · PGO” is profile-guided Go: 7.83 s, the same as plain Go timed side by side. <a href="https://github.com/Tanguy-SALMON/Low-Go-Fast/tree/main/rust-brr">What “Rust · brr” is</a>.</p>
     </section>
     <aside class="card detail" id="detail" aria-live="polite"></aside>
   </div>
@@ -67,7 +67,7 @@
 'use strict';
 // name, production build 1 thread, 8 threads, debug build 1 thread (null = not measured); languages with one build repeat it
 const SPEED = [
-  ['Objective-C', 3.371, 0.623, 17.45], ['Odin', 3.534, 0.66, 32.16], ['Rust', 3.544, 0.671, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Rust · brr', 39.81, 7.466, 46.44, true], ['Swift', 3.585, 0.69, 539.2], ['C', 3.617, 0.678, 17.6], ['Zig', 3.645, 0.69, 20.12], ['MoonBit', 4.089, 0.803, 17.06], ['Blood', 4.11, 0.773, 27.57], ['Nim', 4.423, 0.823, 43.7], ['Lisp', 4.542, 0.862, 6.48], ['V', 4.691, 0.88, 61.59], ['Go', 7.927, 1.36, 19.05], ['Go · PGO', 7.831, 1.377, null, true], ['OCaml', 10.001, 1.796, 9.925], ['TypeScript', 10.549, 2.06, 10.549], ['Sweat', 24.71, 4.67, null], ['Elixir', 66.734, 16.586, 66.734], ['Gleam', 86.94, 19.953, 86.94], ['Python', 185.942, 186.568, 185.942], ['Kujo', 3399.06, 899.39, 3399.06],
+  ['Objective-C', 3.371, 0.623, 17.45], ['Odin', 3.534, 0.66, 32.16], ['Rust', 3.544, 0.671, 39.11], ['Rust · tuned', 3.476, 0.669, null, true], ['Rust · brr', 39.81, 7.466, 46.44, true], ['Swift', 3.585, 0.69, 539.2], ['C', 3.617, 0.678, 17.6], ['C · FTLC', 3.775, 0.711, null, true], ['Zig', 3.645, 0.69, 20.12], ['MoonBit', 4.089, 0.803, 17.06], ['Blood', 4.11, 0.773, 27.57], ['Nim', 4.423, 0.823, 43.7], ['Lisp', 4.542, 0.862, 6.48], ['V', 4.691, 0.88, 61.59], ['Go', 7.927, 1.36, 19.05], ['Go · PGO', 7.831, 1.377, null, true], ['OCaml', 10.001, 1.796, 9.925], ['TypeScript', 10.549, 2.06, 10.549], ['Sweat', 24.71, 4.67, null], ['Elixir', 66.734, 16.586, 66.734], ['Gleam', 86.94, 19.953, 86.94], ['Python', 185.942, 186.568, 185.942], ['Kujo', 3399.06, 899.39, 3399.06],
 ];
 // name, source lines, binary KB, memory MB (1 thread), build s
 const SIZE = [
@@ -114,9 +114,9 @@ function drawList() {
   document.getElementById('sub').textContent = state.m.sub + (state.log ? ' Log scale.' : ' Linear scale.');
   const rows = ROWS.slice().sort((a, b) => (a[k] == null) - (b[k] == null) || a[k] - b[k] || String(a.name ?? a[0]).localeCompare(String(b.name ?? b[0]))); // n/a last
   document.getElementById('list').replaceChildren(...rows.map((r) => {
-    const b = el('button', 'bar' + (r.base === 'C' ? ' ref' : '')), rk = rankOf(r, k), lane = el('span', 'lane'), fill = el('span', 'fill'), nm = el('span', 'nm');
+    const b = el('button', 'bar' + (r.name === 'C' ? ' ref' : '')), rk = rankOf(r, k), lane = el('span', 'lane'), fill = el('span', 'fill'), nm = el('span', 'nm');
     b.type = 'button'; b.setAttribute('aria-pressed', String(r.name === state.sel));
-    b.style.setProperty('--c', r.base === 'C' ? 'var(--hot)' : LOOK[r.base][0]);
+    b.style.setProperty('--c', r.name === 'C' ? 'var(--hot)' : LOOK[r.base][0]);
     if (cRef != null) lane.style.setProperty('--ref', pos(cRef) + '%');
     fill.style.width = r[k] == null ? '0' : Math.max(0.5, pos(r[k])) + '%';
     lane.append(fill); nm.append(tile(r.base), r.name);
@@ -134,7 +134,7 @@ function drawDetail() {
     else {
       dd.append(fmt(r[m.k]) + ' ' + m.unit + '  ');
       dd.append(el('b', '', rk ? '#' + rk : 'not ranked'));
-      if (r.base !== 'C' && c[m.k] != null) dd.append(', ' + (r[m.k] / c[m.k]).toFixed(2) + 'x C');
+      if (r.name !== 'C' && c[m.k] != null) dd.append(', ' + (r[m.k] / c[m.k]).toFixed(2) + 'x C');
     }
     dl.append(el('dt', '', m.title), dd);
   }
@@ -151,6 +151,6 @@ for (const b of document.querySelectorAll('#scale button')) b.addEventListener('
 });
 drawList(); drawDetail();
 </script>
-<script src="fx.js?v=1.31.0"></script>
+<script src="fx.js?v=1.32.0"></script>
 </body>
 </html>

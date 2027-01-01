@@ -1,0 +1,32 @@
+ftlc 0.6.1 (a64-macos, experimental)
+experimental: FTLC on macOS (Apple silicon) is not yet tested like x86-64 Linux; see https://rysana.com/ftlc
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+build clang 1 0.33
+build ftlc 1 0.04
+build clang 2 0.32
+build ftlc 2 0.03
+build clang 3 0.32
+build ftlc 3 0.03
+run clang 1 1 3.509 27656192 identical
+run ftlc 1 1 3.772 28786688 identical
+run clang 8 1 0.674 53526528 identical
+run ftlc 8 1 0.711 54722560 identical
+run clang 1 2 3.508 27623424 identical
+run ftlc 1 2 3.761 28753920 identical
+run clang 8 2 0.677 53526528 identical
+run ftlc 8 2 0.709 54722560 identical
+run clang 1 3 3.507 27623424 identical
+run ftlc 1 3 3.775 28770304 identical
+run clang 8 3 0.669 53526528 identical
+run ftlc 8 3 0.711 54755328 identical
+run clang 1 4 3.509 27623424 identical
+run ftlc 1 4 3.781 28753920 identical
+run clang 8 4 0.669 53526528 identical
+run ftlc 8 4 0.713 54722560 identical
+run clang 1 5 3.542 27623424 identical
+run ftlc 1 5 3.833 28770304 identical
+run clang 8 5 0.669 53526528 identical
+run ftlc 8 5 0.717 54722560 identical
+c-clang 53064
+c-ftlc 150704
+  8.1

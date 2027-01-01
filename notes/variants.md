@@ -16,6 +16,8 @@ Measured figures come from different sessions: compare them only with the baseli
 
 ## C
 
+Measured since: FTLC 0.6.1, see [ftlc/](../ftlc/README.md).
+
 | Variant | 1 thread s | 8 threads s | Interest | Source or cost | Note |
 |---|---|---|---|---|---|
 | clang -O1 (light) | 3.79 | 0.72 | low | RESULTS-DETAILS.md:84 | Earlier ranked build; production -O3 is 3.62 / 0.68 (RESULTS.md:68), another session. |

@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.32.0 (1 January 2027)
+
+- "C · FTLC": the C backtest built with the FTLC compiler, shown and not ranked (ftlc/).
+- The compiler of the C reference (Apple clang 21.0.0, -O3) is written on the charts.
+
 ## 1.31.0 (1 January 2027)
 
 - "Rust · tuned" is back beside Rust and Rust · brr; "Go · PGO" added, both shown and not ranked.
