@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://tanguy-salmon.github.io/Low-Go-Fast/"><meta property="og:image" content="https://tanguy-salmon.github.io/Low-Go-Fast/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "WebPage", "name": "gogogo.io \u00b7 Agentic Benchmark", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "gogogo.io", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/"}}, {"@type": "Dataset", "name": "gogogo.io benchmark results", "description": "Which programming language is best for AI agents? Tokens, tool calls, errors and speed for the same backtest in 20 languages (agent figures for 18 of them).", "url": "https://tanguy-salmon.github.io/Low-Go-Fast/", "isAccessibleForFree": true, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/results.json"}, {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": "https://tanguy-salmon.github.io/Low-Go-Fast/candles.zip"}]}]}</script>
-<link rel="stylesheet" href="shell.css?v=1.40.0">
+<link rel="stylesheet" href="shell.css?v=1.41.0">
 <style>
 /* Neon orange palette, replacing the accent of shell.css for this page (it reads --hot for the focus ring, dots, highlighted rows).
    Muted rule: orange only for V, the key numbers and one soft glow (V's lane); everything else is calm grays. */
@@ -138,7 +138,7 @@ td.r, th.r { text-align: right; }
 .langpop dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .langpop p { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
 </style>
-<link rel="stylesheet" href="fx.css?v=1.40.0">
+<link rel="stylesheet" href="fx.css?v=1.41.0">
 </head>
 <body>
 <div class="top">
@@ -155,7 +155,7 @@ td.r, th.r { text-align: right; }
     <a href="test.html">The test</a>
     <a href="reproduce.html">Reproduce</a>
   </nav>
-  <span class="pill"><i></i>Apple M1 · lower is faster</span>
+  <span class="pill"><i></i>Apple M1</span>
 </div>
 
 <main>
@@ -173,7 +173,7 @@ td.r, th.r { text-align: right; }
   </section>
 
   <section class="card" id="score">
-    <header><div><h2>Tokens × time: the score for agentic coding</h2><p>Output tokens the agent wrote, multiplied by the seconds its program takes (1 thread), turned into a score out of 100. The orange dotted line is C, the reference.</p><p class="wins">✓ Higher score is better · tallest column = best</p></div><div class="formula" role="img" aria-label="score = 100 times the best tokens times seconds, divided by this language's tokens times seconds"><span>score</span><span>=</span><span>100 ×</span><span class="frac"><span><i>best</i> tokens × <i>best</i> seconds</span><span>tokens × seconds</span></span><small>tokens: written by the agent · seconds: run time, 1 thread · best: Rust</small></div></header>
+    <header><div><h2>Tokens × time: the score for agentic coding</h2><p>Output tokens the agent wrote, multiplied by the seconds its program takes (1 thread), turned into a score out of 100. The orange dotted line is C, the reference.</p><p class="wins">✓ Tallest column is best · smallest column is worst</p></div><div class="formula" role="img" aria-label="score = 100 times the best tokens times seconds, divided by this language's tokens times seconds"><span>score</span><span>=</span><span>100 ×</span><span class="frac"><span><i>best</i> tokens × <i>best</i> seconds</span><span>tokens × seconds</span></span><small>tokens: written by the agent · seconds: run time, 1 thread · best: Rust</small></div></header>
     <div class="bars" id="sbars"></div>
     <p class="muted"><b>Why this score:</b> an agent costs the tokens it writes, and its program costs the seconds it runs. Multiplying them rewards a language that is cheap on both: the best gets 100, and twice the tokens, or twice the time, halves the score. <b>Limit:</b> run times differ by up to 55 times among these languages, tokens by about 3 times, so speed weighs more: Python needed the fewest tokens and still ranks second to last. One agent and one run per language, on two model versions. Odin and Kujo have no agent figures.</p>
   </section>
@@ -438,6 +438,6 @@ if (!still) {
   }
 }
 </script>
-<script src="fx.js?v=1.40.0"></script>
+<script src="fx.js?v=1.41.0"></script>
 </body>
 </html>
