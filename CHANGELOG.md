@@ -2,6 +2,11 @@
 
 The version is written once, in `fx.js` (`SITE_VERSION`), and tagged in git.
 
+## 1.38.0 (2 January 2027)
+
+- Tokens × time is now a score out of 100, higher is better.
+- Footer: equal space between the columns.
+
 ## 1.37.0 (2 January 2027)
 
 - Footer: the columns are grouped in one compact, centred block.

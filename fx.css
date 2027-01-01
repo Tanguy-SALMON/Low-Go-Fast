@@ -97,14 +97,14 @@ main { padding-bottom: 96px; }
 .top .nav { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 
 /* footer */
-.sitefoot { display: grid; grid-template-columns: 240px repeat(3, max-content); gap: 22px 52px; width: fit-content; max-width: calc(100% - 28px); box-sizing: border-box; margin: -64px auto 96px; padding: 22px 28px; background: #F8F8FA; box-shadow: inset 0 0 0 1px var(--line); font-size: 12.5px; }
+.sitefoot { display: grid; grid-template-columns: repeat(4, max-content); gap: 22px 52px; width: fit-content; max-width: calc(100% - 28px); box-sizing: border-box; margin: -64px auto 96px; padding: 22px 28px; background: #F8F8FA; box-shadow: inset 0 0 0 1px var(--line); font-size: 12.5px; }
 .sitefoot .two { display: grid; grid-template-columns: max-content max-content; column-gap: 24px; }
 .sitefoot .two b { grid-column: 1 / -1; }
 .sitefoot div { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .sitefoot b { font-weight: 650; }
 .sitefoot span, .sitefoot a { color: var(--muted); text-decoration: none; }
 .sitefoot a:hover { color: var(--ink); text-decoration: underline; }
-.sitefoot .about span { max-width: 280px; }
+.sitefoot .about span { max-width: 230px; }
 .sitefoot .ver { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; }
 @media (max-width: 640px) { .sitefoot { grid-template-columns: 1fr 1fr; width: auto; margin-inline: 14px; padding: 18px 16px; gap: 20px 16px; } .sitefoot .two { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; column-gap: 16px; } .sitefoot .about { grid-column: 1 / -1; } }
 
